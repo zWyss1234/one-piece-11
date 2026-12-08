@@ -1,0 +1,16 @@
+{
+  "name": "one-piece-11-relais",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1"
+  },
+  "private": true
+}
