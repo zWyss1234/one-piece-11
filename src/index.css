@@ -738,4 +738,15 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .grille-archive h2 { font-size: 16px; margin: 0 0 8px; }
 .grille-archive ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
 .grille-archive button { width: 100%; display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+/* Défis de la semaine */
+.weekly { display: grid; gap: 12px; }
+.weekly > p { margin: 0; }
+.weekly-grid { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; }
+.missions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.missions li { display: flex; align-items: center; gap: 12px; }
+.mission-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mission-text .bar { margin: 4px 0 0; height: 6px; }
+.missions li > button, .mission-state { flex-shrink: 0; }
+.missions li.claimed .mission-text { opacity: .6; }
+.mission-state { color: var(--green); font-weight: 700; width: 2em; text-align: center; }
 

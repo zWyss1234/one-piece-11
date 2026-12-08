@@ -5,7 +5,7 @@ import type { Tag } from '../../data/characters'
 import { GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { characterById, characters } from '../../data/characters'
 import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
-import { dayKey } from '../../core/day'
+import { dailySeed, dayKey } from '../../core/day'
 import { elapsedSec, mmss } from '../../core/time'
 
 export const GUESSES = 9
@@ -25,6 +25,7 @@ export interface GrilleState {
   gid?: string // identifiant unique de la partie (pour ne la compter qu'une fois dans le profil)
   theme?: GridTheme // grille au hasard à thème
   archive?: string // grille d'un jour passé, rejouée (ne compte pas comme défi du jour)
+  weekly?: string // grille de la semaine (lundi AAAA-MM-JJ) : niveau expert, thème de la semaine
   startedAt?: number // chrono (facultatif, grilles au hasard) : début et fin de la partie
   endedAt?: number
 }
@@ -44,6 +45,19 @@ export function newGrille(daily: string | null, level: GridLevel = 'normal', opt
     ...(theme ? { theme } : {}),
     ...(!daily && opts.timed ? { startedAt: opts.now ?? Date.now() } : {}),
   }
+}
+
+/** Thème de la grille de la semaine : il tourne chaque semaine. */
+export function weeklyTheme(week: string): GridTheme {
+  const themes = (Object.keys(GRID_THEMES) as GridTheme[]).filter((t) => t !== 'tous')
+  return themes[Math.round(Date.parse(`${week}T00:00:00Z`) / (7 * 86_400_000)) % themes.length]
+}
+
+/** Grille de la semaine : la même pour tout le monde, en expert, sur le thème de la semaine. */
+export function weeklyGrille(week: string): GrilleState {
+  const theme = weeklyTheme(week)
+  const { rows, cols } = generateGrid(seededRandom(dailySeed('grille-semaine', week)), 'expert', false, false, GRID_THEMES[theme].tags)
+  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily: null, level: 'expert', freeHits: true, theme, weekly: week, gid: `grille:semaine:${week}` }
 }
 
 /** Grille d'un jour passé : la même que ce jour-là, rejouée comme une grille libre. */
@@ -79,7 +93,7 @@ export function guess(s: GrilleState, cell: number, characterId: string): Grille
 /** Texte à partager avec un ami : le score et une mini-grille d'emojis, sans dévoiler les réponses. */
 export function shareText(s: GrilleState): string {
   const day = s.daily ?? s.archive
-  const title = day ? `Grille du ${day.split('-').reverse().join('/')}` : `Grille au hasard${s.theme ? ` · ${GRID_THEMES[s.theme].label}` : ''}`
+  const title = s.weekly ? `Grille de la semaine du ${s.weekly.split('-').reverse().join('/')}` : day ? `Grille du ${day.split('-').reverse().join('/')}` : `Grille au hasard${s.theme ? ` · ${GRID_THEMES[s.theme].label}` : ''}`
   const time = elapsed(s)
   const lines = [0, 1, 2].map((r) =>
     [0, 1, 2].map((c) => {

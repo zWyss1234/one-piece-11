@@ -68,6 +68,8 @@ export interface Profile {
   onlineWins: number
   /** Records personnels (meilleure série de Plus ou moins par catégorie…). */
   records: Record<string, number>
+  /** Missions de la semaine déjà réclamées. */
+  missions?: { week: string; claimed: string[] }
   /** Bilan contre chaque adversaire (ami en ligne par pseudo, ordinateur par niveau). */
   rivals?: Record<string, Rival>
   settings: Settings

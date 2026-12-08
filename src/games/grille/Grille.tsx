@@ -4,7 +4,8 @@ import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
 import Stopwatch from '../../components/Stopwatch'
-import { GUESSES, archiveGrille, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
+import { weekKey } from '../../core/day'
+import { GUESSES, weeklyGrille, archiveGrille, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
 import { GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { previousDay } from '../../core/day'
 import { navigate } from '../../app/router'
@@ -46,8 +47,19 @@ function loadArchive(day: string): GrilleState {
   return archiveGrille(day)
 }
 
+function loadWeekly(): GrilleState {
+  const fresh = weeklyGrille(weekKey())
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'semaine-' + fresh.weekly) ?? 'null') as GrilleState | null
+    if (s && s.gid === fresh.gid && s.rows.join() === fresh.rows.join()) return s
+  } catch {
+    /* sauvegarde abîmée : nouvelle partie */
+  }
+  return fresh
+}
+
 function saveDaily(s: GrilleState) {
-  const key = s.daily ?? (s.archive ? 'archive-' + s.archive : null)
+  const key = s.daily ?? (s.archive ? 'archive-' + s.archive : s.weekly ? 'semaine-' + s.weekly : null)
   if (!key) return
   try {
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(s))
@@ -75,12 +87,12 @@ const savedTheme = (): GridTheme => {
   return t && t in GRID_THEMES ? (t as GridTheme) : 'tous'
 }
 
-export default function Grille({ daily, archive, level = 'normal', onQuit, onRandom }: { daily: boolean; archive?: string; level?: GridLevel; onQuit: () => void; onRandom: () => void }) {
+export default function Grille({ daily, archive, weekly, level = 'normal', onQuit, onRandom }: { daily: boolean; archive?: string; weekly?: boolean; level?: GridLevel; onQuit: () => void; onRandom: () => void }) {
   const [theme, setTheme] = useState<GridTheme>(savedTheme)
   const [timed, setTimed] = useState(() => pref('op11-grille-chrono') === '1')
   const [state, setState] = useState<GrilleState>(() =>
-    archive ? loadArchive(archive) : daily ? loadDaily() : newGrille(null, level, { theme: savedTheme(), timed: pref('op11-grille-chrono') === '1' }))
-  const fresh = !state.daily && !state.archive && state.used.length === 0 && state.wrong.length === 0 && !state.hints
+    weekly ? loadWeekly() : archive ? loadArchive(archive) : daily ? loadDaily() : newGrille(null, level, { theme: savedTheme(), timed: pref('op11-grille-chrono') === '1' }))
+  const fresh = !state.daily && !state.archive && !state.weekly && state.used.length === 0 && state.wrong.length === 0 && !state.hints
   const [pick, setPick] = useState<{ cell: number; query: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const over = isOver(state)
@@ -122,7 +134,7 @@ export default function Grille({ daily, archive, level = 'normal', onQuit, onRan
 
   const last = state.last
   const lastChar = last ? characterById.get(last.characterId) : null
-  const title = state.daily ? 'Grille du jour' : state.archive ? `Grille du ${frDay(state.archive)}`
+  const title = state.weekly ? `Grille de la semaine · ${state.theme ? GRID_THEMES[state.theme].label : ''} · Expert` : state.daily ? 'Grille du jour' : state.archive ? `Grille du ${frDay(state.archive)}`
     : `Grille au hasard · ${GRID_LEVELS.find((l) => l.id === (state.level ?? 'normal'))?.label}${state.theme ? ` · ${GRID_THEMES[state.theme].label}` : ''}`
 
   return (
@@ -231,7 +243,7 @@ export default function Grille({ daily, archive, level = 'normal', onQuit, onRan
 
       <div className="game-actions">
         {over && <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>}
-        {over && !state.daily && !state.archive && <button onClick={() => restart()}>Nouvelle grille</button>}
+        {over && !state.daily && !state.archive && !state.weekly && <button onClick={() => restart()}>Nouvelle grille</button>}
         {over && state.daily && <button onClick={onRandom}>Grille au hasard</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
       </div>
