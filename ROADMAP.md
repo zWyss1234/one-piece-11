@@ -1,0 +1,126 @@
+# Roadmap de la refonte One Piece 11
+
+Branche de travail : `refonte`. Point de restauration : tag `avant-refonte`.
+Rien n'est mis en ligne sans accord : le site public reste celui de `main`.
+
+Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend une configuration externe ou ton accord (compte Cloudflare, déploiement).
+
+## Reprise (à lire en premier dans une nouvelle session)
+
+- **Où on en est** : voir la colonne d'état ci-dessous et `CHANGELOG.md`.
+- **Vérifier que tout marche** : `npm run check` (types, lint, tests), puis `npm run build`.
+- **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
+- **Prochaine étape** : la première ligne ⬜ de la phase en cours.
+
+## Décisions techniques
+
+| Sujet | Décision | Pourquoi |
+|---|---|---|
+| Framework | On garde React + CSS maison, sans nouveau framework. | Le projet est léger ; rien ne justifie une migration. |
+| Pages | Routeur maison par hash (`#/profil`…), sans dépendance. | GitHub Pages ne sait pas renvoyer `index.html` pour une adresse inconnue ; le hash marche partout. |
+| Logique commune | `src/core/` : critères, couplage, hasard, recherche, récompenses, progression, défis. | Un seul endroit par règle, réutilisable côté serveur. |
+| Données du joueur | Stockage local versionné (`op11-profile`), avec migrations et export / import. Mode invité par défaut. | Marche sans compte et hors ligne ; la synchronisation viendra par-dessus. |
+| Comptes, classements, statistiques de rareté | Routes `/api/*` dans le Worker existant (`server/`) + **Cloudflare D1** (offre gratuite : 5 Go, 5 M lectures / jour). | Un seul Worker à déployer ; D1 suffit largement à cette échelle. Pas de KV ni R2 : aucun besoin réel pour l'instant. |
+| Authentification | Pseudo + mot de passe haché (PBKDF2-SHA256, 100 000 tours, sel aléatoire) dans le Worker ; jeton de session aléatoire, stocké haché en base, envoyé en en-tête `Authorization`. | Les cookies tiers (github.io → workers.dev) sont bloqués par Safari ; aucun secret dans le site. |
+| Classements | Seules les parties vérifiées par le serveur comptent. Les parties hors ligne ou entre amis donnent de la prime locale, jamais de place au classement. | Impossible de faire confiance à un score envoyé par le navigateur. |
+| Défis du jour | Date de référence commune : minuit UTC. Graine versionnée (`v1:mode:date`). | Même défi pour tout le monde au même moment, quel que soit le fuseau. |
+| Prime et rangs | Tables dans `src/core/rewards.ts` ; récompenses cosmétiques uniquement. | Facile à rééquilibrer ; aucun avantage en jeu. |
+
+## Configuration externe nécessaire (🔒)
+
+1. Créer la base D1 (gratuit) : `cd server && npx wrangler d1 create op11` puis copier l'identifiant dans `server/wrangler.jsonc`.
+2. Appliquer le schéma : `npx wrangler d1 migrations apply op11 --remote`.
+3. Déployer le Worker : `npx wrangler deploy`.
+4. Mettre en ligne le site : fusionner `refonte` dans `main`.
+
+Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cloudflare (gratuite) et changent le site public.
+
+## Phase 1 — Consolidation
+
+| Tâche | État | Notes |
+|---|---|---|
+| Audit du projet | ✅ | `docs/AUDIT.md` |
+| Point de restauration | ✅ | tag `avant-refonte`, branche `refonte` |
+| Correction des bugs | ✅ | grilles impossibles (couplage biparti) |
+| Moteur de critères centralisé | ✅ | `src/core/criteria.ts`, `matching.ts`, `random.ts` |
+| Recherche commune (accents, tirets, fautes de frappe, index) | ✅ | `searchCharacters` dans `src/data/characters.ts` |
+| Tests automatisés (Vitest) | ✅ | `tests/`, `npm test` |
+| Sécurité du relais (origine, débit, validation) | ✅ | `server/src/validate.ts`, `src/net/validate.ts` |
+| Fiabilisation de la base de personnages | 🟡 | tests de cohérence ajoutés ; nouveaux champs (âge, race, famille…) : phase 4 |
+| Sauvegarde des données des joueurs | 🟡 | export / import du profil : phase 3 |
+
+## Phase 2 — Refonte visuelle
+
+| Tâche | État | Notes |
+|---|---|---|
+| Identité graphique (marine, or, rouge, parchemin, cartes marines) | ⬜ | |
+| Thème clair et sombre | ⬜ | |
+| Page d'accueil (défi du jour, compte à rebours, cartes de modes, multijoueur, stats, série, rang) | ⬜ | |
+| Navigation (barre du bas sur mobile) | ⬜ | Accueil, Modes, Défis, Multijoueur, Classements, Collection, Stats, Profil, Paramètres |
+| Paramètres : animations, sons, thème | ⬜ | |
+| Notifications discrètes (toasts) | ⬜ | |
+| Animations réussite / échec / victoire | 🟡 | existent en partie |
+| Accessibilité : jamais la couleur seule | ⬜ | |
+| Refonte des écrans de jeu existants | ⬜ | |
+
+## Phase 3 — Progression
+
+| Tâche | État | Notes |
+|---|---|---|
+| Prime (0 Berry au départ), règles de gain centralisées | ⬜ | |
+| Rangs (Rookie → Roi des pirates), barre, badge, animation | ⬜ | |
+| Historique des gains | ⬜ | |
+| Avis de recherche personnalisé + partage | ⬜ | |
+| Titres cosmétiques | ⬜ | |
+| Succès (commun, rare, épique, légendaire) | ⬜ | |
+| Collection (encyclopédie des personnages découverts) | ⬜ | |
+| Statistiques par mode, série quotidienne | ⬜ | |
+| Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | ⬜ | |
+| Profil local, export / import | ⬜ | |
+| Comptes (création, connexion, pseudo unique, suppression, synchronisation, reprise du profil invité) | ⬜ 🔒 | |
+
+## Phase 4 — Modes existants
+
+| Tâche | État | Notes |
+|---|---|---|
+| Grille : thématiques, historique, chrono facultatif, partage sans spoiler | ⬜ | partage sans spoiler : ✅ déjà |
+| Grille : score de rareté (statistiques réelles par case) | ⬜ 🔒 | nécessite l'API ; afficher « pas encore de données » sinon |
+| Morpion : IA (3 niveaux) | ⬜ | |
+| Morpion : mode conquête (vol de case, nombre de vols limité) | ⬜ | |
+| Morpion : abandon, reconnexion, indicateur de connexion adverse | ⬜ | |
+| Devine : nouveaux critères (race, âge, statut, type de fruit), indices progressifs | ⬜ | |
+| Bingo : 4×4 et 5×5, chrono, thématique, récompenses de lignes | ⬜ | |
+| Anti-spoiler (dernier chapitre / épisode vu) | ⬜ | |
+
+## Phase 5 — Nouveaux modes
+
+| Mode | État | Notes |
+|---|---|---|
+| Higher or Lower (prime, taille, âge, première apparition) | ⬜ | |
+| Fruits du démon | ⬜ | |
+| Silhouette | ⬜ | |
+| Chronologie | ⬜ | |
+| Survie | ⬜ | |
+| Draft | ⬜ | |
+
+## Phase 6 — Communauté
+
+| Tâche | État | Notes |
+|---|---|---|
+| Matchmaking public, salons publics | ⬜ 🔒 | |
+| Amis, demandes, invitations | ⬜ 🔒 | |
+| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ⬜ 🔒 | |
+| Historique des confrontations | ⬜ | |
+| Mode classé arbitré par le serveur | ⬜ 🔒 | |
+
+## Phase 7 — Finalisation
+
+| Tâche | État | Notes |
+|---|---|---|
+| Découpage du code par mode, chargement progressif | ⬜ | |
+| PWA : message de nouvelle version, versionnement du cache | 🟡 | manifeste, icônes, hors ligne : ✅ |
+| Internationalisation (français, anglais) | ⬜ | |
+| SEO : Open Graph, Twitter Cards, sitemap, robots.txt | ⬜ | |
+| Tests end-to-end | ⬜ | |
+| Mesures Lighthouse avant / après | ⬜ | |
+| Documentation | 🟡 | |

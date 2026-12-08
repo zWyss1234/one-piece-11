@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, type Message, type Status } from './net/room'
+import { cleanText, parseAction } from './net/validate'
 import Morpion, { TURN_SECONDS } from './games/morpion/Morpion'
 import Grille from './games/grille/Grille'
 import { apply, GRID_LEVELS, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from './games/morpion/engine'
@@ -146,7 +147,10 @@ export default function App() {
       return
     }
     // Hôte : l'ami joue toujours les ◯.
-    if (p.kind === 'action') hostAct(p.action, 'O')
+    if (p.kind === 'action') {
+      const action = parseAction(p.action)
+      if (action) hostAct(action, 'O')
+    }
     if (p.kind === 'rematch' && gameRef.current?.winner) commit(rematchDuo(gameRef.current))
   }
 
@@ -167,8 +171,11 @@ export default function App() {
         }
       },
       onMessage: (msg: Message) => {
-        if (msg.type === 'hello') setFriend(msg.name)
-        if (msg.type === 'chat') setChat((c) => [...c, { name: msg.name, text: msg.text }])
+        if (msg.type === 'hello') setFriend(cleanText(msg.name, 20))
+        if (msg.type === 'chat') {
+          const text = cleanText(msg.text, 200)
+          if (text) setChat((c) => [...c.slice(-99), { name: cleanText(msg.name, 20) || 'Pirate', text }])
+        }
         if (msg.type === 'game') onGamePayload(msg.payload as GamePayload, r.role)
       },
     })

@@ -2,59 +2,12 @@
 // l'hôte applique les actions ici et envoie l'état obtenu à son ami.
 
 import { characterById, characters, type Tag } from '../../data/characters'
+import { BROAD_TAGS, CRITERIA, FRUIT_TAGS, GRID_EXCLUDED, gridSolution } from '../../core/criteria'
+import { seededRandom, shuffle, type Rand } from '../../core/random'
 
-export const CRITERIA: Record<Tag, string> = {
-  chapeau: 'Équipage du Chapeau de paille',
-  roger: 'Équipage de Roger',
-  'barbe-blanche': 'Équipage de Barbe Blanche',
-  'big-mom': 'Équipage de Big Mom',
-  kaido: 'Équipage aux Cent Bêtes',
-  'barbe-noire': 'Équipage de Barbe Noire',
-  roux: 'Équipage du Roux',
-  heart: 'Équipage du Heart',
-  kid: 'Équipage de Kid',
-  donquixote: 'Famille Donquixote',
-  baroque: 'Baroque Works',
-  cp9: 'CP9',
-  marine: 'Marine (ancien ou actuel)',
-  revo: 'Armée révolutionnaire',
-  'cross-guild': 'Cross Guild',
-  rocks: 'Pirates de Rocks',
-  vinsmoke: 'Famille Vinsmoke',
-  soleil: 'Pirates du Soleil',
-  'grande-flotte': 'Grande flotte du Chapeau de paille',
-  corsaire: 'Grand Corsaire (ancien ou actuel)',
-  yonko: 'Empereur (ancien ou actuel)',
-  'pire-generation': 'Pire Génération',
-  wano: 'Originaire de Wano',
-  'east-blue': "Originaire d'East Blue",
-  'homme-poisson': 'Homme-poisson ou sirène',
-  geant: 'Géant',
-  mink: 'Mink',
-  paramecia: 'Fruit Paramecia',
-  zoan: 'Fruit Zoan',
-  logia: 'Fruit Logia',
-  'sans-fruit': 'Sans fruit du démon',
-  epeiste: 'Épéiste',
-  'haki-rois': 'Haki des Rois',
-  'prime-1md': 'Prime ≥ 1 milliard',
-  femme: 'Personnage féminin',
-  decede: 'Mort dans l’histoire',
-  'haki-armement': 'Haki de l’armement',
-  'haki-observation': 'Haki de l’observation',
-  'prime-500m': 'Prime ≥ 500 millions',
-  'north-blue': 'Originaire de North Blue',
-  'south-blue': 'Originaire de South Blue',
-  'west-blue': 'Originaire de West Blue',
-  'apres-ellipse': 'Apparu après l’ellipse',
-}
+// Réexportés pour les modes qui les importaient d'ici.
+export { CRITERIA, GRID_EXCLUDED, seededRandom, shuffle, type Rand }
 
-/** Critères qui existent mais ne sortent pas dans les grilles : trop peu de personnages (famille de 7). */
-export const GRID_EXCLUDED: Tag[] = ['vinsmoke']
-
-const FRUIT_TAGS: Tag[] = ['paramecia', 'zoan', 'logia', 'sans-fruit']
-// Critères très larges : un seul par grille, sinon ils reviennent tout le temps.
-const BROAD_TAGS: Tag[] = ['haki-rois', 'prime-1md', 'paramecia', 'sans-fruit', 'haki-armement', 'haki-observation', 'prime-500m', 'apres-ellipse']
 const MAX_HARD_CELLS = 2 // cases n'ayant qu'une seule bonne réponse
 
 /**
@@ -116,35 +69,10 @@ export function answersFor(row: Tag, col: Tag): number {
   return characters.filter((c) => c.tags.includes(row) && c.tags.includes(col)).length
 }
 
-export type Rand = () => number
-
-/** Hasard reproductible : la même graine donne toujours la même suite (grille du jour). */
-export function seededRandom(seed: string): Rand {
-  let h = 1779033703 ^ seed.length
-  for (let i = 0; i < seed.length; i++) {
-    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353)
-    h = (h << 13) | (h >>> 19)
-  }
-  let a = h >>> 0
-  return () => {
-    // mulberry32
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-export function shuffle<T>(list: T[], rand: Rand): T[] {
-  const a = [...list]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-
-/** Tire 3 critères en ligne et 3 en colonne : chaque case a au moins une bonne réponse, et au plus MAX_HARD_CELLS n'en ont qu'une. */
+/**
+ * Tire 3 critères en ligne et 3 en colonne : chaque case a au moins une bonne réponse, au plus
+ * MAX_HARD_CELLS n'en ont qu'une, et la grille entière se remplit avec 9 personnages différents.
+ */
 export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal'): { rows: Tag[]; cols: Tag[] } {
   // Ce qu'une case doit respecter pour ce niveau.
   const cellOk = (r: Tag, c: Tag) => {
@@ -173,6 +101,8 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
     if (cols.length < 3) continue
     const hard = rows.flatMap((r) => cols.map((c) => answersFor(r, c))).filter((n) => n === 1).length
     if (level !== 'expert' && hard > MAX_HARD_CELLS) continue
+    // Chaque case a une réponse, mais il faut aussi pouvoir tout remplir avec 9 personnages différents.
+    if (!gridSolution(rows, cols)) continue
     // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
     return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }

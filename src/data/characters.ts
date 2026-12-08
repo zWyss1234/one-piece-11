@@ -500,17 +500,60 @@ export function normalize(text: string): string {
     .trim()
 }
 
-/** Personnages dont le nom ou un alias contient la recherche. */
+// Index de recherche calculé une fois : noms et alias normalisés, avec et sans espaces.
+const searchIndex = characters.map((c) => {
+  const names = [...new Set([c.name, ...(c.aliases ?? [])].map(normalize))].filter(Boolean)
+  return { c, names, words: [...new Set(names.flatMap((n) => n.split(' ')))], compact: names.map((n) => n.replace(/ /g, '')) }
+})
+
+/** Distance d'édition (avec inversion de deux lettres) bornée : vrai si elle est au plus `max`. */
+export function withinEdits(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false
+  let prev2: number[] = []
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    let best = i
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1)
+      cur.push(v)
+      best = Math.min(best, v)
+    }
+    if (best > max) return false
+    prev2 = prev
+    prev = cur
+  }
+  return prev[b.length] <= max
+}
+
+/**
+ * Personnages dont le nom ou un alias correspond à la recherche : sans tenir compte des accents,
+ * majuscules, tirets, apostrophes et espaces. Ceux dont un mot commence par la recherche d'abord,
+ * puis ceux qui la contiennent, puis (seulement s'il en manque) les fautes de frappe : une lettre
+ * de travers à partir de 4 lettres, deux à partir de 8.
+ */
 export function searchCharacters(query: string, exclude: Set<string>, limit = 8): Character[] {
   const q = normalize(query)
   if (q.length < 2) return []
+  const qc = q.replace(/ /g, '')
   const starts: Character[] = []
   const contains: Character[] = []
-  for (const c of characters) {
+  for (const { c, names, compact } of searchIndex) {
     if (exclude.has(c.id)) continue
-    const names = [c.name, ...(c.aliases ?? [])].map(normalize)
-    if (names.some((n) => n.startsWith(q) || n.split(' ').some((w) => w.startsWith(q)))) starts.push(c)
-    else if (names.some((n) => n.includes(q))) contains.push(c)
+    if (names.some((n) => n.startsWith(q) || n.split(' ').some((w) => w.startsWith(q))) || compact.some((n) => n.startsWith(qc))) starts.push(c)
+    else if (names.some((n) => n.includes(q)) || compact.some((n) => n.includes(qc))) contains.push(c)
   }
-  return [...starts, ...contains].slice(0, limit)
+  const found = [...starts, ...contains]
+  if (found.length >= limit || qc.length < 4) return found.slice(0, limit)
+  const max = qc.length >= 8 ? 2 : 1
+  const seen = new Set(found.map((c) => c.id))
+  for (const { c, words, compact } of searchIndex) {
+    if (found.length >= limit) break
+    if (exclude.has(c.id) || seen.has(c.id)) continue
+    const near = (w: string) => withinEdits(qc, w, max) || (w.length > qc.length && withinEdits(qc, w.slice(0, qc.length), max))
+    if (words.some(near) || compact.some(near)) found.push(c)
+  }
+  return found.slice(0, limit)
 }

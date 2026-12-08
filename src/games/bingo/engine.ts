@@ -5,7 +5,10 @@
 // sa carte gagne, sinon celui qui a rempli le plus de cases quand le paquet est vide.
 
 import { characterById, characters, type Character, type Tag } from '../../data/characters'
-import { CRITERIA, GRID_EXCLUDED, seededRandom, shuffle, type GridLevel, type Rand, type Seat } from '../morpion/engine'
+import { CRITERIA, GRID_EXCLUDED } from '../../core/criteria'
+import { perfectMatching } from '../../core/matching'
+import { seededRandom, shuffle, type Rand } from '../../core/random'
+import type { GridLevel, Seat } from '../morpion/engine'
 
 export const SOLO_DECK = 16
 export const DUO_DECK = 30
@@ -27,22 +30,9 @@ export function matchesCriterion(characterId: string, tag: Tag): boolean {
   return !!characterById.get(characterId)?.tags.includes(tag)
 }
 
-/** Vrai si on peut remplir les 9 cases avec 9 personnages différents du paquet (couplage parfait). */
+/** Vrai si on peut remplir toutes les cases avec des personnages différents du paquet. */
 export function solvable(criteria: Tag[], deck: string[]): boolean {
-  const owner = new Map<string, number>() // personnage → case
-  const tryCell = (cell: number, seen: Set<string>): boolean => {
-    for (const id of deck) {
-      if (seen.has(id) || !matchesCriterion(id, criteria[cell])) continue
-      seen.add(id)
-      const prev = owner.get(id)
-      if (prev === undefined || tryCell(prev, seen)) {
-        owner.set(id, cell)
-        return true
-      }
-    }
-    return false
-  }
-  return criteria.every((_, cell) => tryCell(cell, new Set()))
+  return perfectMatching(criteria.map((t) => deck.filter((id) => matchesCriterion(id, t)))) !== null
 }
 
 /** Tire une carte et un paquet qui permet de la remplir entièrement (en jouant parfaitement). */

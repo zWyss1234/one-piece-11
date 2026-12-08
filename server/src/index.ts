@@ -6,15 +6,18 @@
 // Messages système envoyés par le serveur : { sys: 'ready' | 'peer-joined' | 'peer-left' | 'error', reason? }
 
 import { DurableObject } from 'cloudflare:workers'
+import { MAX_MESSAGE, newBucket, originAllowed, sanitize, take, type Bucket } from './validate'
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>
+  /** Sites autorisés en plus du site GitHub Pages, séparés par des virgules (ex. futur nom de domaine). */
+  ALLOWED_ORIGINS?: string
 }
 
 type Role = 'host' | 'guest'
 
 const CODE_RE = /^[A-Z0-9]{4,8}$/
-const MAX_MESSAGE = 16 * 1024
+const MAX_STRIKES = 20 // messages refusés d'affilée avant de couper la connexion
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -26,6 +29,10 @@ export default {
     const role = url.searchParams.get('role')
     if (!CODE_RE.test(code) || (role !== 'host' && role !== 'guest')) {
       return new Response('Requête invalide', { status: 400 })
+    }
+    // Seul le site du jeu peut ouvrir une partie (un autre site ne peut pas utiliser le relais).
+    if (!originAllowed(request.headers.get('Origin'), env.ALLOWED_ORIGINS)) {
+      return new Response('Origine refusée', { status: 403 })
     }
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('WebSocket attendu', { status: 426 })
@@ -57,6 +64,7 @@ export class Room extends DurableObject<Env> {
 
     // Hibernation : l'objet peut s'endormir entre deux messages sans couper les connexions.
     this.ctx.acceptWebSocket(server, [role])
+    server.serializeAttachment(newBucket(Date.now()))
     server.send(JSON.stringify({ sys: 'ready' }))
     if (role === 'guest') {
       this.other('guest')?.send(JSON.stringify({ sys: 'peer-joined' }))
@@ -68,10 +76,18 @@ export class Room extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
     if (typeof message !== 'string' || message.length > MAX_MESSAGE) return
-    if (message === 'ping') return ws.send('pong')
     const role = this.roleOf(ws)
     if (!role) return
-    this.other(role)?.send(message)
+    // Limite de débit : un joueur ne peut pas inonder l'autre de messages.
+    const { bucket, ok } = take((ws.deserializeAttachment() as Bucket | null) ?? newBucket(Date.now()), Date.now())
+    ws.serializeAttachment(bucket)
+    if (!ok) {
+      if (bucket.strikes >= MAX_STRIKES) ws.close(4008, 'rate-limit')
+      return
+    }
+    if (message === 'ping') return ws.send('pong')
+    const clean = sanitize(message)
+    if (clean) this.other(role)?.send(clean)
   }
 
   async webSocketClose(ws: WebSocket) {
