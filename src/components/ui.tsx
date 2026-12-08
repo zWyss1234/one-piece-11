@@ -6,7 +6,7 @@ import { RANKS, formatBerry, nextRank, rankOf, type Rank } from '../core/rewards
 export function RankBadge({ rank, size = 'sm' }: { rank: Rank; size?: 'sm' | 'lg' }) {
   const level = RANKS.findIndex((r) => r.id === rank.id)
   return (
-    <span className={`rank-badge rank-${rank.id} rank-badge-${size}`} title={rank.name} aria-label={`Rang : ${rank.name}`}>
+    <span className={`rank-badge rank-${rank.id} rank-badge-${size}`} title={rank.name} role="img" aria-label={`Rang : ${rank.name}`}>
       <svg viewBox="0 0 40 44" aria-hidden="true">
         <path d="M20 2 L37 9 V22 C37 32 29 39 20 42 C11 39 3 32 3 22 V9 Z" className="rank-shield" />
         <text x="20" y="28" textAnchor="middle" className="rank-num">{level + 1}</text>

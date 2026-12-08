@@ -44,7 +44,7 @@ export default function Shell({ children, game = false }: { children: ReactNode;
           ))}
         </nav>
         <div className="topbar-right">
-          <button className="bounty-pill" onClick={() => navigate('/profil')} aria-label={`Ta prime : ${formatBerry(p.bounty)}, rang ${rank.name}`}>
+          <button className="bounty-pill" onClick={() => navigate('/profil')} title="Ta prime et ton rang">
             <RankBadge rank={rank} />
             <span>{formatBerry(p.bounty)}</span>
           </button>
