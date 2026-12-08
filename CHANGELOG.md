@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 2026-12-08 (nuit) — Nouvelles couleurs
+- Fini le bleu marine à dégradés : le site prend les couleurs d'une page de manga imprimée. Fond encre chaude (ou papier en thème clair), trame de points, aplats de rouge et de jaune paille, bords et ombres d'encre, coins moins arrondis.
+- Bandeau d'accueil rouge, couvertures de modes et en-têtes de pages en aplats tramés.
+- Contrastes vérifiés (Lighthouse accessibilité 100).
+
 ## 2026-12-08 (nuit) — Nouvelle interface illustrée
 - **Accueil** : grand bandeau avec cinq avis de recherche (Zoro, Nami, Luffy, Law, Shanks), accès direct à la grille du jour.
 - **Défis du jour** en tuiles, avec la barre d'avancement de la journée.

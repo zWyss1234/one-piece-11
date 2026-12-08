@@ -22,7 +22,7 @@ function apply() {
   root.dataset.theme = theme
   root.dataset.motion = motionOff(s) ? 'off' : 'on'
   root.style.colorScheme = theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f3ead8' : '#0b1626')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#efe5cf' : '#161310')
 }
 
 export function startSettings() {
