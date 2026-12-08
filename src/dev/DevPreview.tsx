@@ -11,6 +11,7 @@ const LABELS: Record<(typeof STATES)[number], string> = { worst: 'Pire cas', fin
 export default function DevPreview() {
   const initial = new URLSearchParams(location.search).get('data')
   const [which, setWhich] = useState<(typeof STATES)[number]>(initial === 'fin' ? 'fin' : 'worst')
+  const [deadline] = useState(() => Date.now() + 8000) // chrono presque écoulé, pour voir l'état « rouge »
 
   function choose(s: (typeof STATES)[number]) {
     setWhich(s)
@@ -28,7 +29,7 @@ export default function DevPreview() {
           key={which}
           state={worstCase[which]}
           mySeats={['O']}
-          deadline={which === 'fin' ? null : Date.now() + 8000}
+          deadline={which === 'fin' ? null : deadline}
           onAction={() => {}}
           onRematch={() => {}}
           onQuit={() => {}}
