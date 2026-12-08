@@ -1,5 +1,6 @@
 // Chronologie : remettre des personnages dans l'ordre de leur première apparition dans le manga.
-// 5 manches de 4 personnages ; une manche rapporte 1 point par personnage bien placé.
+// 5 manches de 4 personnages ; une manche rapporte 1 point par personnage déjà dans le bon ordre par
+// rapport aux autres (la plus longue suite bien ordonnée) : une seule erreur ne coûte qu'un point.
 // Seuls les chapitres connus servent, et jamais deux personnages du même chapitre dans une manche.
 
 import { characterById, type Character } from '../../data/characters'
@@ -11,7 +12,7 @@ import type { GridLevel } from '../morpion/engine'
 export const ROUNDS = 5
 export const PER_ROUND = 4
 export const MAX_SCORE = ROUNDS * PER_ROUND
-export const WIN_AT = 15
+export const WIN_AT = 16
 
 /** Écart minimal entre deux chapitres d'une même manche. */
 const MIN_GAP: Record<GridLevel, number> = { facile: 100, normal: 30, expert: 1 }
@@ -62,7 +63,21 @@ export function newChrono(level: GridLevel, daily: string | null = null): Chrono
 /** Le bon ordre d'une manche (du plus ancien au plus récent). */
 export const solution = (ids: string[]) => [...ids].sort((a, b) => chapterOf(a)! - chapterOf(b)!)
 
-export const roundScore = (ids: string[], order: string[]) => solution(ids).filter((id, i) => order[i] === id).length
+/**
+ * Personnages « bien placés » : la plus longue suite de l'ordre proposé qui respecte la chronologie.
+ * Ex. Robin, Amande, Augur, Hattori (Amande trop tôt) → Robin, Augur, Hattori : 3 sur 4.
+ */
+export function inOrder(order: string[]): string[] {
+  const ch = order.map((id) => chapterOf(id) ?? 0)
+  const best: number[][] = ch.map(() => [])
+  for (let i = 0; i < ch.length; i++) {
+    best[i] = [i]
+    for (let j = 0; j < i; j++) if (ch[j] < ch[i] && best[j].length + 1 > best[i].length) best[i] = [...best[j], i]
+  }
+  return best.reduce<number[]>((a, b) => (b.length > a.length ? b : a), []).map((i) => order[i])
+}
+
+export const roundScore = (_ids: string[], order: string[]) => inOrder(order).length
 export const isOver = (s: ChronoState) => s.orders.length >= s.rounds.length
 export const scoreOf = (s: ChronoState) => s.orders.reduce((n, o, i) => n + roundScore(s.rounds[i], o), 0)
 

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 2026-12-08 — Correctif Chronologie
+- **Corrigé** : une seule erreur d'ordre faisait perdre presque toute la manche (ex. Robin, Amande, Augur, Hattori comptait 1/4). Chaque personnage qui reste dans le bon ordre par rapport aux autres rapporte maintenant un point (3/4 dans cet exemple). Victoire à partir de 16/20.
+- Fond de page étendu sous les barres du navigateur.
+
 ## 2026-12-08 — Refonte, en ligne
 
 Relais multijoueur sécurisé déployé le même jour : seul le site du jeu peut s'y connecter, débit limité, messages vérifiés.

@@ -7,7 +7,7 @@ import { play } from '../../app/sound'
 import { useProfile } from '../../app/useProfile'
 import { frDate, loadDaily, saveDaily, siteUrl, useCopy } from '../../app/share'
 import { GRID_LEVELS, type GridLevel } from '../morpion/engine'
-import { chapterOf, isOver, MAX_SCORE, newChrono, PER_ROUND, roundScore, ROUNDS, scoreOf, solution, submit, WIN_AT, type ChronoState } from './engine'
+import { chapterOf, inOrder, isOver, MAX_SCORE, newChrono, PER_ROUND, roundScore, ROUNDS, scoreOf, solution, submit, WIN_AT, type ChronoState } from './engine'
 
 const KEY = (day: string) => `op11-chrono-${day}`
 const nth = (n: number) => (n === 1 ? '1re' : `${n}e`)
@@ -33,7 +33,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
     recordGame({
       id: state.gid, mode: 'chrono', daily: state.daily, level: state.level, outcome: score >= WIN_AT ? 'win' : 'loss',
       correct: score, wrong: MAX_SCORE - score,
-      characters: state.rounds.flatMap((r, i) => solution(r).filter((id, j) => state.orders[i][j] === id)),
+      characters: state.orders.flatMap((o) => inOrder(o)),
       score, recordKey: 'chrono',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,21 +73,22 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
     const ids = state.rounds[shown]
     const mine = state.orders[shown]
     const pts = roundScore(ids, mine)
+    const kept = new Set(inOrder(mine))
     const last = shown === ROUNDS - 1
     return (
       <section className="quiz">
         {head}
-        <p className="turn-text">{pts === PER_ROUND ? 'Parfait ! 4/4' : `${pts}/${PER_ROUND} bien placé${pts > 1 ? 's' : ''}`}</p>
+        <p className="turn-text">{pts === PER_ROUND ? 'Parfait ! 4/4' : `${pts}/${PER_ROUND} dans le bon ordre`}</p>
         <ol className="chrono-list">
           {solution(ids).map((id, i) => {
             const c = characterById.get(id)!
-            const ok = mine[i] === id
+            const ok = kept.has(id)
             return (
               <li key={id} className={`chrono-item ${ok ? 'ok' : 'wrong'}`}>
                 <span className="chrono-rank">{i + 1}</span>
                 <Photo character={c} className="chrono-photo" />
                 <span className="chrono-name">{c.name}<span className="muted small">Chapitre {chapterOf(id)}</span></span>
-                <span className="chrono-mark" aria-label={ok ? 'Bien placé' : `Tu l’avais mis en ${nth(mine.indexOf(id) + 1)} position`}>{ok ? '✓' : `✗ ${nth(mine.indexOf(id) + 1)}`}</span>
+                <span className="chrono-mark" aria-label={ok ? 'Dans le bon ordre' : `Mal placé : tu l’avais mis en ${nth(mine.indexOf(id) + 1)} position`}>{ok ? '✓' : `✗ ${nth(mine.indexOf(id) + 1)}`}</span>
               </li>
             )
           })}
@@ -139,7 +140,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
         {order.length > 0 && <button onClick={() => setOrder([])}>Recommencer</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
       </div>
-      <p className="muted small center">Touche un personnage déjà choisi pour le retirer.</p>
+      <p className="muted small center">Touche un personnage déjà choisi pour le retirer. Chaque personnage dans le bon ordre par rapport aux autres rapporte un point.</p>
     </section>
   )
 }

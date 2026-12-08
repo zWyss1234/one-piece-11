@@ -68,7 +68,7 @@ describe('Chronologie', () => {
     expect(C.scoreOf(s)).toBe(4)
     const reversed = [...C.solution(s.rounds[1])].reverse()
     s = C.submit(s, reversed)
-    expect(C.roundScore(s.rounds[1], reversed)).toBe(0)
+    expect(C.roundScore(s.rounds[1], reversed)).toBe(1) // un seul personnage reste « dans l’ordre »
     expect(C.submit(s, ['luffy'])).toBe(s) // pas une permutation de la manche
   })
 })
@@ -102,5 +102,14 @@ describe('Survie', () => {
     const first = [...characterById.values()].find((c) => matchesAll(c.id, s.question!.tags))!
     s = S.respond(s, first.id)
     expect(S.respond(s, first.id)).toBe(s)
+  })
+})
+
+describe('Chronologie : une erreur ne coûte qu’un point', () => {
+  it('Robin, Amande, Augur, Hattori (Amande trop tôt) vaut 3 sur 4', () => {
+    const order = ['robin', 'amande', 'van-augur', 'hattori']
+    expect(C.inOrder(order)).toEqual(['robin', 'van-augur', 'hattori'])
+    expect(C.roundScore(order, order)).toBe(3)
+    expect(C.roundScore(order, ['robin', 'van-augur', 'hattori', 'amande'])).toBe(4)
   })
 })

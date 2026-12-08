@@ -46,6 +46,7 @@
 * { box-sizing: border-box; }
 
 html {
+  background-color: var(--bg); /* même couleur sous les barres du navigateur et au-delà de la page */
   -webkit-tap-highlight-color: transparent; /* pas de flash gris au toucher */
   -webkit-text-size-adjust: 100%;
   /* Pas de « tirer pour rafraîchir » : un rechargement en pleine partie couperait la connexion. */
