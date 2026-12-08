@@ -2,6 +2,13 @@
 
 ## [Refonte] — branche `refonte` (pas encore en ligne)
 
+### Nouveaux modes et morpion conquête
+- **Fruits du démon** : le nom d'un fruit et quatre personnages qui ont tous mangé un fruit ; retrouver le bon. 10 fruits par partie, défi du jour. Un fruit mangé par deux personnages (Mera Mera : Ace et Sabo) accepte les deux ; les fruits artificiels ne sont pas proposés.
+- **Chronologie** : remettre 4 personnages dans l'ordre de leur première apparition dans le manga ; 5 manches, correction avec les chapitres, défi du jour.
+- **Survie** : citer un personnage qui remplit deux critères, encore et encore ; trois vies, chaque personnage une seule fois.
+- **Morpion conquête** : prendre une case de l'adversaire en citant un autre personnage valable (2 prises par partie, case prise verrouillée). En ligne, sur le même écran et contre l'ordinateur, qui sait aussi prendre une case pour gagner ou casser une ligne.
+- 4 succès de plus, records des modes à score sur la page Classements. 20 tests de plus (94 au total).
+
 ### Phase 7 (en partie) — Chargement, appli, partage
 - **Plus rapide** : chaque mode et chaque page secondaire se charge à la demande. Le fichier principal passe de 514 Ko (123 Ko compressé) à 53 Ko (18 Ko compressé) ; React et la base de personnages sont dans deux fichiers séparés, gardés en cache.
 - **Appli** : le site garde une copie de tous ses fichiers pour marcher sans réseau ; une bannière annonce les nouvelles versions et propose de mettre à jour ; une autre signale quand on est hors ligne. Raccourcis « Défis » et « Multijoueur » sur l'icône.

@@ -674,3 +674,9 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .survie-lives .on { color: var(--red); }
 .survie-lives .off { color: var(--line); }
 @media (max-width: 480px) { .fruit-name { font-size: 21px; } .quiz-name { font-size: 14px; } }
+
+/* Morpion conquête */
+.steals { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cell.stealable { outline: 2px dashed var(--red); outline-offset: -4px; cursor: crosshair; }
+.cell-lock { position: absolute; top: 4px; left: 4px; font-size: 12px; }
+.cell { position: relative; }

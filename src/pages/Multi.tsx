@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { normalizeCode, type Status } from '../net/room'
 import { Section } from '../components/ui'
-import type { GridLevel } from '../games/morpion/engine'
+import { STEALS, type GridLevel } from '../games/morpion/engine'
 import type { ChatLine, Multiplayer } from '../app/useMultiplayer'
 import { toast } from '../app/toast'
 import { LevelPicker } from './Modes'
@@ -47,6 +47,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
 }) {
   const [joinCode, setJoinCode] = useState(initialCode)
   const [name2, setName2] = useState(() => localStorage.getItem('op11-name2') ?? '')
+  const [conquest, setConquest] = useState(false)
   const [copied, setCopied] = useState(false)
   const room = mp.room
   const inviteLink = room ? `${location.origin}${location.pathname}?join=${room.code}` : ''
@@ -102,6 +103,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
                   <LevelPicker level={level} setLevel={setLevel} />
                   <div className="solo-buttons">
                     <button className="primary big" onClick={() => mp.startOnline('morpion')}>Lancer le morpion</button>
+                    <button className="big" onClick={() => mp.startOnline('conquete')}>Morpion conquête</button>
                     <button className="big" onClick={() => mp.startOnline('devine')}>Lancer Devine le perso</button>
                     <button className="big" onClick={() => mp.startOnline('bingo')}>Lancer le bingo</button>
                   </div>
@@ -147,10 +149,14 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
       <Section title="Contre l’ordinateur">
         <div className="card">
           <p>Un morpion contre l’ordinateur. Il respecte les mêmes règles que toi : il ne propose que des personnages valides, et plus il est fort, plus il en connaît.</p>
+          <label className="check">
+            <input type="checkbox" checked={conquest} onChange={(e) => setConquest(e.target.checked)} />
+            <span>Mode conquête : chacun peut prendre {STEALS} cases à l’autre</span>
+          </label>
           <div className="row-actions">
-            <button onClick={() => mp.startAI('facile')}>Facile</button>
-            <button className="primary" onClick={() => mp.startAI('normal')}>Normal</button>
-            <button onClick={() => mp.startAI('expert')}>Expert</button>
+            <button onClick={() => mp.startAI('facile', conquest)}>Facile</button>
+            <button className="primary" onClick={() => mp.startAI('normal', conquest)}>Normal</button>
+            <button onClick={() => mp.startAI('expert', conquest)}>Expert</button>
           </div>
         </div>
       </Section>
@@ -161,10 +167,11 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
           <form className="join local-form" onSubmit={(e) => { e.preventDefault(); localStorage.setItem('op11-name2', name2.trim()); mp.startLocal('morpion', name2) }}>
             <input value={name2} maxLength={20} placeholder="Pseudo du joueur 2" aria-label="Pseudo du joueur 2" onChange={(e) => setName2(e.target.value)} />
             <button className="primary">Morpion</button>
+            <button type="button" onClick={() => mp.startLocal('conquete', name2)}>Morpion conquête</button>
             <button type="button" onClick={() => mp.startLocal('devine', name2)}>Devine le perso</button>
             <button type="button" onClick={() => mp.startLocal('bingo', name2)}>Bingo</button>
           </form>
-          <p className="muted small">Les parties sur le même écran comptent dans tes statistiques, sans prime de victoire.</p>
+          <p className="muted small">Morpion conquête : tu peux prendre une case de l’adversaire en citant un autre personnage qui convient ({STEALS} prises par partie ; une case prise ne peut plus être reprise). Les parties sur le même écran comptent dans tes statistiques, sans prime de victoire.</p>
         </div>
       </Section>
     </>

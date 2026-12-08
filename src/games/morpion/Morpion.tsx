@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCountdown } from '../../components/useCountdown'
 import { characterById, shortName } from '../../data/characters'
-import { CRITERIA, type Action, type MorpionState, type Seat } from './engine'
+import { canSteal, CRITERIA, type Action, type MorpionState, type Seat } from './engine'
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
@@ -44,6 +44,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
           <div key={s} className={`player seat-${s} ${state.turn === s && !state.winner ? 'active' : ''}`}>
             <span className="mark">{s === 'X' ? '✕' : '◯'}</span>
             <span className="pname" title={state.names[s]}>{who(s)}</span>
+            {state.conquest && <span className="steals" title="Prises restantes" aria-label={`${state.conquest.left[s]} prise${state.conquest.left[s] > 1 ? 's' : ''} restante${state.conquest.left[s] > 1 ? 's' : ''}`}>⚔ {state.conquest.left[s]}</span>}
             <span className="pscore">{state.score[s]}</span>
           </div>
         ))}
@@ -65,6 +66,8 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
               const cell = state.cells[i]
               const char = cell.characterId ? characterById.get(cell.characterId) : null
               const flash = state.last && 'cell' in state.last && state.last.cell === i ? state.last.kind : ''
+              const stealable = myTurn && canSteal(state, i, state.turn)
+              const locked = !!state.conquest?.locked.includes(i)
               return (
                 <button
                   key={i}
@@ -75,17 +78,20 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
                     selected === i ? 'selected' : '',
                     state.winLine?.includes(i) ? 'win' : '',
                     flash === 'wrong' ? 'flash-wrong' : '',
+                    stealable ? 'stealable' : '',
+                    locked ? 'locked' : '',
                   ].join(' ')}
                   style={state.winLine?.includes(i) ? ({ '--win-i': state.winLine.indexOf(i) } as React.CSSProperties) : undefined}
-                  disabled={!myTurn || !!cell.owner}
+                  disabled={!myTurn || (!!cell.owner && !stealable)}
                   onClick={() => setSelected(i)}
-                  aria-label={`${CRITERIA[r]} et ${CRITERIA[state.cols[ci]]}${char ? ` : ${char.name}` : ''}`}
+                  aria-label={`${CRITERIA[r]} et ${CRITERIA[state.cols[ci]]}${char ? ` : ${char.name}` : ''}${stealable ? ', case à prendre' : ''}${locked ? ', verrouillée' : ''}`}
                 >
                   {char && (
                     <>
                       <Photo character={char} className="cell-photo" />
                       <span className="cell-mark">{cell.owner === 'X' ? '✕' : '◯'}</span>
                       <span className="cell-name" title={char.name}>{shortName(char)}</span>
+                      {locked && <span className="cell-lock" aria-hidden="true">🔒</span>}
                     </>
                   )}
                 </button>
@@ -112,6 +118,8 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
         {state.winner && <button className="primary" onClick={onRematch}>Nouvelle grille</button>}
         <button className="ghost" onClick={onQuit}>Quitter</button>
       </div>
+
+      {state.conquest && !state.winner && <p className="muted small center">Conquête : touche une case de l’adversaire et cite un autre personnage qui convient pour la prendre. Une tentative ratée compte aussi ; une case prise est verrouillée.</p>}
 
       {state.winner && <Solutions rows={state.rows} cols={state.cols} filled={state.cells.map((c) => !!c.owner)} />}
     </section>
@@ -148,9 +156,9 @@ function LastEventText({ state, who }: { state: MorpionState; who: (s: Seat) => 
   const name = who(e.by)
   switch (e.kind) {
     case 'ok':
-      return <p className="last ok">✓ {name} : {characterById.get(e.characterId)?.name}</p>
+      return <p className="last ok">{e.stole ? '⚔' : '✓'} {name} : {characterById.get(e.characterId)?.name}{e.stole ? ' prend la case !' : ''}</p>
     case 'wrong':
-      return <p className="last wrong">✗ {name} : {characterById.get(e.characterId)?.name} ne remplit pas les deux critères.</p>
+      return <p className="last wrong">✗ {name} : {characterById.get(e.characterId)?.name} ne remplit pas les deux critères.{e.stole ? ' Prise ratée.' : ''}</p>
     case 'pass':
       return <p className="last muted">{name} passe son tour.</p>
     case 'timeout':

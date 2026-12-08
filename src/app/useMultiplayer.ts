@@ -12,7 +12,7 @@ import { aiAction } from '../games/morpion/ai'
 
 export type DuoState = MorpionState | DevineState | BingoState
 export type DuoAction = Action | DevineAction | BingoAction
-export type DuoGame = 'morpion' | 'devine' | 'bingo'
+export type DuoGame = 'morpion' | 'conquete' | 'devine' | 'bingo'
 export const isDevine = (s: DuoState): s is DevineState => 'game' in s && s.game === 'devine'
 export const isBingo = (s: DuoState): s is BingoState => 'game' in s && s.game === 'bingo'
 /** Change à chaque nouvelle manche (nouvelle grille, nouveau mystère ou nouveau paquet). */
@@ -27,7 +27,7 @@ const rematchDuo = (s: DuoState): DuoState => (isDevine(s) ? rematchDevine(s) : 
 function newDuo(kind: DuoGame, names: Record<Seat, string>, starter: Seat, level: GridLevel): DuoState {
   if (kind === 'devine') return newDevine(names, starter, level)
   if (kind === 'bingo') return newBingo(names, starter, level)
-  return newGame(names, starter, undefined, level)
+  return newGame(names, starter, undefined, level, kind === 'conquete')
 }
 
 /** Ce que les deux navigateurs s'échangent pendant une partie. L'hôte fait foi. */
@@ -187,9 +187,9 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       const starter = Math.random() < 0.5 ? 'X' : 'O'
       commit(newDuo(kind, { X: myName, O: name2.trim() || 'Joueur 2' }, starter, level))
     },
-    startAI(aiLevel: GridLevel) {
+    startAI(aiLevel: GridLevel, conquest = false) {
       setMode('ai')
-      commit(newGame({ X: myName, O: `Ordinateur (${aiLevel})` }, Math.random() < 0.5 ? 'X' : 'O', undefined, aiLevel))
+      commit(newGame({ X: myName, O: `Ordinateur (${aiLevel})` }, Math.random() < 0.5 ? 'X' : 'O', undefined, aiLevel, conquest))
     },
     act(action: DuoAction) {
       const cur = gameRef.current

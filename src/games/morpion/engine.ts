@@ -35,8 +35,8 @@ export interface Cell {
 }
 
 export type LastEvent =
-  | { kind: 'ok'; by: Seat; cell: number; characterId: string }
-  | { kind: 'wrong'; by: Seat; cell: number; characterId: string }
+  | { kind: 'ok'; by: Seat; cell: number; characterId: string; stole?: boolean }
+  | { kind: 'wrong'; by: Seat; cell: number; characterId: string; stole?: boolean }
   | { kind: 'pass' | 'timeout'; by: Seat }
 
 export interface MorpionState {
@@ -55,6 +55,20 @@ export interface MorpionState {
   score: Record<Seat, number>
   gid?: string
   wrongs?: Record<Seat, number>
+  /**
+   * Mode conquête : on peut prendre une case de l'adversaire en citant un autre personnage valable.
+   * Nombre de prises limité par joueur ; une case prise est verrouillée (personne ne peut la reprendre).
+   */
+  conquest?: { left: Record<Seat, number>; locked: number[] }
+}
+
+/** Prises par joueur et par partie en mode conquête. */
+export const STEALS = 2
+
+/** Une case que `by` peut tenter de prendre à l'adversaire. */
+export function canSteal(s: MorpionState, cell: number, by: Seat): boolean {
+  const c = s.cells[cell]
+  return !!s.conquest && !!c?.owner && c.owner !== by && s.conquest.left[by] > 0 && !s.conquest.locked.includes(cell)
 }
 
 export type Action =
@@ -125,9 +139,10 @@ function findWinner(cells: Cell[]): { winner: Seat; line: number[] } | null {
   return null
 }
 
-export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }, level: GridLevel = 'normal'): MorpionState {
+export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }, level: GridLevel = 'normal', conquest = false): MorpionState {
   const { rows, cols } = generateGrid(Math.random, level)
   return {
+    ...(conquest ? { conquest: { left: { X: STEALS, O: STEALS }, locked: [] } } : {}),
     gid: crypto.randomUUID(),
     level,
     rows,
@@ -147,7 +162,7 @@ export function newGame(names: Record<Seat, string>, starter: Seat, score: Recor
 
 /** Partie suivante : nouvelle grille, l'autre joueur commence, le score est conservé. */
 export function rematch(state: MorpionState): MorpionState {
-  return newGame(state.names, other(state.starter), state.score, state.level ?? 'normal')
+  return newGame(state.names, other(state.starter), state.score, state.level ?? 'normal', !!state.conquest)
 }
 
 /** Applique l'action d'un joueur. Renvoie l'état inchangé si l'action n'est pas permise. */
@@ -162,18 +177,23 @@ export function apply(state: MorpionState, action: Action, by: Seat): MorpionSta
   }
 
   const { cell, characterId } = action
-  if (cell < 0 || cell > 8 || state.cells[cell].owner || state.used.includes(characterId) || !characterById.has(characterId)) {
-    return state
-  }
+  if (!Number.isInteger(cell) || cell < 0 || cell > 8 || state.used.includes(characterId) || !characterById.has(characterId)) return state
+  const stole = !!state.cells[cell].owner
+  if (stole && !canSteal(state, cell, by)) return state
+  // Une tentative de prise (réussie ou non) consomme une prise.
+  const conquest = stole && state.conquest
+    ? { left: { ...state.conquest.left, [by]: state.conquest.left[by] - 1 }, locked: state.conquest.locked }
+    : state.conquest
 
   const ok = matches(characterId, state.rows[Math.floor(cell / 3)], state.cols[cell % 3])
   if (!ok) {
     const wrongs = { X: state.wrongs?.X ?? 0, O: state.wrongs?.O ?? 0 }
     wrongs[by]++
-    return { ...state, ...nextTurn, wrongs, last: { kind: 'wrong', by, cell, characterId } }
+    return { ...state, ...nextTurn, wrongs, ...(conquest ? { conquest } : {}), last: { kind: 'wrong', by, cell, characterId, ...(stole ? { stole } : {}) } }
   }
 
   const cells = state.cells.map((c, i) => (i === cell ? { owner: by, characterId } : c))
+  const conquestAfter = stole && conquest ? { ...conquest, locked: [...conquest.locked, cell] } : conquest
   const used = [...state.used, characterId]
   const win = findWinner(cells)
   const full = cells.every((c) => c.owner)
@@ -188,7 +208,8 @@ export function apply(state: MorpionState, action: Action, by: Seat): MorpionSta
     winner,
     winLine: win?.line ?? null,
     score,
-    last: { kind: 'ok', by, cell, characterId },
+    ...(conquestAfter ? { conquest: conquestAfter } : {}),
+    last: { kind: 'ok', by, cell, characterId, ...(stole ? { stole } : {}) },
   }
 }
 

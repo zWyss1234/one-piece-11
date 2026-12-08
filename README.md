@@ -6,6 +6,10 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 
 - **Grille solo** (`src/games/grille/`) : 9 cases à remplir ; seules les mauvaises réponses coûtent un essai (9 au total). Il y a une grille du jour, la même pour tout le monde, et des grilles au hasard.
 - **Morpion à critères** (`src/games/morpion/`) : à deux, en ligne ou sur le même écran, avec 45 s par tour, ou contre l'ordinateur (`ai.ts`, 3 niveaux : il ne connaît que les persos de son niveau et ne triche jamais).
+- **Morpion conquête** : variante où chacun peut prendre 2 cases à l'autre en citant un autre personnage valable ; une case prise est verrouillée.
+- **Fruits du démon** (`src/games/fruits/`) : un fruit, quatre personnages, qui l'a mangé ? Liste des fruits : `src/data/generated/fruits.json`, écrite par le pipeline des personnages.
+- **Chronologie** (`src/games/chrono/`) : remettre 4 personnages dans l'ordre de leur première apparition (5 manches).
+- **Survie** (`src/games/survie/`) : deux critères par question, trois vies, chaque personnage une seule fois.
 - **Plus ou moins** (`src/games/hol/`) : deux personnages, lequel a la plus grosse prime, la plus grande taille ou la première apparition ? Une série par catégorie, avec record ; un défi du jour.
 - **Devine le personnage** (`src/games/devine/`) : un personnage mystère à trouver.
   - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.

@@ -9,7 +9,7 @@
 
 import { characters, type Character } from '../../data/characters'
 import type { Rand } from '../../core/random'
-import type { Action, GridLevel, MorpionState, Seat } from './engine'
+import { canSteal, type Action, type GridLevel, type MorpionState, type Seat } from './engine'
 
 const KNOWS: Record<GridLevel, string[]> = { facile: ['facile'], normal: ['facile', 'moyen'], expert: ['facile', 'moyen', 'difficile', 'expert'] }
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
@@ -38,6 +38,21 @@ export function aiAction(s: MorpionState, seat: Seat, level: GridLevel, rand: Ra
   const empty = s.cells.map((c, i) => (c.owner ? -1 : i)).filter((i) => i >= 0)
   const options = new Map(empty.map((cell) => [cell, answers(s, cell, pool)]))
   const playable = empty.filter((cell) => options.get(cell)!.length > 0)
+
+  // Mode conquête (normal et expert) : prendre une case adverse pour gagner, ou pour casser une
+  // ligne adverse presque finie qu'on ne peut pas bloquer en jouant sur la case vide.
+  if (s.conquest && level !== 'facile') {
+    const stealable = s.cells.map((_, i) => i).filter((i) => canSteal(s, i, seat) && answers(s, i, pool).length > 0)
+    const steal = (cell: number): Action => ({ kind: 'play', cell, characterId: answers(s, cell, pool)[0].id })
+    const winBySteal = stealable.find((cell) => LINES.some((l) => l.includes(cell) && l.every((i) => i === cell || s.cells[i].owner === seat)))
+    if (finishing(s, seat, playable) === undefined && winBySteal !== undefined) return steal(winBySteal)
+    const threats = LINES.filter((l) => l.filter((i) => s.cells[i].owner === opp).length === 2 && l.some((i) => !s.cells[i].owner))
+    const unblockable = threats.filter((l) => !l.some((i) => playable.includes(i)))
+    if (finishing(s, seat, playable) === undefined && unblockable.length) {
+      const breaker = stealable.find((cell) => unblockable.some((l) => l.includes(cell)))
+      if (breaker !== undefined) return steal(breaker)
+    }
+  }
   if (!playable.length) return { kind: 'pass' }
 
   let cell: number
