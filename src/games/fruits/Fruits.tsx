@@ -67,7 +67,7 @@ export default function Fruits({ daily, level, onQuit, onRandom }: { daily: bool
         <div className="solo-head">
           <div>
             <p className="label">{state.daily ? 'Défi du jour' : `Au hasard · ${GRID_LEVELS.find((l) => l.id === state.level)?.label}`}</p>
-            <p className="solo-score">{score}<span>/{QUESTIONS}</span></p>
+            <p className="solo-score" key={score}>{score}<span>/{QUESTIONS}</span></p>
           </div>
           <div className="guesses">
             <p className="label">Record</p>
@@ -102,7 +102,7 @@ export default function Fruits({ daily, level, onQuit, onRandom }: { daily: bool
       <div className="solo-head">
         <div>
           <p className="label">{state.daily ? 'Défi du jour' : `Au hasard · ${GRID_LEVELS.find((l) => l.id === state.level)?.label}`} · fruit {index + 1}/{QUESTIONS}</p>
-          <p className="solo-score">{score}<span>/{QUESTIONS}</span></p>
+          <p className="solo-score" key={score}>{score}<span>/{QUESTIONS}</span></p>
         </div>
       </div>
       <div className="fruit-card">

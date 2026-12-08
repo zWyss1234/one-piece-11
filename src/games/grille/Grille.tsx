@@ -142,7 +142,7 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
       <div className="solo-head">
         <div>
           <p className="label">{title}</p>
-          <p className="solo-score">{score(state)}<span>/9</span></p>
+          <p className="solo-score" key={score(state)}>{score(state)}<span>/9</span></p>
         </div>
         {state.startedAt && <Stopwatch startedAt={state.startedAt} endedAt={state.endedAt} />}
         <div className="guesses" aria-label={`${state.guessesLeft} essais restants sur ${GUESSES}`}>
@@ -170,7 +170,7 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
         </div>
       )}
 
-      <div className="turn">
+      <div className="turn" aria-live="polite">
         {last && lastChar ? (
           <p className={`last ${last.ok ? 'ok' : 'wrong'}`}>
             {last.ok ? `✓ ${lastChar.name}` : `✗ ${lastChar.name} ne remplit pas les deux critères.`}
@@ -183,7 +183,7 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
         </p>
       </div>
 
-      <div className="board" role="grid" key={state.rows.join() + state.cols.join()}>
+      <div className={`board ${score(state) === 9 ? 'perfect' : ''}`} role="grid" key={state.rows.join() + state.cols.join()}>
         <div className="corner" />
         {state.cols.map((c) => (
           <div key={c} className="crit col">{CRITERIA[c]}</div>

@@ -252,10 +252,20 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 @keyframes win-pop { 40% { transform: scale(1.06); } }
 @keyframes fade-in { from { opacity: 0; } }
 
+/* Fin de partie (rare) : le message arrive, le score rebondit à chaque point, une grille parfaite
+   s'illumine une fois. Bonne réponse : la case apparaît (mark-in) ; erreur : elle tremble (shake). */
+.turn-text.over { animation: over-in 360ms var(--ease-out) both; }
+.solo-score { animation: score-bump 260ms var(--ease-out); transform-origin: left bottom; }
+.board.perfect { animation: perfect-glow 1200ms var(--ease-out) 200ms both; border-radius: 16px; }
+@keyframes over-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+@keyframes score-bump { from { transform: scale(1.14); } }
+@keyframes perfect-glow { 30% { box-shadow: 0 0 0 3px var(--accent), 0 0 32px color-mix(in srgb, var(--accent) 60%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+
 @media (prefers-reduced-motion: reduce) {
   /* Moins de mouvement, pas zéro : on garde les fondus qui aident à suivre la partie. */
   .board, .picker, .cell-mark, .cell-name, .cell-photo { animation: fade-in 200ms ease-out both; }
-  .cell.win, .flash-wrong { animation: none; }
+  .cell.win, .flash-wrong, .solo-score, .board.perfect { animation: none; }
+  .turn-text.over { animation: fade-in 200ms ease-out both; }
   button:not(:disabled):active { transform: none; }
 }
 

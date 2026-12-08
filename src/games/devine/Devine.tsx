@@ -223,7 +223,7 @@ export function DevineSolo({ daily, level, onQuit, onRandom }: { daily: boolean;
         </div>
       </div>
 
-      <div className="turn">
+      <div className="turn" aria-live="polite">
         <p className={`turn-text ${over ? 'over' : ''}`}>
           {won ? `Trouvé en ${state.guesses.length} essai${state.guesses.length > 1 ? 's' : ''} !` : over ? 'Perdu !' : 'Qui est le personnage mystère ?'}
         </p>
@@ -283,11 +283,12 @@ export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQui
         ))}
       </div>
 
-      <div className="turn">
+      <div className="turn" aria-live="polite">
         <p className="last muted">{lastText ?? `Le même personnage mystère pour vous deux · niveau ${GRID_LEVELS.find((l) => l.id === state.level)?.label}`}</p>
         <p className={`turn-text ${state.winner ? 'over' : ''}`}>
           {text}
-          {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`}>{remaining} s</span>}
+          {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`} aria-hidden="true">{remaining} s</span>}
+          {remaining === 10 && !state.winner && <span className="sr-only">Plus que 10 secondes.</span>}
         </p>
       </div>
 

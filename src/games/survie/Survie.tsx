@@ -42,7 +42,7 @@ export default function Survie({ level, onQuit }: { daily: boolean; level: GridL
       <div className="solo-head">
         <div>
           <p className="label">Survie · {levelLabel}</p>
-          <p className="solo-score">{score}</p>
+          <p className="solo-score" key={score}>{score}</p>
         </div>
         <div className="guesses">
           <p className="label">Vies</p>

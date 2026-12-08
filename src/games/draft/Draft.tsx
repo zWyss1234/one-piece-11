@@ -75,7 +75,7 @@ export default function Draft({ daily, level, onQuit, onRandom }: { daily: boole
             <p className="bingo-left">{Math.max(p.records?.draft ?? 0, pct)} %</p>
           </div>
         </div>
-        <p className="turn-text over">
+        <p role="status" className="turn-text over">
           Ton équipage : {formatBerry(total(state.picks))} sur {formatBerry(bestTotal(state))} possibles.
         </p>
         {crew}

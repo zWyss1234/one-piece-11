@@ -206,7 +206,7 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
       <div className="solo-head">
         <div>
           <p className="label">{state.daily ? 'Bingo du jour' : `Bingo ${side}×${side} au hasard · ${levelLabel}${state.theme ? ` · ${GRID_THEMES[state.theme].label}` : ''}`}</p>
-          <p className="solo-score">{n}<span>/{total}</span></p>
+          <p className="solo-score" key={n}>{n}<span>/{total}</span></p>
           <p className="muted small">{lines} ligne{lines > 1 ? 's' : ''} complète{lines > 1 ? 's' : ''}{lines > 0 ? ' · prime à la fin' : ''}</p>
         </div>
         {state.startedAt && <Stopwatch startedAt={state.startedAt} endedAt={state.endedAt} />}
@@ -216,7 +216,7 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
         </div>
       </div>
 
-      <div className="turn">
+      <div className="turn" aria-live="polite">
         {last ? <p className={`last ${last.tone}`}>{last.text}</p> : <p className="last muted">Une erreur coûte la carte et la suivante. Tu peux passer une carte.</p>}
         <p className={`turn-text ${over ? 'over' : ''}`}>{over ? endText(n, total, state.pos) : 'Où poser ce personnage ?'}</p>
       </div>
@@ -298,11 +298,12 @@ export function BingoDuo({ state, mySeats, deadline, onAction, onRematch, onQuit
         ))}
       </div>
 
-      <div className="turn">
+      <div className="turn" aria-live="polite">
         <p className={`last ${last?.tone ?? 'muted'}`}>{last?.text ?? `Premier à remplir sa carte · niveau ${GRID_LEVELS.find((l) => l.id === state.level)?.label} · ${state.deck.length} cartes`}</p>
         <p className={`turn-text ${state.winner ? 'over' : ''}`}>
           {text}
-          {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`}>{remaining} s</span>}
+          {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`} aria-hidden="true">{remaining} s</span>}
+          {remaining === 10 && !state.winner && <span className="sr-only">Plus que 10 secondes.</span>}
         </p>
       </div>
 

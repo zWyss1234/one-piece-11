@@ -140,11 +140,12 @@ function TurnBanner({ state, myTurn, local, who, remaining }: {
   else text = myTurn ? 'À toi : choisis une case.' : `Au tour de ${state.names[state.turn]}…`
 
   return (
-    <div className="turn">
+    <div className="turn" aria-live="polite">
       <LastEventText state={state} who={who} />
       <p className={`turn-text ${state.winner ? 'over' : ''}`}>
         {text}
-        {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`}>{remaining} s</span>}
+        {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`} aria-hidden="true">{remaining} s</span>}
+          {remaining === 10 && !state.winner && <span className="sr-only">Plus que 10 secondes.</span>}
       </p>
     </div>
   )

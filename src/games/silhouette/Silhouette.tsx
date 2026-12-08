@@ -61,7 +61,7 @@ export default function Silhouette({ daily, level, onQuit, onRandom }: { daily: 
     <div className="solo-head">
       <div>
         <p className="label">{state.daily ? 'Défi du jour' : `Au hasard · ${levelLabel}`}{!over && ` · personnage ${state.guesses.length}/${state.ids.length}`}</p>
-        <p className="solo-score">{score}<span>/{MAX_SCORE}</span></p>
+        <p className="solo-score" key={score}>{score}<span>/{MAX_SCORE}</span></p>
       </div>
       <div className="guesses">
         <p className="label">Record</p>

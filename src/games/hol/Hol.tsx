@@ -115,7 +115,7 @@ export default function Hol({ daily, level, onQuit, onRandom }: { daily: boolean
       <div className="solo-head">
         <div>
           <p className="label">{state.daily ? 'Défi du jour' : `Au hasard · ${GRID_LEVELS.find((l) => l.id === state.level)?.label}`} · {info.label}</p>
-          <p className="solo-score">{state.score}</p>
+          <p className="solo-score" key={state.score}>{state.score}</p>
         </div>
         <div className="guesses">
           <p className="label">Record</p>

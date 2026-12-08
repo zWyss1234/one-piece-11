@@ -44,7 +44,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
     <div className="solo-head">
       <div>
         <p className="label">{state.daily ? 'Défi du jour' : `Au hasard · ${levelLabel}`}{!over && ` · manche ${Math.min((shown ?? state.orders.length) + 1, ROUNDS)}/${ROUNDS}`}</p>
-        <p className="solo-score">{score}<span>/{MAX_SCORE}</span></p>
+        <p className="solo-score" key={score}>{score}<span>/{MAX_SCORE}</span></p>
       </div>
       <div className="guesses">
         <p className="label">Record</p>
@@ -78,7 +78,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
     return (
       <section className="quiz">
         {head}
-        <p className="turn-text">{pts === PER_ROUND ? 'Parfait ! 4/4' : `${pts}/${PER_ROUND} dans le bon ordre`}</p>
+        <p role="status" className="turn-text">{pts === PER_ROUND ? 'Parfait ! 4/4' : `${pts}/${PER_ROUND} dans le bon ordre`}</p>
         <ol className="chrono-list">
           {solution(ids).map((id, i) => {
             const c = characterById.get(id)!
@@ -106,7 +106,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
     return (
       <section className="quiz">
         {head}
-        <p className="turn-text over">{score === MAX_SCORE ? 'Sans faute : un vrai historien ! 📜' : score >= WIN_AT ? 'Belle mémoire !' : 'Relis tes tomes et reviens !'}</p>
+        <p role="status" className="turn-text over">{score === MAX_SCORE ? 'Sans faute : un vrai historien ! 📜' : score >= WIN_AT ? 'Belle mémoire !' : 'Relis tes tomes et reviens !'}</p>
         <div className="game-actions">
           <button className="primary" onClick={() => copy(text)}>{copied ? 'Copié !' : 'Copier mon score'}</button>
           {state.daily ? <button onClick={onRandom}>Au hasard</button> : <button onClick={() => { setState(newChrono(state.level)); setOrder([]) }}>Rejouer</button>}
