@@ -31,6 +31,8 @@ export function take(b: Bucket, now: number): { bucket: Bucket; ok: boolean } {
   return { bucket: { tokens: tokens - 1, at: now, strikes: 0 }, ok: true }
 }
 
+// Caractères de contrôle retirés exprès (retours à la ligne, nul…).
+// oxlint-disable-next-line no-control-regex
 const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max)
 
 /**

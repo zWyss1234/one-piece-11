@@ -94,6 +94,10 @@ export interface BingoState {
   names: Record<Seat, string>
   score: Record<Seat, number>
   last: BingoEvent | null
+  /** Erreurs de chaque joueur (absent dans les parties d'avant). */
+  wrongs?: Record<Seat, number>
+  /** Identifiant unique de la partie (pour ne la compter qu'une fois dans le profil). */
+  gid?: string
 }
 
 export type BingoAction = { kind: 'place'; cell: number } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
@@ -108,14 +112,14 @@ export function newBingoSolo(level: GridLevel, daily: string | null = null): Bin
   const rand = daily ? seededRandom(`bingo:${daily}`) : Math.random
   const { criteria, deck } = generateBingo(rand, daily ? 'normal' : level, SOLO_DECK)
   return {
-    game: 'bingo', level: daily ? 'normal' : level, criteria, deck, pos: 0, cards: { X: empty(), O: empty() }, solo: true, daily,
+    game: 'bingo', level: daily ? 'normal' : level, criteria, deck, pos: 0, cards: { X: empty(), O: empty() }, solo: true, daily, gid: daily ? `bingo:jour:${daily}` : `bingo:${crypto.randomUUID()}`, wrongs: { X: 0, O: 0 },
     turn: 'X', turnId: 1, starter: 'X', winner: null, names: { X: 'Toi', O: '' }, score: { X: 0, O: 0 }, last: null,
   }
 }
 
 export function newBingo(names: Record<Seat, string>, starter: Seat, level: GridLevel, score: Record<Seat, number> = { X: 0, O: 0 }): BingoState {
   const { criteria, deck } = generateBingo(Math.random, level, DUO_DECK)
-  return { game: 'bingo', level, criteria, deck, pos: 0, cards: { X: empty(), O: empty() }, solo: false, daily: null, turn: starter, turnId: 1, starter, winner: null, names, score, last: null }
+  return { game: 'bingo', gid: crypto.randomUUID(), wrongs: { X: 0, O: 0 }, level, criteria, deck, pos: 0, cards: { X: empty(), O: empty() }, solo: false, daily: null, turn: starter, turnId: 1, starter, winner: null, names, score, last: null }
 }
 
 export const rematchBingo = (s: BingoState) => newBingo(s.names, other(s.starter), s.level, s.score)
@@ -148,7 +152,9 @@ export function applyBingo(s: BingoState, action: BingoAction, by: Seat): BingoS
   if (cell < 0 || cell > 8 || s.cards[by][cell]) return s
   if (!matchesCriterion(id, s.criteria[cell])) {
     // Erreur : la carte est perdue, et la suivante aussi.
-    return settle({ ...s, pos: s.pos + 2, turnId, last: { kind: 'wrong', by, cell, characterId: id } }, by)
+    const wrongs = { X: s.wrongs?.X ?? 0, O: s.wrongs?.O ?? 0 }
+    wrongs[by]++
+    return settle({ ...s, pos: s.pos + 2, turnId, wrongs, last: { kind: 'wrong', by, cell, characterId: id } }, by)
   }
   const card = [...s.cards[by]]
   card[cell] = id

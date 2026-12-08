@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { recordGrille } from '../../app/record'
+import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
 import { GUESSES, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
@@ -42,7 +44,14 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
   const [copied, setCopied] = useState(false)
   const over = isOver(state)
 
+  // Partie finie : elle compte dans le profil (une seule fois, même si on revient sur la page).
+  useEffect(() => {
+    if (over) recordGrille(state)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over, state.gid])
+
   function update(next: GrilleState) {
+    if (next.last && next.last !== state.last && !isOver(next)) play(next.last.ok ? 'ok' : 'wrong')
     setState(next)
     saveDaily(next)
   }

@@ -33,5 +33,7 @@ export function parseAction(a: unknown): AnyAction | null {
 
 /** Texte reçu de l'ami (pseudo, message) : sans caractères de contrôle et à longueur bornée. */
 export function cleanText(v: unknown, max: number): string {
+  // Caractères de contrôle retirés exprès (retours à la ligne, nul…).
+  // oxlint-disable-next-line no-control-regex
   return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : ''
 }

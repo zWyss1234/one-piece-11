@@ -1,0 +1,33 @@
+import { Section, Stat } from '../components/ui'
+import { MODE_NAMES, type ModeId } from '../core/profile'
+import { formatBerry, rankOf } from '../core/rewards'
+import { useProfile } from '../app/useProfile'
+
+export default function Ranking() {
+  const p = useProfile()
+  const devineBest = p.history.filter((h) => h.mode === 'devine' && h.outcome === 'win').reduce<number | null>((b, h) => (b === null ? h.correct + h.wrong : Math.min(b, h.correct + h.wrong)), null)
+  return (
+    <>
+      <h1 className="page-title">Classements</h1>
+      <div className="notice">
+        <strong>Classements en ligne : pas encore ouverts.</strong>
+        <p>Ils arriveront avec les comptes. Seules les parties vérifiées par le serveur y compteront, pour qu’aucun score ne puisse être truqué. En attendant, voici tes records sur cet appareil.</p>
+      </div>
+      <Section title="Tes records">
+        <div className="stats-row">
+          <Stat label="Prime" value={formatBerry(p.bounty)} hint={rankOf(p.bounty).name} />
+          <Stat label="Meilleure série quotidienne" value={p.daily.best} />
+          <Stat label="Devine : record" value={devineBest === null ? '—' : `${devineBest} essai${devineBest > 1 ? 's' : ''}`} />
+          <Stat label="Victoires en ligne" value={p.onlineWins} />
+        </div>
+      </Section>
+      <Section title="Victoires par mode">
+        <div className="stats-row">
+          {(Object.keys(MODE_NAMES) as ModeId[]).map((m) => (
+            <Stat key={m} label={MODE_NAMES[m]} value={p.stats[m]?.wins ?? 0} />
+          ))}
+        </div>
+      </Section>
+    </>
+  )
+}

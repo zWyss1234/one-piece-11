@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from 'react'
+import { normalizeCode, type Status } from '../net/room'
+import { Section } from '../components/ui'
+import type { GridLevel } from '../games/morpion/engine'
+import type { ChatLine, Multiplayer } from '../app/useMultiplayer'
+import { toast } from '../app/toast'
+import { LevelPicker } from './Modes'
+
+const STATUS_TEXT: Record<Status, string> = {
+  idle: '',
+  connecting: 'Connexion au serveur…',
+  waiting: 'En attente de ton ami…',
+  connected: 'Connecté !',
+  closed: 'Ton ami a quitté la partie.',
+  error: 'Erreur',
+}
+
+export function Chat({ chat, onSend }: { chat: ChatLine[]; onSend: (text: string) => void }) {
+  const [draft, setDraft] = useState('')
+  const listRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
+  }, [chat])
+  return (
+    <div className="chat">
+      <ul ref={listRef}>
+        {chat.length === 0 && <li className="muted">Le chat est vide. Dis bonjour !</li>}
+        {chat.map((m, i) => (
+          <li key={i}><strong>{m.name} :</strong> {m.text}</li>
+        ))}
+      </ul>
+      <form onSubmit={(e) => { e.preventDefault(); onSend(draft); setDraft('') }}>
+        <input value={draft} maxLength={200} placeholder="Message…" aria-label="Message" enterKeyHint="send" autoComplete="off" onChange={(e) => setDraft(e.target.value)} />
+        <button className="primary">Envoyer</button>
+      </form>
+    </div>
+  )
+}
+
+export default function Multi({ mp, name, setName, level, setLevel, initialCode }: {
+  mp: Multiplayer
+  name: string
+  setName: (s: string) => void
+  level: GridLevel
+  setLevel: (l: GridLevel) => void
+  initialCode: string
+}) {
+  const [joinCode, setJoinCode] = useState(initialCode)
+  const [name2, setName2] = useState(() => localStorage.getItem('op11-name2') ?? '')
+  const [copied, setCopied] = useState(false)
+  const room = mp.room
+  const inviteLink = room ? `${location.origin}${location.pathname}?join=${room.code}` : ''
+
+  async function shareLink() {
+    const data = { title: 'One Piece 11', text: `Rejoins ma partie One Piece 11 (code ${room?.code})`, url: inviteLink }
+    if (navigator.share) {
+      try {
+        await navigator.share(data)
+        return
+      } catch {
+        /* partage annulé : on copie */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(inviteLink)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      toast('Copie impossible', 'Sélectionne le lien pour le copier.', 'error')
+    }
+  }
+
+  if (mp.mode === 'online' && room) {
+    return (
+      <>
+        <h1 className="page-title">Partie en ligne</h1>
+        <section className="card">
+          <div className="lobby-head">
+            <div>
+              <p className="label">Code de la partie</p>
+              <p className="code">{room.code}</p>
+            </div>
+            <button className="ghost" onClick={mp.leave}>Quitter</button>
+          </div>
+          {room.role === 'host' && mp.status !== 'connected' && mp.status !== 'error' && (
+            <div className="invite">
+              <p>Envoie ce lien à ton ami :</p>
+              <div className="invite-row">
+                <input readOnly value={inviteLink} onFocus={(e) => e.target.select()} aria-label="Lien d’invitation" />
+                <button onClick={shareLink}>{copied ? 'Copié !' : 'Partager'}</button>
+              </div>
+            </div>
+          )}
+          <p className={`status status-${mp.status}`} role="status">
+            {mp.status === 'connected' && mp.friend ? `Connecté avec ${mp.friend} !` : STATUS_TEXT[mp.status]}
+          </p>
+          {mp.error && <p className="error" role="alert">{mp.error}</p>}
+          {mp.status === 'connected' && (
+            <div className="start">
+              {room.role === 'host' ? (
+                <>
+                  <LevelPicker level={level} setLevel={setLevel} />
+                  <div className="solo-buttons">
+                    <button className="primary big" onClick={() => mp.startOnline('morpion')}>Lancer le morpion</button>
+                    <button className="big" onClick={() => mp.startOnline('devine')}>Lancer Devine le perso</button>
+                    <button className="big" onClick={() => mp.startOnline('bingo')}>Lancer le bingo</button>
+                  </div>
+                </>
+              ) : (
+                <p className="muted">{mp.friend || "L'hôte"} va lancer la partie…</p>
+              )}
+            </div>
+          )}
+          {mp.status === 'connected' && <Chat chat={mp.chat} onSend={mp.sendChat} />}
+        </section>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <h1 className="page-title">Multijoueur</h1>
+      <section className="card">
+        <label className="field">
+          <span>Ton pseudo</span>
+          <input value={name} maxLength={20} placeholder="Ex. Chapeau de paille" autoComplete="nickname" enterKeyHint="done" onChange={(e) => setName(e.target.value)} />
+        </label>
+        <div className="actions">
+          <div className="action">
+            <h2>Créer une partie</h2>
+            <p>Tu obtiens un code et un lien à envoyer à ton ami.</p>
+            <button className="primary" onClick={mp.host}>Créer</button>
+          </div>
+          <div className="action">
+            <h2>Rejoindre</h2>
+            <p>Entre le code reçu de ton ami.</p>
+            <form className="join" onSubmit={(e) => { e.preventDefault(); if (joinCode) mp.join(joinCode) }}>
+              <input className="code-input" value={joinCode} placeholder="CODE" aria-label="Code de la partie" maxLength={8}
+                autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go"
+                onChange={(e) => setJoinCode(normalizeCode(e.target.value))} />
+              <button className="primary" disabled={!joinCode}>Rejoindre</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <Section title="Sur le même écran">
+        <div className="card">
+          <LevelPicker level={level} setLevel={setLevel} />
+          <form className="join local-form" onSubmit={(e) => { e.preventDefault(); localStorage.setItem('op11-name2', name2.trim()); mp.startLocal('morpion', name2) }}>
+            <input value={name2} maxLength={20} placeholder="Pseudo du joueur 2" aria-label="Pseudo du joueur 2" onChange={(e) => setName2(e.target.value)} />
+            <button className="primary">Morpion</button>
+            <button type="button" onClick={() => mp.startLocal('devine', name2)}>Devine le perso</button>
+            <button type="button" onClick={() => mp.startLocal('bingo', name2)}>Bingo</button>
+          </form>
+          <p className="muted small">Les parties sur le même écran comptent dans tes statistiques, sans prime de victoire.</p>
+        </div>
+      </Section>
+    </>
+  )
+}

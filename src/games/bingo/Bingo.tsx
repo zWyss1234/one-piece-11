@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { recordBingoSolo } from '../../app/record'
+import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { todayKey } from '../grille/engine'
 import { useCountdown } from '../../components/useCountdown'
@@ -119,9 +121,16 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
   const over = !!state.winner
   const n = filled(state.cards.X)
 
+  // Partie finie : elle compte dans le profil (une seule fois).
+  useEffect(() => {
+    if (over) recordBingoSolo(state)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over, state.gid])
+
   function act(a: BingoAction) {
     const next = applyBingo(state, a, 'X')
     if (next === state) return
+    if (!next.winner && next.last && (next.last.kind === 'ok' || next.last.kind === 'wrong')) play(next.last.kind)
     setState(next)
     if (next.daily) {
       try {

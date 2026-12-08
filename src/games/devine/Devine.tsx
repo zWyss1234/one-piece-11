@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { recordDevineSolo } from '../../app/record'
+import { play } from '../../app/sound'
 import { characterById, searchCharacters, type Character } from '../../data/characters'
 import { todayKey } from '../grille/engine'
 import { useCountdown } from '../../components/useCountdown'
@@ -120,6 +122,7 @@ function Legend() {
 // ─── Solo ─────────────────────────────────────────────────────────────────────────────────
 
 interface SoloState {
+  gid?: string
   mysteryId: string
   guesses: string[]
   daily: string | null
@@ -129,9 +132,9 @@ interface SoloState {
 const STORAGE_PREFIX = 'op11-devine-'
 
 function loadSolo(daily: boolean, level: GridLevel): SoloState {
-  if (!daily) return { mysteryId: pickMystery(level), guesses: [], daily: null, level }
+  if (!daily) return { gid: `devine:${crypto.randomUUID()}`, mysteryId: pickMystery(level), guesses: [], daily: null, level }
   const day = todayKey()
-  const fresh: SoloState = { mysteryId: dailyMystery(day), guesses: [], daily: day, level: 'normal' }
+  const fresh: SoloState = { gid: `devine:jour:${day}`, mysteryId: dailyMystery(day), guesses: [], daily: day, level: 'normal' }
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + day) ?? 'null') as SoloState | null
     if (saved && saved.mysteryId === fresh.mysteryId && saved.guesses.every((g) => characterById.get(g)?.hints)) return saved
@@ -154,9 +157,20 @@ export function DevineSolo({ daily, level, onQuit, onRandom }: { daily: boolean;
   const mystery = characterById.get(state.mysteryId)!
   const won = state.guesses.includes(state.mysteryId)
   const over = won || state.guesses.length >= SOLO_GUESSES
+  const startRef = useRef(0)
+  useEffect(() => {
+    startRef.current = Date.now()
+  }, [state.gid])
+
+  // Partie finie : elle compte dans le profil (une seule fois).
+  useEffect(() => {
+    if (over) recordDevineSolo(state, startRef.current ? [Date.now() - startRef.current] : [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [over, state.gid])
 
   function guess(id: string) {
     if (over || state.guesses.includes(id)) return
+    if (id !== state.mysteryId && state.guesses.length + 1 < SOLO_GUESSES) play('wrong')
     const next = { ...state, guesses: [...state.guesses, id] }
     setState(next)
     if (next.daily) {

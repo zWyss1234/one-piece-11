@@ -53,6 +53,8 @@ export interface MorpionState {
   last: LastEvent | null
   names: Record<Seat, string>
   score: Record<Seat, number>
+  gid?: string
+  wrongs?: Record<Seat, number>
 }
 
 export type Action =
@@ -126,6 +128,7 @@ function findWinner(cells: Cell[]): { winner: Seat; line: number[] } | null {
 export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }, level: GridLevel = 'normal'): MorpionState {
   const { rows, cols } = generateGrid(Math.random, level)
   return {
+    gid: crypto.randomUUID(),
     level,
     rows,
     cols,
@@ -164,7 +167,11 @@ export function apply(state: MorpionState, action: Action, by: Seat): MorpionSta
   }
 
   const ok = matches(characterId, state.rows[Math.floor(cell / 3)], state.cols[cell % 3])
-  if (!ok) return { ...state, ...nextTurn, last: { kind: 'wrong', by, cell, characterId } }
+  if (!ok) {
+    const wrongs = { X: state.wrongs?.X ?? 0, O: state.wrongs?.O ?? 0 }
+    wrongs[by]++
+    return { ...state, ...nextTurn, wrongs, last: { kind: 'wrong', by, cell, characterId } }
+  }
 
   const cells = state.cells.map((c, i) => (i === cell ? { owner: by, characterId } : c))
   const used = [...state.used, characterId]

@@ -2,6 +2,9 @@ import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { startSettings } from './app/settings'
+
+startSettings() // thème et animations choisis par le joueur
 
 // En développement, ?data=worst ou ?data=fin affiche l'écran de jeu avec des données extrêmes.
 // import.meta.env.DEV vaut false dans le site en ligne : ce code n'y est pas inclus.

@@ -47,36 +47,36 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Tests automatisés (Vitest) | ✅ | `tests/`, `npm test` |
 | Sécurité du relais (origine, débit, validation) | ✅ | `server/src/validate.ts`, `src/net/validate.ts` |
 | Fiabilisation de la base de personnages | 🟡 | tests de cohérence ajoutés ; nouveaux champs (âge, race, famille…) : phase 4 |
-| Sauvegarde des données des joueurs | 🟡 | export / import du profil : phase 3 |
+| Sauvegarde des données des joueurs | ✅ | export / import du profil (page Profil) |
 
 ## Phase 2 — Refonte visuelle
 
 | Tâche | État | Notes |
 |---|---|---|
-| Identité graphique (marine, or, rouge, parchemin, cartes marines) | ⬜ | |
-| Thème clair et sombre | ⬜ | |
-| Page d'accueil (défi du jour, compte à rebours, cartes de modes, multijoueur, stats, série, rang) | ⬜ | |
-| Navigation (barre du bas sur mobile) | ⬜ | Accueil, Modes, Défis, Multijoueur, Classements, Collection, Stats, Profil, Paramètres |
-| Paramètres : animations, sons, thème | ⬜ | |
-| Notifications discrètes (toasts) | ⬜ | |
+| Identité graphique (marine, or, rouge, parchemin, cartes marines) | ✅ | quadrillage de carte marine, parchemin, écussons de rang |
+| Thème clair et sombre | ✅ | réglage + préférence de l'appareil |
+| Page d'accueil (défi du jour, compte à rebours, cartes de modes, multijoueur, stats, série, rang) | ✅ | `src/pages/Home.tsx` |
+| Navigation (barre du bas sur mobile) | ✅ | routeur par hash, `src/app/Shell.tsx` |
+| Paramètres : animations, sons, thème | ✅ | sons synthétisés, coupés par défaut |
+| Notifications discrètes (toasts) | ✅ | |
 | Animations réussite / échec / victoire | 🟡 | existent en partie |
-| Accessibilité : jamais la couleur seule | ⬜ | |
-| Refonte des écrans de jeu existants | ⬜ | |
+| Accessibilité : jamais la couleur seule | 🟡 | nouvelles pages : texte + couleur ; écrans de jeu à revoir |
+| Refonte des écrans de jeu existants | 🟡 | intégrés au nouveau cadre ; habillage à affiner |
 
 ## Phase 3 — Progression
 
 | Tâche | État | Notes |
 |---|---|---|
-| Prime (0 Berry au départ), règles de gain centralisées | ⬜ | |
-| Rangs (Rookie → Roi des pirates), barre, badge, animation | ⬜ | |
-| Historique des gains | ⬜ | |
-| Avis de recherche personnalisé + partage | ⬜ | |
-| Titres cosmétiques | ⬜ | |
-| Succès (commun, rare, épique, légendaire) | ⬜ | |
-| Collection (encyclopédie des personnages découverts) | ⬜ | |
-| Statistiques par mode, série quotidienne | ⬜ | |
-| Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | ⬜ | |
-| Profil local, export / import | ⬜ | |
+| Prime (0 Berry au départ), règles de gain centralisées | ✅ | `src/core/rewards.ts`, anti-farming, pas de prime de victoire sur le même écran |
+| Rangs (Rookie → Roi des pirates), barre, badge, animation | ✅ | |
+| Historique des gains | ✅ | page Statistiques |
+| Avis de recherche personnalisé + partage | ✅ | image PNG (partage natif ou téléchargement) |
+| Titres cosmétiques | ✅ | rangs + succès |
+| Succès (commun, rare, épique, légendaire) | ✅ | 20 succès, `src/core/achievements.ts` |
+| Collection (encyclopédie des personnages découverts) | ✅ | par saga, équipage, catégorie |
+| Statistiques par mode, série quotidienne | ✅ | jours de repos : un jour manqué rattrapé tous les 7 jours |
+| Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | 🟡 | UTC, compte à rebours, série, page Défis ✅ ; défis de la semaine et missions ⬜ |
+| Profil local, export / import | ✅ | `src/core/profile.ts`, migration des anciennes données |
 | Comptes (création, connexion, pseudo unique, suppression, synchronisation, reprise du profil invité) | ⬜ 🔒 | |
 
 ## Phase 4 — Modes existants

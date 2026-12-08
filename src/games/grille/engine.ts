@@ -4,6 +4,7 @@
 import type { Tag } from '../../data/characters'
 import { characterById, characters } from '../../data/characters'
 import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
+import { dayKey } from '../../core/day'
 
 export const GUESSES = 9
 
@@ -19,18 +20,18 @@ export interface GrilleState {
   hints?: Record<number, string> // indices achetés : début du nom d'une bonne réponse, par case
   freeHits?: boolean // règle actuelle : les bonnes réponses ne coûtent pas d'essai (absent dans les anciennes sauvegardes)
   level?: GridLevel // grille au hasard : son niveau (la grille du jour est toujours « normal »)
+  gid?: string // identifiant unique de la partie (pour ne la compter qu'une fois dans le profil)
 }
 
-/** Date locale du jour, au format AAAA-MM-JJ. */
-export function todayKey(now = new Date()): string {
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${m}-${d}`
-}
+/**
+ * Jour du défi (AAAA-MM-JJ), le même pour tout le monde : minuit UTC (voir src/core/day.ts).
+ * Les graines des défis existants (grille, devine, bingo) restent celles d'avant la refonte (« v0 »).
+ */
+export const todayKey = (now = new Date()) => dayKey(now.getTime())
 
 export function newGrille(daily: string | null, level: GridLevel = 'normal'): GrilleState {
   const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level)
-  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true }
+  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true, gid: daily ? `grille:jour:${daily}` : `grille:${crypto.randomUUID()}` }
 }
 
 export function isOver(s: GrilleState): boolean {

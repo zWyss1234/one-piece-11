@@ -125,6 +125,7 @@ export interface DevineState {
   names: Record<Seat, string>
   score: Record<Seat, number>
   last: { kind: 'pass' | 'timeout'; by: Seat } | null
+  gid?: string
 }
 
 export type DevineAction = { kind: 'guess'; characterId: string } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
@@ -132,7 +133,7 @@ export type DevineAction = { kind: 'guess'; characterId: string } | { kind: 'pas
 const other = (s: Seat): Seat => (s === 'X' ? 'O' : 'X')
 
 export function newDevine(names: Record<Seat, string>, starter: Seat, level: GridLevel, score: Record<Seat, number> = { X: 0, O: 0 }): DevineState {
-  return { game: 'devine', mysteryId: pickMystery(level), level, guesses: [], turn: starter, turnId: 1, starter, winner: null, names, score, last: null }
+  return { game: 'devine', gid: crypto.randomUUID(), mysteryId: pickMystery(level), level, guesses: [], turn: starter, turnId: 1, starter, winner: null, names, score, last: null }
 }
 
 export const rematchDevine = (s: DevineState) => newDevine(s.names, other(s.starter), s.level, s.score)
