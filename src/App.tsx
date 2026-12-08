@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, type Message, type Status } from './net/room'
+import Morpion, { TURN_SECONDS } from './games/morpion/Morpion'
+import { apply, newGame, rematch, type Action, type MorpionState, type Seat } from './games/morpion/engine'
 
 const MODES = [
-  { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.' },
-  { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Le premier qui trouve gagne.' },
-  { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.' },
+  { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.', ready: true },
+  { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Le premier qui trouve gagne.', ready: false },
+  { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.', ready: false },
 ]
 
 const STATUS_TEXT: Record<Status, string> = {
@@ -16,13 +18,24 @@ const STATUS_TEXT: Record<Status, string> = {
   error: 'Erreur',
 }
 
+/** Ce que les deux navigateurs s'échangent pendant une partie. L'hôte fait foi : il applique les règles. */
+type GamePayload =
+  | { kind: 'state'; state: MorpionState; remainingMs: number | null }
+  | { kind: 'action'; action: Action }
+  | { kind: 'rematch' }
+  | { kind: 'end' }
+
+type Mode = 'menu' | 'online' | 'local'
+
 function readJoinCode(): string {
   return normalizeCode(new URLSearchParams(location.search).get('join') ?? '')
 }
 
 export default function App() {
   const [name, setName] = useState(() => safeGet('op11-name') ?? '')
+  const [name2, setName2] = useState(() => safeGet('op11-name2') ?? '')
   const [joinCode, setJoinCode] = useState(readJoinCode)
+  const [mode, setMode] = useState<Mode>('menu')
   const [room, setRoom] = useState<Room | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
@@ -30,39 +43,145 @@ export default function App() {
   const [chat, setChat] = useState<Array<{ name: string; text: string }>>([])
   const [draft, setDraft] = useState('')
   const [copied, setCopied] = useState(false)
+  const [game, setGame] = useState<MorpionState | null>(null)
+  const [deadline, setDeadline] = useState<number | null>(null)
+
   const roomRef = useRef<Room | null>(null)
+  const gameRef = useRef<MorpionState | null>(null)
+  const deadlineRef = useRef<number | null>(null)
 
   useEffect(() => () => roomRef.current?.leave(), [])
 
   const myName = name.trim() || 'Pirate'
+  const isHost = mode === 'local' || room?.role === 'host'
 
-  function start(make: (events: Parameters<typeof Room.host>[0]) => Room) {
+  // --- État de la partie (côté hôte ou sur le même écran) -------------------------------
+
+  /** L'hôte remplace l'état, relance le chrono si le tour a changé, et l'envoie à son ami. */
+  const commit = useCallback((next: MorpionState | null) => {
+    const prev = gameRef.current
+    gameRef.current = next
+    setGame(next)
+    if (!next) {
+      deadlineRef.current = null
+      setDeadline(null)
+      roomRef.current?.send({ type: 'game', payload: { kind: 'end' } satisfies GamePayload })
+      return
+    }
+    if (!prev || prev.turnId !== next.turnId || prev.rows !== next.rows || next.winner) {
+      deadlineRef.current = next.winner ? null : Date.now() + TURN_SECONDS * 1000
+      setDeadline(deadlineRef.current)
+    }
+    const remainingMs = deadlineRef.current === null ? null : deadlineRef.current - Date.now()
+    roomRef.current?.send({ type: 'game', payload: { kind: 'state', state: next, remainingMs } satisfies GamePayload })
+  }, [])
+
+  const hostAct = useCallback(
+    (action: Action, by: Seat) => {
+      const cur = gameRef.current
+      if (!cur) return
+      const next = apply(cur, action, by)
+      if (next !== cur) commit(next)
+    },
+    [commit],
+  )
+
+  // Chrono : à la fin du temps, l'hôte fait passer le tour.
+  useEffect(() => {
+    if (!isHost || !game || game.winner || deadline === null) return
+    const { turnId, turn } = game
+    const t = window.setTimeout(() => hostAct({ kind: 'timeout', turnId }, turn), Math.max(0, deadline - Date.now()))
+    return () => clearTimeout(t)
+  }, [isHost, game, deadline, hostAct])
+
+  // --- Réseau -----------------------------------------------------------------------
+
+  function onGamePayload(p: GamePayload, role: 'host' | 'guest') {
+    if (role === 'guest') {
+      if (p.kind === 'state') {
+        gameRef.current = p.state
+        setGame(p.state)
+        setDeadline(p.remainingMs === null ? null : Date.now() + p.remainingMs)
+      }
+      if (p.kind === 'end') {
+        gameRef.current = null
+        setGame(null)
+      }
+      return
+    }
+    // Hôte : l'ami joue toujours les ◯.
+    if (p.kind === 'action') hostAct(p.action, 'O')
+    if (p.kind === 'rematch' && gameRef.current?.winner) commit(rematch(gameRef.current))
+  }
+
+  function connect(make: (events: Parameters<typeof Room.host>[0]) => Room) {
     safeSet('op11-name', name.trim())
     setError('')
     setChat([])
     setFriend('')
+    setMode('online')
     const r = make({
       onStatus: (s, detail) => {
         setStatus(s)
         if (s === 'error') setError(detail ?? '')
-        if (s === 'connected') r.send({ type: 'hello', name: myName })
+        if (s === 'connected') {
+          r.send({ type: 'hello', name: myName })
+          // L'ami arrive (ou revient) en pleine partie : on lui renvoie l'état.
+          if (r.role === 'host' && gameRef.current) commit(gameRef.current)
+        }
       },
       onMessage: (msg: Message) => {
         if (msg.type === 'hello') setFriend(msg.name)
         if (msg.type === 'chat') setChat((c) => [...c, { name: msg.name, text: msg.text }])
+        if (msg.type === 'game') onGamePayload(msg.payload as GamePayload, r.role)
       },
     })
     roomRef.current = r
     setRoom(r)
   }
 
-  function leave() {
+  function backToMenu() {
     room?.leave()
     roomRef.current = null
+    gameRef.current = null
     setRoom(null)
+    setGame(null)
+    setDeadline(null)
     setStatus('idle')
     setError('')
+    setMode('menu')
     history.replaceState(null, '', location.pathname)
+  }
+
+  function startOnline() {
+    commit(newGame({ X: myName, O: friend || 'Ton ami' }, Math.random() < 0.5 ? 'X' : 'O'))
+  }
+
+  function startLocal() {
+    safeSet('op11-name', name.trim())
+    safeSet('op11-name2', name2.trim())
+    setMode('local')
+    commit(newGame({ X: myName, O: name2.trim() || 'Joueur 2' }, Math.random() < 0.5 ? 'X' : 'O'))
+  }
+
+  // Actions venant de l'écran de jeu.
+  function onAction(action: Action) {
+    const cur = gameRef.current
+    if (!cur) return
+    if (isHost) hostAct(action, cur.turn) // sur le même écran, c'est le joueur dont c'est le tour
+    else room?.send({ type: 'game', payload: { kind: 'action', action } satisfies GamePayload })
+  }
+
+  function onRematch() {
+    if (isHost) {
+      if (gameRef.current) commit(rematch(gameRef.current))
+    } else room?.send({ type: 'game', payload: { kind: 'rematch' } satisfies GamePayload })
+  }
+
+  function onQuitGame() {
+    if (mode === 'local') return backToMenu()
+    if (isHost) commit(null)
+    else backToMenu()
   }
 
   function sendChat(e: React.FormEvent) {
@@ -86,15 +205,37 @@ export default function App() {
     }
   }
 
+  // --- Affichage --------------------------------------------------------------------
+
+  if (game && (mode === 'local' || status === 'connected')) {
+    return (
+      <main className="page page-game">
+        <header className="hero hero-small">
+          <h1>One Piece 11</h1>
+          {mode === 'online' && room && <p className="sub">Partie {room.code} · avec {friend || 'ton ami'}</p>}
+        </header>
+        <Morpion
+          state={game}
+          mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']}
+          deadline={deadline}
+          onAction={onAction}
+          onRematch={onRematch}
+          onQuit={onQuitGame}
+        />
+        {mode === 'online' && <Chat chat={chat} draft={draft} setDraft={setDraft} onSend={sendChat} />}
+      </main>
+    )
+  }
+
   return (
     <main className="page">
       <header className="hero">
         <p className="kicker">Le quiz des pirates</p>
         <h1>One Piece 11</h1>
-        <p className="sub">Affronte ton ami en ligne sur ta connaissance de l'univers de One Piece.</p>
+        <p className="sub">Affronte ton ami sur ta connaissance de l'univers de One Piece.</p>
       </header>
 
-      {!room && (
+      {mode === 'menu' && (
         <section className="card">
           <label className="field">
             <span>Ton pseudo</span>
@@ -104,8 +245,8 @@ export default function App() {
           <div className="actions">
             <div className="action">
               <h2>Créer une partie</h2>
-              <p>Tu obtiens un code à envoyer à ton ami.</p>
-              <button className="primary" onClick={() => start((ev) => Room.host(ev))}>Créer</button>
+              <p>Tu obtiens un lien à envoyer à ton ami.</p>
+              <button className="primary" onClick={() => connect((ev) => Room.host(ev))}>Créer</button>
             </div>
             <div className="action">
               <h2>Rejoindre</h2>
@@ -114,7 +255,7 @@ export default function App() {
                 className="join"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  if (joinCode) start((ev) => Room.join(joinCode, ev))
+                  if (joinCode) connect((ev) => Room.join(joinCode, ev))
                 }}
               >
                 <input
@@ -128,17 +269,31 @@ export default function App() {
               </form>
             </div>
           </div>
+
+          <details className="local">
+            <summary>Ou jouer à deux sur le même écran</summary>
+            <form
+              className="join"
+              onSubmit={(e) => {
+                e.preventDefault()
+                startLocal()
+              }}
+            >
+              <input value={name2} maxLength={20} placeholder="Pseudo du joueur 2" aria-label="Pseudo du joueur 2" onChange={(e) => setName2(e.target.value)} />
+              <button className="primary">Jouer au morpion</button>
+            </form>
+          </details>
         </section>
       )}
 
-      {room && (
+      {mode === 'online' && room && (
         <section className="card">
           <div className="lobby-head">
             <div>
               <p className="label">Code de la partie</p>
               <p className="code">{room.code}</p>
             </div>
-            <button className="ghost" onClick={leave}>Quitter</button>
+            <button className="ghost" onClick={backToMenu}>Quitter</button>
           </div>
 
           {room.role === 'host' && status !== 'connected' && status !== 'error' && (
@@ -157,21 +312,16 @@ export default function App() {
           {error && <p className="error">{error}</p>}
 
           {status === 'connected' && (
-            <div className="chat">
-              <ul>
-                {chat.length === 0 && <li className="muted">Envoie un message pour tester la connexion.</li>}
-                {chat.map((m, i) => (
-                  <li key={i}>
-                    <strong>{m.name} :</strong> {m.text}
-                  </li>
-                ))}
-              </ul>
-              <form onSubmit={sendChat}>
-                <input value={draft} maxLength={200} placeholder="Message…" onChange={(e) => setDraft(e.target.value)} />
-                <button className="primary">Envoyer</button>
-              </form>
+            <div className="start">
+              {room.role === 'host' ? (
+                <button className="primary big" onClick={startOnline}>Lancer le morpion</button>
+              ) : (
+                <p className="muted">{friend || "L'hôte"} va lancer la partie…</p>
+              )}
             </div>
           )}
+
+          {status === 'connected' && <Chat chat={chat} draft={draft} setDraft={setDraft} onSend={sendChat} />}
         </section>
       )}
 
@@ -182,7 +332,7 @@ export default function App() {
             <article key={m.title} className="mode">
               <h3>{m.title}</h3>
               <p>{m.text}</p>
-              <span className="soon">Bientôt</span>
+              <span className={m.ready ? 'soon ready' : 'soon'}>{m.ready ? 'Disponible' : 'Bientôt'}</span>
             </article>
           ))}
         </div>
@@ -190,6 +340,34 @@ export default function App() {
 
       <footer>Jeu de fans, non officiel et sans but commercial.</footer>
     </main>
+  )
+}
+
+function Chat({ chat, draft, setDraft, onSend }: {
+  chat: Array<{ name: string; text: string }>
+  draft: string
+  setDraft: (s: string) => void
+  onSend: (e: React.FormEvent) => void
+}) {
+  const listRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
+  }, [chat])
+  return (
+    <div className="chat">
+      <ul ref={listRef}>
+        {chat.length === 0 && <li className="muted">Le chat est vide. Dis bonjour !</li>}
+        {chat.map((m, i) => (
+          <li key={i}>
+            <strong>{m.name} :</strong> {m.text}
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={onSend}>
+        <input value={draft} maxLength={200} placeholder="Message…" aria-label="Message" onChange={(e) => setDraft(e.target.value)} />
+        <button className="primary">Envoyer</button>
+      </form>
+    </div>
   )
 }
 
