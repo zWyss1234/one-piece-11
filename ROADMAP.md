@@ -12,7 +12,7 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
 - **Prochaine étape** : la première ligne ⬜ de la phase en cours.
 - **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. En ligne depuis le 8 décembre 2026, relais sécurisé compris (déployé le même jour).
-- **Mise à jour du 8 décembre 2026 (soir, pas encore en ligne)** : 1v1 (abandon, reconnexion, adversaire déconnecté), confrontations, Devine (race, âge, statut, indices bonus), Grille (thèmes, chrono, grilles précédentes), Bingo (thèmes, chrono, prime par ligne), Plus ou moins (âge), défis de la semaine et missions, accessibilité, tests de bout en bout, Lighthouse. **Le relais doit être redéployé avant le site** (reconnexion).
+- **Mise à jour du 8 décembre 2026 (soir, en ligne le même jour, relais puis site ; parcours de bout en bout vérifiés sur le site en ligne)** : 1v1 (abandon, reconnexion, adversaire déconnecté), confrontations, Devine (race, âge, statut, indices bonus), Grille (thèmes, chrono, grilles précédentes), Bingo (thèmes, chrono, prime par ligne), Plus ou moins (âge), défis de la semaine et missions, accessibilité, tests de bout en bout, Lighthouse.
 - **Suite possible, sans compte en ligne** : guide de contribution, épisodes d'anime pour l'anti-spoiler (pas de donnée fiable). La version anglaise est abandonnée (décision du 8 décembre 2026).
 - **Bloqué en attendant ton accord** : tout ce qui est marqué 🔒 (base D1, déploiement du Worker, mise en ligne).
 
