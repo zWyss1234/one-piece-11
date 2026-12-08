@@ -49,6 +49,7 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 npm install
 npm run dev            # le site, sur http://localhost:5173
 npm run check          # types, lint et tests (à lancer avant chaque envoi)
+npm run e2e            # parcours de bout en bout (Playwright, avec le Chrome installé et le relais local)
 cd server && npm install && npx wrangler dev   # le relais, sur le port 8787
 ```
 

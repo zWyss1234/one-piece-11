@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## 2026-12-08 (soir) — Multijoueur, nouveaux indices, défis de la semaine
+
+### Jeu à deux
+- **Abandon** : bouton « Abandonner » (avec confirmation) dans les 4 jeux à deux ; l'adversaire gagne la manche.
+- **Reconnexion** : après une coupure réseau ou une mise en veille, le jeu se reconnecte tout seul (jusqu'à 90 s). Recharger la page en pleine partie la reprend, côté hôte comme côté invité ; rouvrir le lien d'invitation reprend sa place.
+- **Adversaire déconnecté** : message à l'écran et chrono en pause jusqu'à son retour. Quand il quitte vraiment, on est prévenu.
+- **Confrontations** : bilan contre chaque ami et contre l'ordinateur (page Multijoueur, et pendant la partie).
+- Relais : chaque joueur a une clé secrète pour reprendre sa place ; une place n'est libérée que si le joueur quitte ; partie oubliée après 2 h sans joueur.
+
+### Modes
+- **Devine** : trois nouveaux indices (race, âge, statut) et des indices bonus sur le mystère après 3, 5 et 7 erreurs (saga d'apparition, fruit du démon, initiale).
+- **Grille** : grilles au hasard à thème (Équipages, Pouvoirs, Origines, Titres et primes), chrono facultatif avec meilleur temps, grilles des 14 jours précédents à rejouer.
+- **Bingo** : cartes à thème, chrono facultatif, 400 000 ฿ par ligne complète.
+- **Plus ou moins** : catégorie âge (hors défi du jour, dont la rotation ne change pas).
+- **Défis de la semaine** : une grille expert à thème, la même pour tous, et 4 missions hebdomadaires avec prime à réclamer, calculées sur les parties vraiment jouées.
+
+### Qualité
+- Messages de jeu annoncés aux lecteurs d'écran ; animations de fin de partie (fondus seulement en mouvement réduit).
+- Tests de bout en bout (`npm run e2e`) et mesures Lighthouse : accessibilité 100. 146 tests unitaires.
+
 ## 2026-12-08 — Correctif Chronologie
 - **Corrigé** : une seule erreur d'ordre faisait perdre presque toute la manche (ex. Robin, Amande, Augur, Hattori comptait 1/4). Chaque personnage qui reste dans le bon ordre par rapport aux autres rapporte maintenant un point (3/4 dans cet exemple). Victoire à partir de 16/20.
 - Fond de page étendu sous les barres du navigateur.

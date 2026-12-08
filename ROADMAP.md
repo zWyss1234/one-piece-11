@@ -8,11 +8,12 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 ## Reprise (à lire en premier dans une nouvelle session)
 
 - **Où on en est** : voir la colonne d'état ci-dessous et `CHANGELOG.md`.
-- **Vérifier que tout marche** : `npm run check` (types, lint, tests), puis `npm run build`.
+- **Vérifier que tout marche** : `npm run check` (types, lint, tests), `npm run e2e` (parcours de bout en bout, relais local lancé tout seul), puis `npm run build`.
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
 - **Prochaine étape** : la première ligne ⬜ de la phase en cours.
 - **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. En ligne depuis le 8 décembre 2026, relais sécurisé compris (déployé le même jour).
-- **Suite conseillée, sans compte en ligne** : traduction anglaise, tests de bout en bout, Devine (nouveaux indices), Grille (thèmes, chrono), défis de la semaine, mesures Lighthouse.
+- **Mise à jour du 8 décembre 2026 (soir, pas encore en ligne)** : 1v1 (abandon, reconnexion, adversaire déconnecté), confrontations, Devine (race, âge, statut, indices bonus), Grille (thèmes, chrono, grilles précédentes), Bingo (thèmes, chrono, prime par ligne), Plus ou moins (âge), défis de la semaine et missions, accessibilité, tests de bout en bout, Lighthouse. **Le relais doit être redéployé avant le site** (reconnexion).
+- **Suite possible, sans compte en ligne** : guide de contribution, épisodes d'anime pour l'anti-spoiler (pas de donnée fiable). La version anglaise est abandonnée (décision du 8 décembre 2026).
 - **Bloqué en attendant ton accord** : tout ce qui est marqué 🔒 (base D1, déploiement du Worker, mise en ligne).
 
 ## Décisions techniques
@@ -78,7 +79,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Succès (commun, rare, épique, légendaire) | ✅ | 22 succès, `src/core/achievements.ts` |
 | Collection (encyclopédie des personnages découverts) | ✅ | par saga, équipage, catégorie |
 | Statistiques par mode, série quotidienne | ✅ | jours de repos : un jour manqué rattrapé tous les 7 jours |
-| Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | 🟡 | UTC, compte à rebours, série, page Défis ✅ ; défis de la semaine et missions ⬜ |
+| Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | ✅ | UTC, compte à rebours, série, page Défis ; défis de la semaine (grille expert à thème) et 4 missions hebdomadaires calculées sur les vraies parties |
 | Profil local, export / import | ✅ | `src/core/profile.ts`, migration des anciennes données |
 | Comptes (création, connexion, pseudo unique, suppression, synchronisation, reprise du profil invité) | ⬜ 🔒 | |
 
@@ -86,20 +87,20 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 
 | Tâche | État | Notes |
 |---|---|---|
-| Grille : thématiques, historique, chrono facultatif, partage sans spoiler | ⬜ | partage sans spoiler : ✅ déjà |
+| Grille : thématiques, historique, chrono facultatif, partage sans spoiler | ✅ | 4 thèmes, grilles des 14 jours précédents, chrono et meilleur temps |
 | Grille : score de rareté (statistiques réelles par case) | ⬜ 🔒 | nécessite l'API ; afficher « pas encore de données » sinon |
 | Morpion : IA (3 niveaux) | ✅ | `src/games/morpion/ai.ts` ; ne connaît que les persos de son niveau |
 | Morpion : mode conquête (vol de case, nombre de vols limité) | ✅ | 2 prises par joueur, case prise verrouillée ; en ligne, même écran et contre l'ordinateur |
-| Morpion : abandon, reconnexion, indicateur de connexion adverse | ⬜ | |
-| Devine : nouveaux critères (race, âge, statut, type de fruit), indices progressifs | ⬜ | |
-| Bingo : 4×4 et 5×5, chrono, thématique, récompenses de lignes | 🟡 | 4×4 et 5×5 en solo au hasard, lignes complètes affichées ✅ ; chrono, thématique, prime par ligne ⬜ |
+| Morpion : abandon, reconnexion, indicateur de connexion adverse | ✅ | pour les 4 jeux à deux ; clé secrète par joueur sur le relais, reprise après rechargement, chrono en pause |
+| Devine : nouveaux critères (race, âge, statut, type de fruit), indices progressifs | ✅ | race, âge, statut ; le type de fruit était déjà là ; indices bonus à 3, 5 et 7 erreurs |
+| Bingo : 4×4 et 5×5, chrono, thématique, récompenses de lignes | ✅ | 4×4 et 5×5, thèmes, chrono et meilleur temps par taille, 400 000 ฿ par ligne |
 | Anti-spoiler (dernier chapitre / épisode vu) | ✅ | dernier chapitre lu ; parties au hasard filtrées, défis du jour non filtrés ; épisode d'anime ⬜ (pas de donnée fiable) |
 
 ## Phase 5 — Nouveaux modes
 
 | Mode | État | Notes |
 |---|---|---|
-| Higher or Lower (prime, taille, âge, première apparition) | 🟡 | « Plus ou moins » : prime, taille, apparition ✅ ; âge ⬜ (champ absent de la base) |
+| Higher or Lower (prime, taille, âge, première apparition) | ✅ | « Plus ou moins » ; l'âge (le plus récent connu) hors défi du jour |
 | Fruits du démon | ✅ | `src/games/fruits/`, liste `fruits.json` produite par le pipeline (fruits artificiels écartés) |
 | Silhouette | ✅ | « Qui se cache ? » : photo zoomée et floue qui se précise (les photos ont un décor : pas de vraie silhouette noire) |
 | Chronologie | ✅ | `src/games/chrono/`, 5 manches de 4 personnages |
@@ -113,7 +114,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Matchmaking public, salons publics | ⬜ 🔒 | |
 | Amis, demandes, invitations | ⬜ 🔒 | |
 | Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ⬜ 🔒 | |
-| Historique des confrontations | ⬜ | |
+| Historique des confrontations | ✅ | bilan par ami (pseudo) et contre l'ordinateur par niveau, sur l'appareil |
 | Mode classé arbitré par le serveur | ⬜ 🔒 | |
 
 ## Phase 7 — Finalisation
@@ -122,8 +123,8 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 |---|---|---|
 | Découpage du code par mode, chargement progressif | ✅ | principal 53 Ko (18 Ko compressé) au lieu de 514 Ko |
 | PWA : message de nouvelle version, versionnement du cache | ✅ | `asset-manifest.json`, bannière de mise à jour, bannière hors ligne ; à vérifier sur un vrai téléphone |
-| Internationalisation (français, anglais) | ⬜ | |
+| Internationalisation (français, anglais) | — | abandonnée à ta demande (8 décembre 2026) |
 | SEO : Open Graph, Twitter Cards, sitemap, robots.txt | ✅ | |
-| Tests end-to-end | ⬜ | |
-| Mesures Lighthouse avant / après | ⬜ | |
+| Tests end-to-end | ✅ | `npm run e2e` (Playwright, Chrome installé) : 5 parcours, dont une partie en ligne avec rechargements |
+| Mesures Lighthouse avant / après | ✅ | build local, mobile simulé : performance 95, accessibilité 96 → 100, bonnes pratiques 100, SEO 100 (FCP 2,0 s, LCP 2,6 s, TBT 0 ms, CLS 0) |
 | Documentation | 🟡 | README, CHANGELOG, AUDIT, ROADMAP à jour ; guide de contribution ⬜ |
