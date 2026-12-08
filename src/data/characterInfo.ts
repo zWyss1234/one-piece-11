@@ -60,6 +60,8 @@ export interface Hints {
   arc: string | null
   saga: string | null
   dead: boolean // décès confirmé par le wiki
+  race?: string | null // « Humain », « Homme-poisson »… (null : inconnue)
+  age?: number | null // âge actuel selon le wiki (après l'ellipse)
 }
 
 /** Ce que le site charge (src/data/generated/characters.json) : le strict nécessaire pour jouer. */
@@ -79,6 +81,8 @@ export function hintsOf(g: GeneratedCharacter): Hints {
     arc: g.firstAppearance.arc,
     saga: g.firstAppearance.saga,
     dead: g.status === 'décédé',
+    race: g.race,
+    age: g.age,
   }
 }
 

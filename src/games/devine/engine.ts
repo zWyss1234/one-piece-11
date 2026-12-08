@@ -1,5 +1,6 @@
 // Devine le personnage : un personnage mystère, et pour chaque proposition des indices qui le
-// comparent au mystère (genre, groupe, fruit, Haki, prime, taille, origine, apparition).
+// comparent au mystère (genre, groupe, fruit, Haki, prime, taille, origine, race, âge, statut,
+// apparition). Des indices bonus sur le mystère se dévoilent au fil des erreurs.
 // Solo (grille du jour ou au hasard) ou à deux, chacun son tour : le premier qui trouve gagne.
 
 import { characterById, characters, type Character, type Tag } from '../../data/characters'
@@ -101,6 +102,14 @@ export function clues(guessId: string, mysteryId: string): Clue[] {
   out.push({ key: 'height', label: 'Taille', value: gh.height === null ? '?' : `${gh.height} cm`, ...compareNumbers(gh.height, mh.height, 0.1) })
   out.push({ key: 'sea', label: 'Origine', value: gh.sea ?? '?', verdict: !gh.sea || !mh.sea ? 'unknown' : gh.sea === mh.sea ? 'ok' : 'no' })
 
+  // Race : « Cyborg / Humain » et « Humain » se recoupent (proche).
+  const races = (r: string | null | undefined) => (r ? r.split(/\s*\/\s*/) : null)
+  const gr = races(gh.race)
+  const mr = races(mh.race)
+  out.push({ key: 'race', label: 'Race', value: gh.race ?? '?', verdict: !gr || !mr ? 'unknown' : compareSets(gr, mr) })
+  out.push({ key: 'age', label: 'Âge', value: gh.age == null ? '?' : `${gh.age} ans`, ...compareNumbers(gh.age ?? null, mh.age ?? null, 0.15) })
+  out.push({ key: 'status', label: 'Statut', value: gh.dead ? 'Décédé' : 'En vie', verdict: gh.dead === mh.dead ? 'ok' : 'no' })
+
   const arc = compareNumbers(gh.chapter, mh.chapter, 0)
   out.push({
     key: 'arc',
@@ -110,6 +119,32 @@ export function clues(guessId: string, mysteryId: string): Clue[] {
     arrow: gh.arc && gh.arc === mh.arc ? undefined : arc.arrow,
   })
   return out
+}
+
+// ─── Indices bonus ────────────────────────────────────────────────────────────────────────
+
+/** Après combien de propositions ratées chaque indice bonus se dévoile. */
+export const BONUS_AFTER = [3, 5, 7] as const
+
+export interface Bonus {
+  after: number
+  label: string
+  value: string | null // null : pas encore dévoilé
+}
+
+/**
+ * Indices sur le mystère lui-même, dévoilés au fil des erreurs : la saga de sa première apparition,
+ * son fruit du démon, puis l'initiale de son nom. Ce sont des faits de la base, jamais inventés.
+ */
+export function bonusHints(mysteryId: string, misses: number): Bonus[] {
+  const m = characterById.get(mysteryId)!
+  const h = m.hints!
+  const facts: [string, string][] = [
+    ['Saga d’apparition', h.saga ?? (h.chapter ? `chapitre ${h.chapter}` : 'inconnue')],
+    ['Fruit du démon', h.fruit === null ? 'inconnu' : h.fruit === 'Aucun' ? 'aucun' : h.fruit],
+    ['Initiale du nom', m.name.trim()[0].toUpperCase()],
+  ]
+  return facts.map(([label, value], i) => ({ after: BONUS_AFTER[i], label, value: misses >= BONUS_AFTER[i] ? value : null }))
 }
 
 // ─── Partie à deux ────────────────────────────────────────────────────────────────────────

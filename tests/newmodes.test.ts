@@ -113,3 +113,29 @@ describe('Chronologie : une erreur ne coûte qu’un point', () => {
     expect(C.roundScore(order, ['robin', 'van-augur', 'hattori', 'amande'])).toBe(4)
   })
 })
+
+describe('Devine : nouveaux indices', () => {
+  it('compare race, âge et statut', async () => {
+    const D = await import('../src/games/devine/engine')
+    const ks = D.clues('zoro', 'luffy').map((c) => c.key)
+    expect(ks).toEqual(expect.arrayContaining(['race', 'age', 'status']))
+    const race = D.clues('zoro', 'luffy').find((c) => c.key === 'race')!
+    expect(race.verdict).toBe('ok') // deux humains
+    const st = D.clues('ace', 'luffy').find((c) => c.key === 'status')!
+    expect(st).toMatchObject({ value: 'Décédé', verdict: 'no' })
+  })
+  it('dévoile les indices bonus à 3, 5 et 7 erreurs', async () => {
+    const D = await import('../src/games/devine/engine')
+    expect(D.bonusHints('luffy', 2).every((b) => b.value === null)).toBe(true)
+    const all = D.bonusHints('luffy', 7)
+    expect(all.map((b) => b.value)).toEqual([expect.any(String), 'Zoan mythique', 'M'])
+  })
+  it('les données de race et d’âge du site suivent la base', async () => {
+    const base = (await import('../data/personnages.json')).default as { id: string; race: string | null; age: number | null }[]
+    const { characterById } = await import('../src/data/characters')
+    for (const b of base) {
+      const h = characterById.get(b.id)?.hints
+      if (h) expect([h.race, h.age]).toEqual([b.race, b.age])
+    }
+  })
+})

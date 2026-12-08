@@ -6,7 +6,7 @@ import { todayKey } from '../grille/engine'
 import { useCountdown } from '../../components/useCountdown'
 import { GRID_LEVELS, type GridLevel, type Seat } from '../morpion/engine'
 import Photo from '../../components/Photo'
-import { clues, dailyMystery, pickMystery, SOLO_GUESSES, type Clue, type DevineAction, type DevineState } from './engine'
+import { bonusHints, clues, dailyMystery, pickMystery, SOLO_GUESSES, type Clue, type DevineAction, type DevineState } from './engine'
 
 // ─── Pièces communes ──────────────────────────────────────────────────────────────────────
 
@@ -95,6 +95,20 @@ function GuessRows({ guesses, mysteryId, tagFor }: { guesses: string[]; mysteryI
           )
         })}
     </ol>
+  )
+}
+
+/** Indices sur le mystère, dévoilés au fil des erreurs. */
+function BonusHints({ mysteryId, misses }: { mysteryId: string; misses: number }) {
+  return (
+    <ul className="bonus-hints" aria-label="Indices bonus">
+      {bonusHints(mysteryId, misses).map((b) => (
+        <li key={b.label} className={b.value ? 'open' : ''}>
+          <span className="label">{b.label}</span>
+          <strong>{b.value ?? `après ${b.after} erreurs`}</strong>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -216,6 +230,7 @@ export function DevineSolo({ daily, level, onQuit, onRandom }: { daily: boolean;
       </div>
 
       {over && <Reveal mystery={mystery} />}
+      {!over && <BonusHints mysteryId={state.mysteryId} misses={state.guesses.length} />}
       {!over && <GuessSearch exclude={state.guesses} onPick={guess} />}
       {state.guesses.length === 0 ? <Legend /> : <GuessRows guesses={state.guesses} mysteryId={state.mysteryId} />}
       {state.guesses.length > 0 && <Legend />}
@@ -277,6 +292,7 @@ export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQui
       </div>
 
       {state.winner && <Reveal mystery={mystery} />}
+      {!state.winner && <BonusHints mysteryId={state.mysteryId} misses={ids.length} />}
       {myTurn && <GuessSearch key={state.turnId} exclude={ids} onPick={(id) => onAction({ kind: 'guess', characterId: id })} />}
       {ids.length > 0 && (
         <GuessRows guesses={ids} mysteryId={state.mysteryId} tagFor={(i) => <span className={`guess-by seat-${state.guesses[i].by}`}>{state.guesses[i].by === 'X' ? '✕' : '◯'}</span>} />
