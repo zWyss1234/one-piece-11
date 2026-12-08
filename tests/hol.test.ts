@@ -47,3 +47,23 @@ describe('plus ou moins', () => {
     expect(dailyCategory('2026-12-09')).not.toBe(cat)
   })
 })
+
+describe('Plus ou moins : âge', () => {
+  it('propose l’âge en partie libre, avec des valeurs connues et jamais égales', async () => {
+    const H = await import('../src/games/hol/engine')
+    expect(H.CATEGORIES.map((c) => c.id)).toContain('age')
+    expect(H.holPool('age', 'normal').length).toBeGreaterThan(40)
+    const s = H.newHol('age', 'facile')
+    const { characterById } = await import('../src/data/characters')
+    const a = H.valueOf(characterById.get(s.current)!, 'age')!
+    const b = H.valueOf(characterById.get(s.next)!, 'age')!
+    expect(a).not.toBe(b)
+    expect(H.formatValue(19, 'age')).toBe('19 ans')
+  })
+  it('la rotation du défi du jour ne change pas', async () => {
+    const H = await import('../src/games/hol/engine')
+    const days = ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09']
+    expect(days.map(H.dailyCategory).every((c) => c !== 'age')).toBe(true)
+    expect(new Set(days.slice(0, 3).map(H.dailyCategory)).size).toBe(3)
+  })
+})

@@ -9,24 +9,30 @@ import { dailySeed } from '../../core/day'
 import type { GridLevel } from '../morpion/engine'
 import { withoutSpoilers } from '../../core/spoiler'
 
-export type HolCategory = 'prime' | 'taille' | 'apparition'
+export type HolCategory = 'prime' | 'taille' | 'apparition' | 'age'
 export const CATEGORIES: { id: HolCategory; label: string; more: string; less: string; question: string }[] = [
   { id: 'prime', label: 'Prime', more: 'Plus élevée', less: 'Moins élevée', question: 'a une prime plus élevée ou moins élevée ?' },
   { id: 'taille', label: 'Taille', more: 'Plus grand', less: 'Plus petit', question: 'est plus grand ou plus petit ?' },
   { id: 'apparition', label: 'Première apparition', more: 'Plus tard', less: 'Plus tôt', question: 'apparaît plus tard ou plus tôt dans le manga ?' },
+  // Âge le plus récent connu (après l'ellipse, ou à sa mort), d'après le wiki.
+  { id: 'age', label: 'Âge', more: 'Plus âgé', less: 'Plus jeune', question: 'est plus âgé ou plus jeune ?' },
 ]
+/** Catégories du défi du jour : l'âge n'en fait pas partie, pour garder la rotation d'origine. */
+const DAILY_CATEGORIES: HolCategory[] = ['prime', 'taille', 'apparition']
 
 export function valueOf(c: Character, cat: HolCategory): number | null {
   const h = c.hints
   if (!h) return null
   if (cat === 'prime') return h.bounty && h.bounty > 0 ? h.bounty : null
   if (cat === 'taille') return h.height && h.height > 0 ? h.height : null
+  if (cat === 'age') return h.age && h.age > 0 ? h.age : null
   return h.chapter && h.chapter > 0 ? h.chapter : null
 }
 
 export function formatValue(v: number, cat: HolCategory): string {
   if (cat === 'taille') return `${v.toLocaleString('fr-FR')} cm`
   if (cat === 'apparition') return `chapitre ${v}`
+  if (cat === 'age') return `${v} ans`
   return `${v.toLocaleString('fr-FR')} ฿`
 }
 
@@ -83,7 +89,7 @@ export function newHol(cat: HolCategory, level: GridLevel, daily: string | null 
 /** Catégorie du défi du jour : elle tourne chaque jour. */
 export function dailyCategory(day: string): HolCategory {
   const n = Math.round(Date.parse(`${day}T00:00:00Z`) / 86_400_000)
-  return CATEGORIES[n % CATEGORIES.length].id
+  return DAILY_CATEGORIES[n % DAILY_CATEGORIES.length]
 }
 
 export function answer(s: HolState, choice: 'more' | 'less'): HolState {
