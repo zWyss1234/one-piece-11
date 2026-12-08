@@ -1,27 +1,39 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Shell from './app/Shell'
 import Toasts from './app/Toasts'
 import { navigate, useRoute } from './app/router'
 import { useProfile } from './app/useProfile'
 import { isBingo, isDevine, readJoinCode, useMultiplayer } from './app/useMultiplayer'
 import { updateProfile } from './core/profile'
-import Morpion from './games/morpion/Morpion'
-import Grille from './games/grille/Grille'
-import { DevineDuo, DevineSolo } from './games/devine/Devine'
-import { BingoDuo, BingoSolo } from './games/bingo/Bingo'
-import Hol from './games/hol/Hol'
 import type { GridLevel } from './games/morpion/engine'
+import { Icon } from './components/icons'
 import Home from './pages/Home'
 import Modes from './pages/Modes'
-import Daily from './pages/Daily'
 import Multi, { Chat } from './pages/Multi'
-import Ranking from './pages/Ranking'
-import Collection from './pages/Collection'
-import Stats from './pages/Stats'
-import Profile from './pages/Profile'
-import Settings from './pages/Settings'
-import { Icon } from './components/icons'
 
+// Chargés à la demande : on ne télécharge un mode ou une page que quand on l'ouvre.
+const Morpion = lazy(() => import('./games/morpion/Morpion'))
+const Grille = lazy(() => import('./games/grille/Grille'))
+const DevineSolo = lazy(() => import('./games/devine/Devine').then((m) => ({ default: m.DevineSolo })))
+const DevineDuo = lazy(() => import('./games/devine/Devine').then((m) => ({ default: m.DevineDuo })))
+const BingoSolo = lazy(() => import('./games/bingo/Bingo').then((m) => ({ default: m.BingoSolo })))
+const BingoDuo = lazy(() => import('./games/bingo/Bingo').then((m) => ({ default: m.BingoDuo })))
+const Hol = lazy(() => import('./games/hol/Hol'))
+const Daily = lazy(() => import('./pages/Daily'))
+const Ranking = lazy(() => import('./pages/Ranking'))
+const Collection = lazy(() => import('./pages/Collection'))
+const Stats = lazy(() => import('./pages/Stats'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Settings = lazy(() => import('./pages/Settings'))
+
+/** Pendant le chargement d'un écran : un squelette discret. */
+function Loading() {
+  return (
+    <div className="skeleton" role="status" aria-label="Chargement">
+      <span /><span /><span />
+    </div>
+  )
+}
 const readLevel = (): GridLevel => {
   try {
     const v = localStorage.getItem('op11-level')
@@ -61,7 +73,9 @@ export default function App() {
     return (
       <Shell game>
         {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}</p>}
-        {isBingo(game) ? <BingoDuo state={game} {...props} /> : isDevine(game) ? <DevineDuo state={game} {...props} /> : <Morpion state={game} {...props} />}
+        <Suspense fallback={<Loading />}>
+          {isBingo(game) ? <BingoDuo state={game} {...props} /> : isDevine(game) ? <DevineDuo state={game} {...props} /> : <Morpion state={game} {...props} />}
+        </Suspense>
         {mp.mode === 'online' && <Chat chat={mp.chat} onSend={mp.sendChat} />}
         <Toasts />
       </Shell>
@@ -77,10 +91,12 @@ export default function App() {
     return (
       <Shell game>
         <button className="ghost back" onClick={props.onQuit}><Icon.back /> Retour</button>
-        {m === 'grille' && <Grille key={route} {...props} />}
-        {m === 'devine' && <DevineSolo key={route} {...props} />}
-        {m === 'bingo' && <BingoSolo key={route} {...props} />}
-        {m === 'hol' && <Hol key={route} {...props} />}
+        <Suspense fallback={<Loading />}>
+          {m === 'grille' && <Grille key={route} {...props} />}
+          {m === 'devine' && <DevineSolo key={route} {...props} />}
+          {m === 'bingo' && <BingoSolo key={route} {...props} />}
+          {m === 'hol' && <Hol key={route} {...props} />}
+        </Suspense>
         <Toasts />
       </Shell>
     )
@@ -100,7 +116,9 @@ export default function App() {
   }
   return (
     <Shell>
-      <div className="page-enter" key={route}>{page}</div>
+      <div className="page-enter" key={route}>
+        <Suspense fallback={<Loading />}>{page}</Suspense>
+      </div>
       <Toasts />
     </Shell>
   )

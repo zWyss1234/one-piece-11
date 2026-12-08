@@ -6,7 +6,6 @@ import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
 
-export const TURN_SECONDS = 45
 
 interface Props {
   state: MorpionState

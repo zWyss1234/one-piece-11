@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Les écrans du jeu sont dans le fragment (#/...) : seule la page d'accueil est une adresse à part. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://zwyss1234.github.io/one-piece-11/</loc>
+    <changefreq>daily</changefreq>
+  </url>
+</urlset>

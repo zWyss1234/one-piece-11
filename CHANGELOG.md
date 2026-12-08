@@ -2,6 +2,16 @@
 
 ## [Refonte] — branche `refonte` (pas encore en ligne)
 
+### Phase 7 (en partie) — Chargement, appli, partage
+- **Plus rapide** : chaque mode et chaque page secondaire se charge à la demande. Le fichier principal passe de 514 Ko (123 Ko compressé) à 53 Ko (18 Ko compressé) ; React et la base de personnages sont dans deux fichiers séparés, gardés en cache.
+- **Appli** : le site garde une copie de tous ses fichiers pour marcher sans réseau ; une bannière annonce les nouvelles versions et propose de mettre à jour ; une autre signale quand on est hors ligne. Raccourcis « Défis » et « Multijoueur » sur l'icône.
+- **Partage** : image d'aperçu, balises Open Graph et Twitter, `robots.txt`, `sitemap.xml`.
+
+### Phases 4 et 5 (en partie) — Morpion contre l'ordinateur, Plus ou moins
+- **Morpion contre l'ordinateur**, 3 niveaux. L'ordinateur ne connaît que les personnages de son niveau, cherche à gagner puis à bloquer, et n'utilise jamais un personnage déjà pris ou faux.
+- **Nouveau mode Plus ou moins** : prime, taille ou première apparition ; jamais deux valeurs égales ; record par catégorie ; défi du jour.
+- 10 tests de plus (74 au total).
+
 ### Phases 2 et 3 — Nouvelle interface et progression
 - **Nouvelle interface** : en-tête (logo, prime, réglages), navigation par pages (barre en bas sur mobile), page d'accueil avec les défis du jour, compte à rebours, série, prime, cartes des modes, multijoueur, statistiques et nouveautés.
 - **Pages** : Jouer, Défis, Multijoueur, Classements (records personnels ; classements en ligne pas encore ouverts), Collection, Statistiques, Profil, Paramètres.

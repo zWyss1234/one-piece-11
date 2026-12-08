@@ -5,6 +5,7 @@ import { RankBadge } from '../components/ui'
 import { formatBerry, rankOf } from '../core/rewards'
 import { navigate, useRoute } from './router'
 import { useProfile } from './useProfile'
+import UpdateBanner from './UpdateBanner'
 
 const NAV: { path: string; label: string; icon: IconName; mobile?: boolean }[] = [
   { path: '/', label: 'Accueil', icon: 'home', mobile: true },
@@ -50,6 +51,7 @@ export default function Shell({ children, game = false }: { children: ReactNode;
           <Link path="/reglages" className="icon-btn" label="Paramètres"><Icon.settings /></Link>
         </div>
       </header>
+      <UpdateBanner />
       <main className="page" id="contenu">{children}</main>
       <footer className="footer">
         One Piece 11 · jeu de fans non officiel et sans but commercial. One Piece appartient à Eiichirō Oda, Shūeisha et Toei Animation. Photos affichées depuis le One Piece Wiki.

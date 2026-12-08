@@ -5,7 +5,8 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 ## Modes de jeu
 
 - **Grille solo** (`src/games/grille/`) : 9 cases à remplir ; seules les mauvaises réponses coûtent un essai (9 au total). Il y a une grille du jour, la même pour tout le monde, et des grilles au hasard.
-- **Morpion à critères** (`src/games/morpion/`) : à deux, en ligne ou sur le même écran, avec 45 s par tour.
+- **Morpion à critères** (`src/games/morpion/`) : à deux, en ligne ou sur le même écran, avec 45 s par tour, ou contre l'ordinateur (`ai.ts`, 3 niveaux : il ne connaît que les persos de son niveau et ne triche jamais).
+- **Plus ou moins** (`src/games/hol/`) : deux personnages, lequel a la plus grosse prime, la plus grande taille ou la première apparition ? Une série par catégorie, avec record ; un défi du jour.
 - **Devine le personnage** (`src/games/devine/`) : un personnage mystère à trouver.
   - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.
   - Chaque indice est vert (identique), orange (proche), rouge (différent) ou gris (inconnu). Une flèche indique si le mystère est au-dessus ou en dessous.
@@ -24,7 +25,9 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 
 ## Infrastructure (gratuite)
 
-- **Appli** : le site s'installe sur l'écran d'accueil (`public/manifest.webmanifest`, icônes dans `public/`). Un service worker (`public/sw.js`) garde une copie pour l'ouvrir sans réseau ; changer `CACHE` pour forcer l'effacement des anciennes copies.
+- **Appli** : le site s'installe sur l'écran d'accueil (`public/manifest.webmanifest`, icônes dans `public/`). Le service worker (`public/sw.js`) garde une copie de tous les fichiers du site pour l'ouvrir sans réseau. Chaque construction produit `asset-manifest.json` avec un numéro de version : quand une nouvelle version est en ligne, le joueur voit « Une nouvelle version du jeu est prête » et choisit quand mettre à jour.
+- **Chargement** : chaque mode et chaque page secondaire est un fichier à part, chargé quand on l'ouvre ; React et la base de personnages sont dans deux fichiers séparés qui restent en cache.
+- **Partage et référencement** : image d'aperçu `public/og-image.png`, balises Open Graph et Twitter dans `index.html`, `robots.txt`, `sitemap.xml`. Changer les adresses de ces fichiers si le site passe sur un nom de domaine.
 
 - **Hébergement** : GitHub Pages. Chaque envoi sur `main` relance la mise en ligne (`.github/workflows/deploy.yml`).
 - **Jeu à deux** : relais Cloudflare Workers + Durable Objects (offre gratuite), dans `server/`. L'hôte crée une partie avec un code, l'ami la rejoint par ce code ou par le lien `?join=CODE`. Côté site : `src/net/room.ts`.
@@ -37,6 +40,7 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 ```bash
 npm install
 npm run dev            # le site, sur http://localhost:5173
+npm run check          # types, lint et tests (à lancer avant chaque envoi)
 cd server && npm install && npx wrangler dev   # le relais, sur le port 8787
 ```
 

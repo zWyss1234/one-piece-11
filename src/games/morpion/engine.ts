@@ -191,3 +191,6 @@ export function apply(state: MorpionState, action: Action, by: Seat): MorpionSta
     last: { kind: 'ok', by, cell, characterId },
   }
 }
+
+/** Durée d'un tour dans une partie à deux (secondes). */
+export const TURN_SECONDS = 45

@@ -11,6 +11,9 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 - **Vérifier que tout marche** : `npm run check` (types, lint, tests), puis `npm run build`.
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
 - **Prochaine étape** : la première ligne ⬜ de la phase en cours.
+- **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA du morpion ; phase 5 : Plus ou moins ; phase 7 : découpage, appli, partage. Tout est sur `refonte`, rien n'est en ligne.
+- **Suite conseillée, sans compte en ligne** : morpion conquête, Bingo 4×4 / 5×5, anti-spoiler, modes Fruits du démon, Chronologie, Survie, Silhouette, Draft, traduction anglaise, tests de bout en bout.
+- **Bloqué en attendant ton accord** : tout ce qui est marqué 🔒 (base D1, déploiement du Worker, mise en ligne).
 
 ## Décisions techniques
 
@@ -72,7 +75,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Historique des gains | ✅ | page Statistiques |
 | Avis de recherche personnalisé + partage | ✅ | image PNG (partage natif ou téléchargement) |
 | Titres cosmétiques | ✅ | rangs + succès |
-| Succès (commun, rare, épique, légendaire) | ✅ | 20 succès, `src/core/achievements.ts` |
+| Succès (commun, rare, épique, légendaire) | ✅ | 22 succès, `src/core/achievements.ts` |
 | Collection (encyclopédie des personnages découverts) | ✅ | par saga, équipage, catégorie |
 | Statistiques par mode, série quotidienne | ✅ | jours de repos : un jour manqué rattrapé tous les 7 jours |
 | Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | 🟡 | UTC, compte à rebours, série, page Défis ✅ ; défis de la semaine et missions ⬜ |
@@ -85,7 +88,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 |---|---|---|
 | Grille : thématiques, historique, chrono facultatif, partage sans spoiler | ⬜ | partage sans spoiler : ✅ déjà |
 | Grille : score de rareté (statistiques réelles par case) | ⬜ 🔒 | nécessite l'API ; afficher « pas encore de données » sinon |
-| Morpion : IA (3 niveaux) | ⬜ | |
+| Morpion : IA (3 niveaux) | ✅ | `src/games/morpion/ai.ts` ; ne connaît que les persos de son niveau |
 | Morpion : mode conquête (vol de case, nombre de vols limité) | ⬜ | |
 | Morpion : abandon, reconnexion, indicateur de connexion adverse | ⬜ | |
 | Devine : nouveaux critères (race, âge, statut, type de fruit), indices progressifs | ⬜ | |
@@ -96,7 +99,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 
 | Mode | État | Notes |
 |---|---|---|
-| Higher or Lower (prime, taille, âge, première apparition) | ⬜ | |
+| Higher or Lower (prime, taille, âge, première apparition) | 🟡 | « Plus ou moins » : prime, taille, apparition ✅ ; âge ⬜ (champ absent de la base) |
 | Fruits du démon | ⬜ | |
 | Silhouette | ⬜ | |
 | Chronologie | ⬜ | |
@@ -117,10 +120,10 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 
 | Tâche | État | Notes |
 |---|---|---|
-| Découpage du code par mode, chargement progressif | ⬜ | |
-| PWA : message de nouvelle version, versionnement du cache | 🟡 | manifeste, icônes, hors ligne : ✅ |
+| Découpage du code par mode, chargement progressif | ✅ | principal 53 Ko (18 Ko compressé) au lieu de 514 Ko |
+| PWA : message de nouvelle version, versionnement du cache | ✅ | `asset-manifest.json`, bannière de mise à jour, bannière hors ligne ; à vérifier sur un vrai téléphone |
 | Internationalisation (français, anglais) | ⬜ | |
-| SEO : Open Graph, Twitter Cards, sitemap, robots.txt | ⬜ | |
+| SEO : Open Graph, Twitter Cards, sitemap, robots.txt | ✅ | |
 | Tests end-to-end | ⬜ | |
 | Mesures Lighthouse avant / après | ⬜ | |
-| Documentation | 🟡 | |
+| Documentation | 🟡 | README, CHANGELOG, AUDIT, ROADMAP à jour ; guide de contribution ⬜ |

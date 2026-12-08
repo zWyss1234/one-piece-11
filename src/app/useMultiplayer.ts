@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, type Message, type Status } from '../net/room'
 import { cleanText, parseAction } from '../net/validate'
-import { TURN_SECONDS } from '../games/morpion/Morpion'
+import { TURN_SECONDS } from '../games/morpion/engine'
 import { apply, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from '../games/morpion/engine'
 import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from '../games/devine/engine'
 import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState } from '../games/bingo/engine'
