@@ -20,6 +20,9 @@ export type Tag =
   | 'paramecia' | 'zoan' | 'logia' | 'sans-fruit'
   // Capacités
   | 'epeiste' | 'haki-rois' | 'prime-1md'
+  // Déduits des fiches du wiki (voir plus bas)
+  | 'femme' | 'decede' | 'haki-armement' | 'haki-observation' | 'prime-500m'
+  | 'north-blue' | 'south-blue' | 'west-blue' | 'apres-ellipse'
 
 export interface Character {
   id: string
@@ -454,6 +457,26 @@ export const characters: Character[] = manualCharacters.map((c) => ({ ...c }))
       characters.push({ id: g.id, name: g.name, aliases: g.aliases, tags: g.tags, image: g.image ?? undefined, difficulty: g.difficulty, hints: g.hints })
     }
   }
+}
+
+// Critères déduits des fiches du wiki (indices), pour tous les personnages qui en ont une.
+// Ils ne disent jamais « non » à tort sur un fait connu : sans information, le tag est simplement absent.
+const SEA_TAGS: Record<string, Tag> = { 'North Blue': 'north-blue', 'South Blue': 'south-blue', 'West Blue': 'west-blue' }
+for (const c of characters) {
+  const h = c.hints
+  const add = (t: Tag | undefined, ok = true) => {
+    if (t && ok && !c.tags.includes(t)) c.tags.push(t)
+  }
+  add('prime-500m', c.tags.includes('prime-1md'))
+  if (!h) continue
+  add('femme', h.gender === 'femme')
+  add('decede', h.dead)
+  add('haki-armement', !!h.haki?.includes('armement'))
+  add('haki-observation', !!h.haki?.includes('observation'))
+  add('prime-500m', (h.bounty ?? 0) >= 500_000_000)
+  add(h.sea ? SEA_TAGS[h.sea] : undefined)
+  add('east-blue', h.sea === 'East Blue')
+  add('apres-ellipse', (h.chapter ?? 0) >= 598) // chapitre 598 : retour à Sabaody, deux ans plus tard
 }
 
 // Photos : adresses des images du wiki One Piece, générées par scripts/fetch-images.ts.

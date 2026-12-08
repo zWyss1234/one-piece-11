@@ -2,7 +2,7 @@
 // Seule une mauvaise réponse coûte un essai : on a droit à 9 erreurs. La grille du jour est la même pour tout le monde.
 
 import type { Tag } from '../../data/characters'
-import { characterById } from '../../data/characters'
+import { characterById, characters } from '../../data/characters'
 import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
 
 export const GUESSES = 9
@@ -16,6 +16,7 @@ export interface GrilleState {
   wrong: number[] // cases où une mauvaise réponse a été donnée (pour le partage)
   last: { ok: boolean; cell: number; characterId: string } | null
   daily: string | null // date de la grille du jour (AAAA-MM-JJ), ou null pour une grille au hasard
+  hints?: Record<number, string> // indices achetés : début du nom d'une bonne réponse, par case
   freeHits?: boolean // règle actuelle : les bonnes réponses ne coûtent pas d'essai (absent dans les anciennes sauvegardes)
   level?: GridLevel // grille au hasard : son niveau (la grille du jour est toujours « normal »)
 }
@@ -63,4 +64,19 @@ export function shareText(s: GrilleState): string {
     }).join(''),
   )
   return `One Piece 11 · ${title} · ${score(s)}/9\n${lines.join('\n')}\n${location.origin}${location.pathname}`
+}
+
+const KNOWN_FIRST = { facile: 0, moyen: 1, difficile: 2, expert: 3 } as const
+
+/** Indice : les premières lettres d'une bonne réponse (la plus connue), contre un essai. Un seul par case. */
+export function buyHint(s: GrilleState, cell: number): GrilleState {
+  if (isOver(s) || s.cells[cell] !== null || s.hints?.[cell] || s.guessesLeft <= 1) return s
+  const row = s.rows[Math.floor(cell / 3)]
+  const col = s.cols[cell % 3]
+  const answer = characters
+    .filter((c) => !s.used.includes(c.id) && c.tags.includes(row) && c.tags.includes(col))
+    .sort((a, b) => KNOWN_FIRST[a.difficulty ?? 'expert'] - KNOWN_FIRST[b.difficulty ?? 'expert'])[0]
+  if (!answer) return s
+  const letters = Array.from(answer.name).slice(0, 2).join('')
+  return { ...s, guessesLeft: s.guessesLeft - 1, hints: { ...s.hints, [cell]: letters } }
 }

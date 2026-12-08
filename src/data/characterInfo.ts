@@ -59,6 +59,7 @@ export interface Hints {
   chapter: number | null
   arc: string | null
   saga: string | null
+  dead: boolean // décès confirmé par le wiki
 }
 
 /** Ce que le site charge (src/data/generated/characters.json) : le strict nécessaire pour jouer. */
@@ -77,5 +78,6 @@ export function hintsOf(g: GeneratedCharacter): Hints {
     chapter: g.firstAppearance.chapter,
     arc: g.firstAppearance.arc,
     saga: g.firstAppearance.saga,
+    dead: g.status === 'décédé',
   }
 }

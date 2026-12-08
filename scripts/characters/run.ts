@@ -379,6 +379,20 @@ const extras: string[] = []
   }
 }
 
+// Personnages saisis à la main hors sélection : on écrit aussi leur fiche, pour qu'ils aient des
+// indices et les critères déduits (genre, Haki, origine…) comme les autres.
+const keptManual: string[] = []
+{
+  const minRecog = (l: Level) => Math.min(...selected.filter((s) => levelOf.get(s.title) === l).map((s) => recog(s.title)))
+  const done = new Set(result.map((r) => r.wikiTitle))
+  for (const c of ranked) {
+    if (done.has(c.title) || !manualByTitle.has(c.title)) continue
+    levelOf.set(c.title, LEVELS.map(([l]) => l).find((l) => recog(c.title) >= minRecog(l)) ?? 'expert')
+    result.push(build(c))
+    keptManual.push(manualByTitle.get(c.title)!.id)
+  }
+}
+
 // Un alias qui est le nom d'un autre personnage (Yamato s'est fait appeler « Kozuki Oden ») sèmerait
 // la confusion dans la recherche : on le retire.
 {
@@ -466,6 +480,9 @@ const md: string[] = [
   '| # | Nom | Niveau | Score | Favoris AniList | WT100 | 1re apparition | Fruit | Prime |',
   '|---|---|---|---|---|---|---|---|---|',
   ...result.map((r, i) => `| ${i + 1} | ${r.name}${manualByTitle.has(r.wikiTitle) ? '' : ' 🆕'} | ${r.difficulty} | ${r.popularity.score} | ${r.popularity.anilistFavourites ?? '—'} | ${r.popularity.worldTop100Rank ?? '—'} | ch. ${r.firstAppearance.chapter} (${r.firstAppearance.arc ?? '?'}) | ${r.devilFruit.fruits.map((f) => f.type ?? '?').join(', ') || r.devilFruit.status} | ${r.bounty.amount?.toLocaleString('fr-FR') ?? '—'} |`),
+  '',
+  `## Saisis à la main hors sélection, fiche écrite quand même (${keptManual.length})`,
+  keptManual.join(', ') || '—',
   '',
   `## Ajoutés pour compléter des critères rares (${extras.length}, hors des ${target})`,
   extras.join(', ') || '—',

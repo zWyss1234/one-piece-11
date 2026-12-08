@@ -38,11 +38,23 @@ export const CRITERIA: Record<Tag, string> = {
   epeiste: 'Épéiste',
   'haki-rois': 'Haki des Rois',
   'prime-1md': 'Prime ≥ 1 milliard',
+  femme: 'Personnage féminin',
+  decede: 'Mort dans l’histoire',
+  'haki-armement': 'Haki de l’armement',
+  'haki-observation': 'Haki de l’observation',
+  'prime-500m': 'Prime ≥ 500 millions',
+  'north-blue': 'Originaire de North Blue',
+  'south-blue': 'Originaire de South Blue',
+  'west-blue': 'Originaire de West Blue',
+  'apres-ellipse': 'Apparu après l’ellipse',
 }
+
+/** Critères qui existent mais ne sortent pas dans les grilles : trop peu de personnages (famille de 7). */
+export const GRID_EXCLUDED: Tag[] = ['vinsmoke']
 
 const FRUIT_TAGS: Tag[] = ['paramecia', 'zoan', 'logia', 'sans-fruit']
 // Critères très larges : un seul par grille, sinon ils reviennent tout le temps.
-const BROAD_TAGS: Tag[] = ['haki-rois', 'prime-1md', 'paramecia', 'sans-fruit']
+const BROAD_TAGS: Tag[] = ['haki-rois', 'prime-1md', 'paramecia', 'sans-fruit', 'haki-armement', 'haki-observation', 'prime-500m', 'apres-ellipse']
 const MAX_HARD_CELLS = 2 // cases n'ayant qu'une seule bonne réponse
 
 /**
@@ -123,7 +135,7 @@ export function seededRandom(seed: string): Rand {
   }
 }
 
-function shuffle<T>(list: T[], rand: Rand): T[] {
+export function shuffle<T>(list: T[], rand: Rand): T[] {
   const a = [...list]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1))
@@ -142,7 +154,7 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
     if (level === 'expert') return n <= 4 && countIn(known, r, c) <= 2
     return true
   }
-  const all = Object.keys(CRITERIA) as Tag[]
+  const all = (Object.keys(CRITERIA) as Tag[]).filter((t) => !GRID_EXCLUDED.includes(t))
   const count = (list: Tag[], among: Tag[]) => list.filter((t) => among.includes(t)).length
   for (let attempt = 0; attempt < 5000; attempt++) {
     // On tire 3 critères, puis on cherche ceux qui croisent bien les trois.

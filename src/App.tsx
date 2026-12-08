@@ -5,20 +5,29 @@ import Grille from './games/grille/Grille'
 import { apply, GRID_LEVELS, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from './games/morpion/engine'
 import { DevineDuo, DevineSolo } from './games/devine/Devine'
 import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from './games/devine/engine'
+import { BingoDuo, BingoSolo } from './games/bingo/Bingo'
+import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState } from './games/bingo/engine'
 
-/** Partie à deux en cours : morpion ou « Devine le personnage ». */
-type DuoState = MorpionState | DevineState
-type DuoAction = Action | DevineAction
-type DuoGame = 'morpion' | 'devine'
+/** Partie à deux en cours : morpion, « Devine le personnage » ou bingo. */
+type DuoState = MorpionState | DevineState | BingoState
+type DuoAction = Action | DevineAction | BingoAction
+type DuoGame = 'morpion' | 'devine' | 'bingo'
 const isDevine = (s: DuoState): s is DevineState => 'game' in s && s.game === 'devine'
-/** Change à chaque nouvelle manche (nouvelle grille ou nouveau mystère). */
-const roundOf = (s: DuoState) => (isDevine(s) ? s.mysteryId : s.rows.join())
+const isBingo = (s: DuoState): s is BingoState => 'game' in s && s.game === 'bingo'
+/** Change à chaque nouvelle manche (nouvelle grille, nouveau mystère ou nouveau paquet). */
+const roundOf = (s: DuoState) => (isDevine(s) ? s.mysteryId : isBingo(s) ? s.deck.join() : s.rows.join())
 
 function applyDuo(s: DuoState, a: DuoAction, by: Seat): DuoState {
-  if (isDevine(s)) return a.kind === 'play' ? s : applyDevine(s, a, by)
-  return a.kind === 'guess' ? s : apply(s, a, by)
+  if (isDevine(s)) return a.kind === 'play' || a.kind === 'place' ? s : applyDevine(s, a, by)
+  if (isBingo(s)) return a.kind === 'play' || a.kind === 'guess' ? s : applyBingo(s, a, by)
+  return a.kind === 'guess' || a.kind === 'place' ? s : apply(s, a, by)
 }
-const rematchDuo = (s: DuoState): DuoState => (isDevine(s) ? rematchDevine(s) : rematch(s))
+const rematchDuo = (s: DuoState): DuoState => (isDevine(s) ? rematchDevine(s) : isBingo(s) ? rematchBingo(s) : rematch(s))
+function newDuo(kind: DuoGame, names: Record<Seat, string>, starter: Seat, level: GridLevel): DuoState {
+  if (kind === 'devine') return newDevine(names, starter, level)
+  if (kind === 'bingo') return newBingo(names, starter, level)
+  return newGame(names, starter, undefined, level)
+}
 const readLevel = (): GridLevel => {
   const v = safeGet('op11-level')
   return v === 'facile' || v === 'expert' ? v : 'normal'
@@ -28,7 +37,7 @@ const MODES = [
   { title: 'Grille solo', text: 'Remplis les 9 cases, avec 9 essais pour les mauvaises réponses. Une nouvelle grille du jour chaque jour, la même pour tout le monde.', ready: true },
   { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.', ready: true },
   { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Seul (perso du jour) ou à deux : le premier qui trouve gagne.', ready: true },
-  { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.', ready: false },
+  { title: 'Bingo', text: 'Un personnage tiré à chaque tour : pose-le sur le bon critère. Seul (bingo du jour) ou à deux : le premier qui remplit sa carte gagne.', ready: true },
 ]
 
 const STATUS_TEXT: Record<Status, string> = {
@@ -47,7 +56,7 @@ type GamePayload =
   | { kind: 'rematch' }
   | { kind: 'end' }
 
-type Mode = 'menu' | 'online' | 'local' | 'solo-daily' | 'solo-random' | 'devine-daily' | 'devine-random'
+type Mode = 'menu' | 'online' | 'local' | 'solo-daily' | 'solo-random' | 'devine-daily' | 'devine-random' | 'bingo-daily' | 'bingo-random'
 
 function readJoinCode(): string {
   return normalizeCode(new URLSearchParams(location.search).get('join') ?? '')
@@ -183,7 +192,7 @@ export default function App() {
   function startOnline(kind: DuoGame) {
     const names = { X: myName, O: friend || 'Ton ami' }
     const starter = Math.random() < 0.5 ? 'X' : 'O'
-    commit(kind === 'devine' ? newDevine(names, starter, level) : newGame(names, starter, undefined, level))
+    commit(newDuo(kind, names, starter, level))
   }
 
   function startLocal(kind: DuoGame) {
@@ -192,7 +201,7 @@ export default function App() {
     setMode('local')
     const names = { X: myName, O: name2.trim() || 'Joueur 2' }
     const starter = Math.random() < 0.5 ? 'X' : 'O'
-    commit(kind === 'devine' ? newDevine(names, starter, level) : newGame(names, starter, undefined, level))
+    commit(newDuo(kind, names, starter, level))
   }
 
   // Actions venant de l'écran de jeu.
@@ -262,6 +271,18 @@ export default function App() {
     )
   }
 
+  if (mode === 'bingo-daily' || mode === 'bingo-random') {
+    return (
+      <main className="page page-game">
+        <header className="hero hero-small">
+          <h1>One Piece 11</h1>
+          <p className="sub">Bingo</p>
+        </header>
+        <BingoSolo key={mode} daily={mode === 'bingo-daily'} level={level} onQuit={() => setMode('menu')} onRandom={() => setMode('bingo-random')} />
+      </main>
+    )
+  }
+
   if (game && (mode === 'local' || status === 'connected')) {
     return (
       <main className="page page-game">
@@ -269,7 +290,9 @@ export default function App() {
           <h1>One Piece 11</h1>
           {mode === 'online' && room && <p className="sub">Partie {room.code} · avec {friend || 'ton ami'}</p>}
         </header>
-        {isDevine(game) ? (
+        {isBingo(game) ? (
+          <BingoDuo state={game} mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']} deadline={deadline} onAction={onAction} onRematch={onRematch} onQuit={onQuitGame} />
+        ) : isDevine(game) ? (
           <DevineDuo state={game} mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']} deadline={deadline} onAction={onAction} onRematch={onRematch} onQuit={onQuitGame} />
         ) : (
           <Morpion
@@ -309,7 +332,7 @@ export default function App() {
         <section className="card solo-card">
           <div>
             <h2>Jouer seul</h2>
-            <p>Remplis la grille (9 erreurs permises), ou trouve le personnage mystère en 8 essais. Puis compare ton score avec ton ami.</p>
+            <p>Remplis la grille (9 erreurs permises), trouve le personnage mystère en 8 essais, ou complète ton bingo. Puis compare ton score avec ton ami.</p>
           </div>
           <div className="solo-group">
             <p className="label">Grille</p>
@@ -321,6 +344,11 @@ export default function App() {
             <div className="solo-buttons">
               <button className="primary" onClick={() => setMode('devine-daily')}>Perso du jour</button>
               <button onClick={() => setMode('devine-random')}>Au hasard</button>
+            </div>
+            <p className="label">Bingo</p>
+            <div className="solo-buttons">
+              <button className="primary" onClick={() => setMode('bingo-daily')}>Bingo du jour</button>
+              <button onClick={() => setMode('bingo-random')}>Au hasard</button>
             </div>
           </div>
         </section>
@@ -380,6 +408,7 @@ export default function App() {
               <input value={name2} maxLength={20} placeholder="Pseudo du joueur 2" aria-label="Pseudo du joueur 2" onChange={(e) => setName2(e.target.value)} />
               <button className="primary">Morpion</button>
               <button type="button" onClick={() => startLocal('devine')}>Devine le perso</button>
+              <button type="button" onClick={() => startLocal('bingo')}>Bingo</button>
             </form>
           </details>
         </section>
@@ -416,6 +445,7 @@ export default function App() {
                 <div className="solo-buttons">
                   <button className="primary big" onClick={() => startOnline('morpion')}>Lancer le morpion</button>
                   <button className="big" onClick={() => startOnline('devine')}>Lancer Devine le perso</button>
+                  <button className="big" onClick={() => startOnline('bingo')}>Lancer le bingo</button>
                 </div>
               ) : (
                 <p className="muted">{friend || "L'hôte"} va lancer la partie…</p>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
-import { GUESSES, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
+import { GUESSES, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
@@ -131,6 +131,17 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
         ))}
       </div>
 
+      {!over && pick && (
+        <div className="hint-row">
+          {state.hints?.[pick.cell] ? (
+            <p className="hint-text">Indice : une réponse commence par « <strong>{state.hints[pick.cell]}</strong> »</p>
+          ) : (
+            <button className="ghost" disabled={state.guessesLeft <= 1} onClick={() => update(buyHint(state, pick.cell))}>
+              Indice (coûte 1 essai)
+            </button>
+          )}
+        </div>
+      )}
       {!over && pick && (
         <CharacterPicker
           row={state.rows[Math.floor(pick.cell / 3)]}

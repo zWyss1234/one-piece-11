@@ -21906,5 +21906,4339 @@
    "https://anilist.co/character/127897"
   ],
   "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "lindbergh",
+  "name": "Lindbergh",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Lindbergh",
+  "originalName": "リンドバーグ",
+  "romanizedName": "Rindobāgu",
+  "aliases": [
+   "Rindobāgu"
+  ],
+  "gender": "homme",
+  "age": 37,
+  "height": 149,
+  "race": "Mink",
+  "affiliations": [
+   "Revolutionary Army (South Army)"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "South Army Commander of the Revolutionary Army"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 316000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 904,
+   "arc": "Rêverie",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 55.8,
+   "anilistFavourites": 10,
+   "worldTop100Rank": 113,
+   "worldTop100Votes": 934
+  },
+  "tags": [
+   "mink",
+   "revo"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/e/e1/Lindbergh_Anime_Infobox.png/revision/latest/scale-to-width-down/394?cb=20190414113604",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Lindbergh",
+   "https://onepiece.fandom.com/fr/wiki/Lindbergh",
+   "https://anilist.co/character/126147",
+   "https://onepiece.fandom.com/wiki/Popularity_Polls"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "wadatsumi",
+  "name": "Wadatsumi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Wadatsumi",
+  "originalName": "ワダツミ",
+  "romanizedName": "Wadatsumi",
+  "aliases": [
+   "Onyudo",
+   "Large Monk"
+  ],
+  "gender": "homme",
+  "age": 25,
+  "height": 8000,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "Sun Pirates"
+  ],
+  "formerAffiliations": [
+   "Flying Pirates"
+  ],
+  "occupations": [
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 606,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 55.7,
+   "anilistFavourites": 12,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "big-mom",
+   "soleil"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/9/98/Wadatsumi_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20130512052620",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Wadatsumi",
+   "https://onepiece.fandom.com/fr/wiki/Wadatsumi",
+   "https://anilist.co/character/52553"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ideo",
+  "name": "Ideo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Ideo",
+  "originalName": "イデオ",
+  "romanizedName": null,
+  "aliases": [
+   "Destruction Cannon"
+  ],
+  "gender": "homme",
+  "age": 22,
+  "height": 225,
+  "race": null,
+  "affiliations": [
+   "Ideo Pirates",
+   "Straw Hat Grand Fleet"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Captain of the Fourth Ship of the Straw Hat Grand Fleet",
+   "Pirate Captain",
+   "Boxer"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 706,
+   "arc": "Dressrosa",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 55.5,
+   "anilistFavourites": 10,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "grande-flotte",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/3/30/Ideo_Anime_Infobox.png/revision/latest/scale-to-width-down/161?cb=20140519060612",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Ideo",
+   "https://onepiece.fandom.com/fr/wiki/Ideo",
+   "https://anilist.co/character/243879",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "pizarro",
+  "name": "Avalo Pizarro",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Avalo Pizarro",
+  "originalName": "アバロ・ピサロ",
+  "romanizedName": "Abaro Pisaro",
+  "aliases": [
+   "Avalo Pizarro the Corrupt King",
+   "Corrupt King",
+   "Abaro Pisaro"
+  ],
+  "gender": "homme",
+  "age": 42,
+  "height": 505,
+  "race": "Humain",
+  "affiliations": [
+   "Blackbeard Pirates"
+  ],
+  "formerAffiliations": [
+   "Impel Down"
+  ],
+  "occupations": [
+   "Titanic Captain (Captain of the Fourth Ship)",
+   "Prisoner of the Great Prison (ancien)",
+   "King (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Shima Shima no Mi",
+     "english": "Isle-Isle Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 575,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 55.3,
+   "anilistFavourites": 10,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "barbe-noire",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/e/ef/Avalo_Pizarro_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/369?cb=20200112042123",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Avalo_Pizarro",
+   "https://onepiece.fandom.com/fr/wiki/Avalo_Pizarro",
+   "https://anilist.co/character/31182"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "fullbody",
+  "name": "Fullbody",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Fullbody",
+  "originalName": "フルボディ",
+  "romanizedName": "Furubodi",
+  "aliases": [
+   "Double Ironfist",
+   "Ironfist",
+   "Double Ironfist Fullbody",
+   "Ironfist Fullbody (former)",
+   "Furubodi"
+  ],
+  "gender": "homme",
+  "age": 28,
+  "height": 184,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Marine Lieutenant Commander",
+   "Marine Seaman Recruit (promoted)",
+   "Marine Lieutenant (demoted)"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 1000000
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 43,
+   "arc": "Baratie",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 55.1,
+   "anilistFavourites": 8,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/9/96/Fullbody_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20230527233610",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Fullbody",
+   "https://onepiece.fandom.com/fr/wiki/Fullbody",
+   "https://anilist.co/character/23367",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "zeo",
+  "name": "Zeo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Zeo",
+  "originalName": "ゼオ",
+  "romanizedName": null,
+  "aliases": [
+   "Noble of the Fish-Man District"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": 325,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "New Fish-Man Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 611,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 54.3,
+   "anilistFavourites": 9,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/12/Zeo_Anime_Infobox.png/revision/latest/scale-to-width-down/139?cb=20230403211507",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Zeo",
+   "https://onepiece.fandom.com/fr/wiki/Zeo",
+   "https://anilist.co/character/40276"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "kuroobi",
+  "name": "Kuroobi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Kuroobi",
+  "originalName": "クロオビ",
+  "romanizedName": "Kuro'obi",
+  "aliases": [
+   "Kuro'obi"
+  ],
+  "gender": "homme",
+  "age": 38,
+  "height": 252,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "Arlong Pirates"
+  ],
+  "formerAffiliations": [
+   "Sun Pirates"
+  ],
+  "occupations": [
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 9000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 69,
+   "arc": "Arlong Park",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 54,
+   "anilistFavourites": 9,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "soleil",
+   "epeiste",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/17/Kuroobi_Anime_Infobox.png/revision/latest/scale-to-width-down/257?cb=20121220133817",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Kuroobi",
+   "https://onepiece.fandom.com/fr/wiki/Kuroobi",
+   "https://anilist.co/character/4895",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "flampe",
+  "name": "Charlotte Flampe",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Charlotte Flampe",
+  "originalName": "シャーロット・フランペ",
+  "romanizedName": "Shārotto Furanpe",
+  "aliases": [
+   "Flampe",
+   "Shārotto Furanpe"
+  ],
+  "gender": "femme",
+  "age": 15,
+  "height": 170,
+  "race": "Humain",
+  "affiliations": [
+   "Charlotte Family",
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer",
+   "Minister of Honey",
+   "Special Attack Unit Captain",
+   "Katakuri Fan Club President"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Totto Land"
+  },
+  "firstAppearance": {
+   "chapter": 891,
+   "arc": "Whole Cake Island",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 53.8,
+   "anilistFavourites": 12,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/9/91/Charlotte_Flampe_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20190203105539",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Charlotte_Flampe",
+   "https://onepiece.fandom.com/fr/wiki/Charlotte_Flampe",
+   "https://anilist.co/character/128675"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "vander-decken",
+  "name": "Vander Decken IX",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Vander Decken IX",
+  "originalName": "バンダー・デッケン九世",
+  "romanizedName": "Bandā Dekken Kyūsei",
+  "aliases": [
+   "IX",
+   "Bandā Dekken Kyūsei"
+  ],
+  "gender": "homme",
+  "age": 35,
+  "height": 352,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "Flying Pirates"
+  ],
+  "formerAffiliations": [
+   "Ally of the New Fish-Man Pirates"
+  ],
+  "occupations": [
+   "Pirate Captain"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Mato Mato no Mi",
+     "english": "Mark-Mark Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 606,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 53.2,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/d3/Vander_Decken_IX_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20130504034305",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Vander_Decken_IX",
+   "https://onepiece.fandom.com/fr/wiki/Vander_Decken_IX",
+   "https://anilist.co/character/40275"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "morley",
+  "name": "Morley",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Morley",
+  "originalName": "モーリー",
+  "romanizedName": "Mōrī",
+  "aliases": [
+   "Morley of Fur",
+   "Mōrī"
+  ],
+  "gender": null,
+  "age": 160,
+  "height": 1253,
+  "race": "Géant",
+  "affiliations": [
+   "Revolutionary Army (West Army)"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "West Army Commander of the Revolutionary Army",
+   "Pirate (ancien)",
+   "Prisoner of Impel Down (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Oshi Oshi no Mi",
+     "english": "Push-Push Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 293000000
+  },
+  "origin": {
+   "sea": "West Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 904,
+   "arc": "Rêverie",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 52.9,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "geant",
+   "revo",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/48/Morley_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20230517025343",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Morley",
+   "https://onepiece.fandom.com/fr/wiki/Morley",
+   "https://anilist.co/character/126148"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "orochi",
+  "name": "Kurozumi Orochi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Kurozumi Orochi",
+  "originalName": "黒炭オロチ",
+  "romanizedName": null,
+  "aliases": [
+   "Orochi"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": 350,
+  "race": "Humain",
+  "affiliations": [
+   "Wano Country (Kurozumi Family)"
+  ],
+  "formerAffiliations": [
+   "Beasts Pirates"
+  ],
+  "occupations": [
+   "Shogun of Wano Country (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Hebi Hebi no Mi, Model: Yamata no Orochi",
+     "english": "Snake-Snake Fruit, Model: Eight Headed Serpent",
+     "type": "Zoan mythique"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 927,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": "décédé",
+  "difficulty": "expert",
+  "popularity": {
+   "score": 52.7,
+   "anilistFavourites": 5,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "kaido",
+   "zoan",
+   "wano"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/49/Kurozumi_Orochi_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20230911061118",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Kurozumi_Orochi",
+   "https://onepiece.fandom.com/fr/wiki/Kurozumi_Orochi",
+   "https://anilist.co/character/132669"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "manboshi",
+  "name": "Manboshi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Manboshi",
+  "originalName": "マンボシ",
+  "romanizedName": "Manboshi",
+  "aliases": [],
+  "gender": "homme",
+  "age": 20,
+  "height": 473,
+  "race": "Triton / sirène",
+  "affiliations": [
+   "Neptune Family",
+   "Ryugu Kingdom"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Prince of the Ryugu Kingdom"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 609,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 52.4,
+   "anilistFavourites": 9,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/8/82/Manboshi_Anime_Infobox.png/revision/latest/scale-to-width-down/260?cb=20130430234840",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Manboshi",
+   "https://onepiece.fandom.com/fr/wiki/Manboshi",
+   "https://anilist.co/character/40270"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "oimo",
+  "name": "Oimo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Oimo",
+  "originalName": "オイモ",
+  "romanizedName": null,
+  "aliases": [],
+  "gender": "homme",
+  "age": 153,
+  "height": 1600,
+  "race": "Géant",
+  "affiliations": [
+   "Giant Warrior Pirates"
+  ],
+  "formerAffiliations": [
+   "World Government"
+  ],
+  "occupations": [
+   "Pirate",
+   "Gate Guardian (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Elbaph"
+  },
+  "firstAppearance": {
+   "chapter": 377,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 52.3,
+   "anilistFavourites": 6,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "geant"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/c/c3/Oimo_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20231013231633",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Oimo",
+   "https://onepiece.fandom.com/fr/wiki/Oimo",
+   "https://anilist.co/character/22443"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "namur",
+  "name": "Namur",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Namur",
+  "originalName": "ナミュール",
+  "romanizedName": "Namyūru",
+  "aliases": [
+   "Namyūru"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "8th Division Commander",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 552,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 52.1,
+   "anilistFavourites": 10,
+   "worldTop100Rank": 53,
+   "worldTop100Votes": 12954
+  },
+  "tags": [
+   "homme-poisson",
+   "barbe-blanche"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/8/8c/Namur_Anime_Infobox.png/revision/latest/scale-to-width-down/284?cb=20160102105750",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Namur",
+   "https://onepiece.fandom.com/fr/wiki/Namur",
+   "https://anilist.co/character/36843",
+   "https://onepiece.fandom.com/wiki/Popularity_Polls"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "jean-bart",
+  "name": "Jean Bart",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Jean Bart",
+  "originalName": "ジャンバール",
+  "romanizedName": "Janbāru",
+  "aliases": [
+   "Janbāru"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Heart Pirates",
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "formerAffiliations": [
+   "his own crew"
+  ],
+  "occupations": [
+   "Pirate",
+   "Captain (ancien)",
+   "Slave (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 497,
+   "arc": "Archipel Sabaody",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 51.6,
+   "anilistFavourites": 8,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "heart"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/a/af/Jean_Bart_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/400?cb=20240726161233",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Jean_Bart",
+   "https://onepiece.fandom.com/fr/wiki/Jean_Bart",
+   "https://anilist.co/character/21098"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "kashii",
+  "name": "Kashii",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Kashii",
+  "originalName": "カーシー",
+  "romanizedName": "Kāshī",
+  "aliases": [
+   "Kāshī"
+  ],
+  "gender": "homme",
+  "age": 156,
+  "height": 1700,
+  "race": "Géant",
+  "affiliations": [
+   "Giant Warrior Pirates"
+  ],
+  "formerAffiliations": [
+   "World Government"
+  ],
+  "occupations": [
+   "Pirate",
+   "Gate Guardian (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Elbaph"
+  },
+  "firstAppearance": {
+   "chapter": 377,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 51.4,
+   "anilistFavourites": 6,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "geant"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/7/72/Kashii_Anime_Infobox.png/revision/latest/scale-to-width-down/326?cb=20170529154313",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Kashii",
+   "https://onepiece.fandom.com/fr/wiki/Kashii",
+   "https://anilist.co/character/22444"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "wolf",
+  "name": "Sanjuan Wolf",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Sanjuan Wolf",
+  "originalName": "サンファン・ウルフ",
+  "romanizedName": "Sanfan Urufu",
+  "aliases": [
+   "Colossal Battleship",
+   "Great Battleship",
+   "Sanfan Urufu"
+  ],
+  "gender": "homme",
+  "age": 99,
+  "height": 18000,
+  "race": "Géant",
+  "affiliations": [
+   "Blackbeard Pirates"
+  ],
+  "formerAffiliations": [
+   "Impel Down"
+  ],
+  "occupations": [
+   "Titanic Captain (Captain of the Seventh Ship)",
+   "Prisoner of the Great Prison (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Deka Deka no Mi",
+     "english": "Huge-Huge Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "West Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 575,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 50.7,
+   "anilistFavourites": 8,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "geant",
+   "barbe-noire",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/c/c8/Sanjuan_Wolf_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20241006021549",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Sanjuan_Wolf",
+   "https://onepiece.fandom.com/fr/wiki/Sanjuan_Wolf",
+   "https://anilist.co/character/31183"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ushimaru",
+  "name": "Shimotsuki Ushimaru",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Shimotsuki Ushimaru",
+  "originalName": "霜月牛マル",
+  "romanizedName": null,
+  "aliases": [
+   "Ushimaru"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": 298,
+  "race": "Humain",
+  "affiliations": [],
+  "formerAffiliations": [],
+  "occupations": [
+   "Daimyo of Ringo",
+   "Samurai"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 953,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": "décédé",
+  "difficulty": "expert",
+  "popularity": {
+   "score": 50.6,
+   "anilistFavourites": 9,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "wano"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/b/b3/Shimotsuki_Ushimaru_Anime_Infobox.png/revision/latest/scale-to-width-down/349?cb=20230122025827",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Shimotsuki_Ushimaru",
+   "https://onepiece.fandom.com/fr/wiki/Shimotsuki_Ushimaru",
+   "https://anilist.co/character/270492"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "koshiro",
+  "name": "Shimotsuki Kôshirô",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Shimotsuki Koushirou",
+  "originalName": "霜月コウシロウ",
+  "romanizedName": "Shimotsuki Kōshirō",
+  "aliases": [
+   "Kôshirô",
+   "Shimotsuki Koushirou"
+  ],
+  "gender": "homme",
+  "age": 51,
+  "height": 184,
+  "race": "Humain",
+  "affiliations": [
+   "Shimotsuki Family"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Dojo Master"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "East Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 5,
+   "arc": "Romance Dawn",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 50.4,
+   "anilistFavourites": 11,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "east-blue"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/61/Shimotsuki_Koushirou_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/400?cb=20251109160750",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Shimotsuki_Koushirou",
+   "https://onepiece.fandom.com/fr/wiki/Shimotsuki_K%C3%B4shir%C3%B4",
+   "https://anilist.co/character/21219"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "babe",
+  "name": "Babe",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Babe",
+  "originalName": "ベーブ",
+  "romanizedName": "Bēbu",
+  "aliases": [
+   "Mr. 4",
+   "Catcher-Killing",
+   "Catcher-Killing Babe",
+   "Bēbu"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": 218,
+  "race": "Humain",
+  "affiliations": [
+   "New Spiders Cafe"
+  ],
+  "formerAffiliations": [
+   "Baroque Works"
+  ],
+  "occupations": [
+   "Cafe Delivery Boy",
+   "Officer Agent (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 3200000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 160,
+   "arc": "Alabasta",
+   "saga": "Alabasta"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 50.1,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "baroque"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/da/Babe_Anime_Infobox.png/revision/latest/scale-to-width-down/259?cb=20230121225303",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Babe",
+   "https://onepiece.fandom.com/fr/wiki/Babe",
+   "https://anilist.co/character/13109"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ryuboshi",
+  "name": "Ryuboshi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Ryuboshi",
+  "originalName": "リュウボシ",
+  "romanizedName": "Ryūboshi",
+  "aliases": [],
+  "gender": "homme",
+  "age": 23,
+  "height": 544,
+  "race": "Triton / sirène",
+  "affiliations": [
+   "Neptune Family",
+   "Ryugu Kingdom"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Prince of the Ryugu Kingdom"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 609,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 49.8,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/d2/Ryuboshi_Anime_Infobox.png/revision/latest/scale-to-width-down/230?cb=20130128033938",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Ryuboshi",
+   "https://onepiece.fandom.com/fr/wiki/Ryuboshi",
+   "https://anilist.co/character/40272"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "captain-john",
+  "name": "John",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "John",
+  "originalName": "ジョン",
+  "romanizedName": "Jon",
+  "aliases": [
+   "Captain John",
+   "Jon"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Thriller Bark Pirates (post mortem)"
+  ],
+  "formerAffiliations": [
+   "Rocks Pirates"
+  ],
+  "occupations": [
+   "General Zombie",
+   "Pirate Captain (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Jiki Jiki no Mi",
+     "english": "Magnet-Magnet Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 450,
+   "arc": "Thriller Bark",
+   "saga": "Thriller Bark"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 47,
+   "anilistFavourites": 6,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "rocks",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/b/b1/John_Anime_Infobox.png/revision/latest/scale-to-width-down/349?cb=20250803182808",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/John",
+   "https://onepiece.fandom.com/fr/wiki/John",
+   "https://anilist.co/character/184766"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "machvise",
+  "name": "Machvise",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Machvise",
+  "originalName": "マッハバイス",
+  "romanizedName": "Mahhabaisu",
+  "aliases": [
+   "Mahhabaisu"
+  ],
+  "gender": "homme",
+  "age": 52,
+  "height": 440,
+  "race": "Humain",
+  "affiliations": [
+   "Donquixote Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Ton Ton no Mi",
+     "english": "Ton-Ton Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 11000000
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 682,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 47,
+   "anilistFavourites": 5,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "donquixote",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/6e/Machvise_Anime_Infobox.png/revision/latest/scale-to-width-down/344?cb=20140916075009",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Machvise",
+   "https://onepiece.fandom.com/fr/wiki/Machvise",
+   "https://anilist.co/character/244943"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "rakuyo",
+  "name": "Rakuyou",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Rakuyo",
+  "originalName": "ラクヨウ",
+  "romanizedName": "Rakuyō",
+  "aliases": [
+   "Rakuyo"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "7th Division Commander",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "South Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 553,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 46,
+   "anilistFavourites": 8,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "barbe-blanche"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/12/Rakuyo_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20130507032702",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Rakuyo",
+   "https://onepiece.fandom.com/fr/wiki/Rakuyou",
+   "https://anilist.co/character/35282"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "snack",
+  "name": "Charlotte Snack",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Charlotte Snack",
+  "originalName": "シャーロット・スナック",
+  "romanizedName": "Shārotto Sunakku",
+  "aliases": [
+   "Snack",
+   "Shārotto Sunakku"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Charlotte Family",
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer",
+   "Minister of Fries",
+   "Sweet Commander (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 600000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 894,
+   "arc": "Whole Cake Island",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 45.8,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/18/Charlotte_Snack_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20190303110418",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Charlotte_Snack",
+   "https://onepiece.fandom.com/fr/wiki/Charlotte_Snack",
+   "https://anilist.co/character/128672"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "fossa",
+  "name": "Fossa",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Fossa",
+  "originalName": "フォッサ",
+  "romanizedName": "Fossa",
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "15th Division Commander",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 553,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 45.6,
+   "anilistFavourites": 8,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "barbe-blanche"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/14/Fossa_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20211009011318",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Fossa",
+   "https://onepiece.fandom.com/fr/wiki/Fossa",
+   "https://anilist.co/character/35285"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "babanuki",
+  "name": "Babanuki",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Babanuki",
+  "originalName": "ババヌキ",
+  "romanizedName": null,
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Beasts Pirates",
+   "Kurozumi Tama"
+  ],
+  "formerAffiliations": [
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "occupations": [
+   "Shinuchi",
+   "Warden of the Prisoner Mine"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 934,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 45.3,
+   "anilistFavourites": null,
+   "worldTop100Rank": 103,
+   "worldTop100Votes": 1444
+  },
+  "tags": [
+   "kaido"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/d6/Babanuki_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20200628041552",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Babanuki",
+   "https://onepiece.fandom.com/fr/wiki/Babanuki",
+   "https://onepiece.fandom.com/wiki/Popularity_Polls"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "chaka",
+  "name": "Chaka",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Chaka",
+  "originalName": "チャカ",
+  "romanizedName": "Chaka",
+  "aliases": [
+   "The Jackal",
+   "Chaka the Jackal"
+  ],
+  "gender": "homme",
+  "age": 41,
+  "height": 213,
+  "race": "Humain",
+  "affiliations": [
+   "Arabasta Kingdom"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Commander of Royal Guards"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Inu Inu no Mi, Model: Jackal",
+     "english": "Dog-Dog Fruit, Model: Jackal (Funimation); Mutt Mutt Fruit: Jackal Mode (Viz); Mutt-Mutt Fruit: Jackal Strike (4Kids)",
+     "type": "Zoan"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Arabasta Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 155,
+   "arc": "Alabasta",
+   "saga": "Alabasta"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 44.9,
+   "anilistFavourites": 6,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "zoan"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/7/73/Chaka_Anime_Infobox.png/revision/latest/scale-to-width-down/396?cb=20240922030609",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Chaka",
+   "https://onepiece.fandom.com/fr/wiki/Chaka",
+   "https://anilist.co/character/21220"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "hack",
+  "name": "Hack",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Hack",
+  "originalName": "ハック",
+  "romanizedName": "Hakku",
+  "aliases": [
+   "Hundredth Dan",
+   "Hundredth Dan Hack",
+   "Hakku"
+  ],
+  "gender": "homme",
+  "age": 38,
+  "height": 280,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "Revolutionary Army"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Revolutionary Army member",
+   "Fish-Man Karate Instructor",
+   "Fish-Man Jujutsu Martial Artist"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 706,
+   "arc": "Dressrosa",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 44.5,
+   "anilistFavourites": 4,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson",
+   "revo",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/43/Hack_Anime_Infobox.png/revision/latest/scale-to-width-down/331?cb=20230214000914",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Hack",
+   "https://onepiece.fandom.com/fr/wiki/Hack",
+   "https://anilist.co/character/243878",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "opera",
+  "name": "Charlotte Opera",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Charlotte Opera",
+  "originalName": "シャーロット・オペラ",
+  "romanizedName": "Shārotto Opera",
+  "aliases": [
+   "Opera",
+   "Shārotto Opera",
+   "Sahne-Minister"
+  ],
+  "gender": "homme",
+  "age": 46,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Charlotte Family",
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer",
+   "Minister of Whipped Cream"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Kuri Kuri no Mi",
+     "english": "Cream-Cream Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 829,
+   "arc": "Whole Cake Island",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 44.1,
+   "anilistFavourites": 5,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/5/56/Charlotte_Opera_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20170528044001",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Charlotte_Opera",
+   "https://onepiece.fandom.com/fr/wiki/Charlotte_Opera",
+   "https://anilist.co/character/181769"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "doberman",
+  "name": "Doberman",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Doberman",
+  "originalName": "ドーベルマン",
+  "romanizedName": "Dōberuman",
+  "aliases": [
+   "Dōberuman"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Vice Admiral"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 500000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 420,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 43.7,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/e/e2/Doberman_Anime_Infobox.png/revision/latest/scale-to-width-down/308?cb=20221101021412",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Doberman",
+   "https://onepiece.fandom.com/fr/wiki/Doberman",
+   "https://anilist.co/character/31188"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "bastille",
+  "name": "Bastille",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Bastille",
+  "originalName": "バスティーユ",
+  "romanizedName": "Basutīyu",
+  "aliases": [
+   "Shark Cutter",
+   "Basutīyu"
+  ],
+  "gender": "homme",
+  "age": 38,
+  "height": 291,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Vice Admiral"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 500000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 553,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 43.4,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/e/e8/Bastille_Anime_Infobox.png/revision/latest/scale-to-width-down/244?cb=20200507114049",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Bastille",
+   "https://onepiece.fandom.com/fr/wiki/Bastille",
+   "https://anilist.co/character/311122"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "limejuice",
+  "name": "Limejuice",
+  "nameSource": "wiki-en",
+  "wikiTitle": "Limejuice",
+  "originalName": "ライムジュース",
+  "romanizedName": "Raimujūsu",
+  "aliases": [
+   "Raimujūsu"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Red Hair Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Senior Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 1,
+   "arc": "Romance Dawn",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 43.2,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "roux"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/5/59/Limejuice_Anime_Infobox.png/revision/latest/scale-to-width-down/221?cb=20231030120022",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Limejuice",
+   "https://anilist.co/character/271031"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "tamago",
+  "name": "Tamago",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Tamago",
+  "originalName": "タマゴ",
+  "romanizedName": null,
+  "aliases": [
+   "Baron Tamago"
+  ],
+  "gender": "homme",
+  "age": 46,
+  "height": 301,
+  "race": null,
+  "affiliations": [
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Combatant",
+   "Broker"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Tama Tama no Mi",
+     "english": "Egg-Egg Fruit",
+     "type": "Zoan"
+    }
+   ]
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 429000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 651,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 41.2,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom",
+   "epeiste",
+   "zoan"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/49/Tamago_Anime_Infobox.png/revision/latest/scale-to-width-down/258?cb=20171126235414",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Tamago",
+   "https://onepiece.fandom.com/fr/wiki/Tamago"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ikaros-much",
+  "name": "Icaros Muchi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Ikaros Much",
+  "originalName": "イカロス・ムッヒ",
+  "romanizedName": "Ikarosu Muhhi",
+  "aliases": [
+   "Ikaros Much",
+   "Icarus",
+   "Ikarosu Muhhi"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": 499,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "New Fish-Man Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 611,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 41,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/45/Ikaros_Much_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20250408181415",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Ikaros_Much",
+   "https://onepiece.fandom.com/fr/wiki/Icaros_Muchi",
+   "https://anilist.co/character/40268"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "jora",
+  "name": "Jora",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Giolla",
+  "originalName": "ジョーラ",
+  "romanizedName": "Jōra",
+  "aliases": [
+   "Giolla"
+  ],
+  "gender": "femme",
+  "age": 61,
+  "height": 221,
+  "race": "Humain",
+  "affiliations": [
+   "Donquixote Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Ato Ato no Mi",
+     "english": "Art-Art Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 682,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 40.9,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "donquixote",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/2/21/Giolla_Anime_Infobox.png/revision/latest/scale-to-width-down/236?cb=20221117034510",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Giolla",
+   "https://onepiece.fandom.com/fr/wiki/Jora",
+   "https://anilist.co/character/244944"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "blamenco",
+  "name": "Blamenco",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Blamenco",
+  "originalName": "ブラメンコ",
+  "romanizedName": "Buramenko",
+  "aliases": [
+   "Buramenko"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "6th Division Commander",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Poke Poke no Mi",
+     "english": "Pocket-Pocket Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "South Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 553,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 40.5,
+   "anilistFavourites": 7,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "barbe-blanche",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/68/Blamenco_Anime_Infobox.png/revision/latest/scale-to-width-down/295?cb=20190413070110",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Blamenco",
+   "https://onepiece.fandom.com/fr/wiki/Blamenco",
+   "https://anilist.co/character/35283"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "onigumo",
+  "name": "Onigumo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Onigumo",
+  "originalName": "オニグモ",
+  "romanizedName": "Onigumo",
+  "aliases": [
+   "Vice-Admiral",
+   "Chuujou"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Vice Admiral"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 500000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 420,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 39.9,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/dc/Onigumo_Anime_Infobox.png/revision/latest/scale-to-width-down/166?cb=20221123171305",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Onigumo",
+   "https://onepiece.fandom.com/fr/wiki/Onigumo",
+   "https://anilist.co/character/31184"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "yamakaji",
+  "name": "Yamakaji",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Yamakaji",
+  "originalName": "ヤマカジ",
+  "romanizedName": "Yamakaji",
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Vice Admiral"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 500000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 420,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 39.7,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/62/Yamakaji_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20230827195105",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Yamakaji",
+   "https://onepiece.fandom.com/fr/wiki/Yamakaji",
+   "https://anilist.co/character/28194"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "holdem",
+  "name": "Holdem",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Holed'em",
+  "originalName": "ホールデム",
+  "romanizedName": "Hōrudemu",
+  "aliases": [
+   "Holed'em",
+   "Hōrudemu"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": 312,
+  "race": "Humain",
+  "affiliations": [
+   "Beasts Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Shinuchi"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 915,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 38.3,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "kaido",
+   "wano"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/f/fc/Holed%27em_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20221015132613",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Holed'em",
+   "https://onepiece.fandom.com/fr/wiki/Holdem",
+   "https://anilist.co/character/127898"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "weevil",
+  "name": "Edward Weevil",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Edward Weevil",
+  "originalName": "エドワード・ウィーブル",
+  "romanizedName": "Edowādo Wīburu",
+  "aliases": [
+   "Whitebeard Jr. (self-proclaimed)",
+   "Edowādo Wīburu"
+  ],
+  "gender": "homme",
+  "age": 35,
+  "height": 680,
+  "race": "Humain",
+  "affiliations": [],
+  "formerAffiliations": [
+   "Seven Warlords of the Sea"
+  ],
+  "occupations": [
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 480000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 802,
+   "arc": "Zo",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 37.3,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "corsaire"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/b/be/Edward_Weevil_Anime_Infobox.png/revision/latest/scale-to-width-down/387?cb=20160807113654",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Edward_Weevil",
+   "https://onepiece.fandom.com/fr/wiki/Edward_Weevil"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "kiku",
+  "name": "Kikunojo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Kikunojo",
+  "originalName": "菊之丞",
+  "romanizedName": "Kikunojō",
+  "aliases": [
+   "Kikunojo of the Lingering Snow",
+   "O-Kiku"
+  ],
+  "gender": "femme",
+  "age": 22,
+  "height": 287,
+  "race": "Humain",
+  "affiliations": [
+   "Kouzuki Family",
+   "Nine Red Scabbards"
+  ],
+  "formerAffiliations": [
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "occupations": [
+   "Daimyo of Ringo",
+   "Samurai",
+   "Retainer of the Kouzuki Family",
+   "Tea House Poster Girl"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement",
+    "observation"
+   ]
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 913,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 36.5,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "wano",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/12/Kikunojo_Anime_Infobox.png/revision/latest/scale-to-width-down/348?cb=20200620104530",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Kikunojo",
+   "https://onepiece.fandom.com/fr/wiki/Kikunojo",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "curiel",
+  "name": "Curiel",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Curiel",
+  "originalName": "クリエル",
+  "romanizedName": "Kurieru",
+  "aliases": [
+   "Kurieru"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "10th Division Commander",
+   "Pirate",
+   "Sniper"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 552,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 36.4,
+   "anilistFavourites": 4,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "barbe-blanche"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/2/26/Curiel_Anime_Infobox.png/revision/latest/scale-to-width-down/340?cb=20130513043146",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Curiel",
+   "https://onepiece.fandom.com/fr/wiki/Curiel",
+   "https://anilist.co/character/31186"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "lola",
+  "name": "Charlotte Laura",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Charlotte Lola",
+  "originalName": "シャーロット・ローラ",
+  "romanizedName": "Shārotto Rōra",
+  "aliases": [
+   "Laura",
+   "Charlotte Lola",
+   "Marriage Proposal Lola",
+   "Shārotto Rōra"
+  ],
+  "gender": "femme",
+  "age": 26,
+  "height": 215,
+  "race": "Humain",
+  "affiliations": [
+   "Rolling Pirates",
+   "Charlotte Family"
+  ],
+  "formerAffiliations": [
+   "Thriller Bark Victim's Association"
+  ],
+  "occupations": [
+   "Pirate Captain",
+   "Minister of Chocolate (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 24000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Totto Land"
+  },
+  "firstAppearance": {
+   "chapter": 476,
+   "arc": "Thriller Bark",
+   "saga": "Thriller Bark"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 36,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/f/f0/Charlotte_Lola_Manga_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/278?cb=20201012081800",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Charlotte_Lola",
+   "https://onepiece.fandom.com/fr/wiki/Charlotte_Laura"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "hongo",
+  "name": "Hongo",
+  "nameSource": "wiki-en",
+  "wikiTitle": "Hongo",
+  "originalName": "ホンゴウ",
+  "romanizedName": "Hongō",
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Red Hair Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Senior Officer",
+   "Doctor"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 1,
+   "arc": "Romance Dawn",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 35.9,
+   "anilistFavourites": 4,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "roux"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/7/78/Hongo_Anime_Infobox.png/revision/latest/scale-to-width-down/305?cb=20240714021614",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Hongo",
+   "https://anilist.co/character/271029"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "haruta",
+  "name": "Haruta",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Haruta",
+  "originalName": "ハルタ",
+  "romanizedName": "Haruta",
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Whitebeard Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "12th Division Commander",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "South Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 553,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 35.5,
+   "anilistFavourites": 6,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "epeiste",
+   "barbe-blanche"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/4/4f/Haruta_Anime_Infobox.png/revision/latest/scale-to-width-down/382?cb=20130305124235",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Haruta",
+   "https://onepiece.fandom.com/fr/wiki/Haruta",
+   "https://anilist.co/character/35284"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "zephyr",
+  "name": "Zephyr",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Z",
+  "originalName": "ゼット",
+  "romanizedName": "Zetto",
+  "aliases": [
+   "Z",
+   "Black Arm Zephyr",
+   "Zetto"
+  ],
+  "gender": null,
+  "age": null,
+  "height": 348,
+  "race": null,
+  "affiliations": [
+   "Neo Marines"
+  ],
+  "formerAffiliations": [
+   "Marines",
+   "G-5"
+  ],
+  "occupations": [
+   "Neo Marines Supreme Commander",
+   "Marine Instructor (ancien)",
+   "Marine Admiral (ancien)"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 691,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 35.3,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/0/0f/Z_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20130704135054",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Z",
+   "https://onepiece.fandom.com/fr/wiki/Zephyr",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "lao-g",
+  "name": "Lao G",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Lao G",
+  "originalName": "ラオG",
+  "romanizedName": "Rao Jī",
+  "aliases": [
+   "Rao Jī"
+  ],
+  "gender": "homme",
+  "age": 70,
+  "height": 157,
+  "race": "Humain",
+  "affiliations": [
+   "Donquixote Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 61000000
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 682,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 35.2,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "donquixote"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/5/52/Lao_G_Anime_Infobox.png/revision/latest/scale-to-width-down/207?cb=20141202204639",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Lao_G",
+   "https://onepiece.fandom.com/fr/wiki/Lao_G"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "dosun",
+  "name": "Dosun",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Dosun",
+  "originalName": "ドスン",
+  "romanizedName": null,
+  "aliases": [],
+  "gender": "homme",
+  "age": 30,
+  "height": 418,
+  "race": "Homme-poisson",
+  "affiliations": [
+   "New Fish-Man Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Pirate Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Ryugu Kingdom"
+  },
+  "firstAppearance": {
+   "chapter": 611,
+   "arc": "Île des Hommes-Poissons",
+   "saga": "Île des Hommes-Poissons"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 35,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "homme-poisson"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/60/Dosun_Anime_Infobox.png/revision/latest/scale-to-width-down/361?cb=20230729183447",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Dosun",
+   "https://onepiece.fandom.com/fr/wiki/Dosun",
+   "https://anilist.co/character/40262"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "brannew",
+  "name": "Brandnew",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Brannew",
+  "originalName": "ブランニュー",
+  "romanizedName": "Buran'nyū",
+  "aliases": [
+   "Brannew",
+   "Buran'nyū"
+  ],
+  "gender": "homme",
+  "age": 56,
+  "height": 190,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Commodore",
+   "Lieutenant Commander (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 100000000
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 96,
+   "arc": "Loguetown",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 32.2,
+   "anilistFavourites": 1,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/7/71/Brannew_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/344?cb=20180321231621",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Brannew",
+   "https://onepiece.fandom.com/fr/wiki/Brandnew",
+   "https://anilist.co/character/23366"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ryuma",
+  "name": "Shimotsuki Ryuma",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Shimotsuki Ryuma",
+  "originalName": "霜月リューマ",
+  "romanizedName": "Shimotsuki Ryūma",
+  "aliases": [
+   "Ryuma",
+   "Legendary Samurai",
+   "Sword God",
+   "Ryuma de King"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": 179,
+  "race": "Humain",
+  "affiliations": [
+   "Wano Country",
+   "Shimotsuki Family"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Samurai"
+  ],
+  "devilFruit": {
+   "status": "aucun",
+   "fruits": []
+  },
+  "haki": {
+   "status": "oui",
+   "types": [
+    "armement"
+   ]
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 1023,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": "décédé",
+  "difficulty": "expert",
+  "popularity": {
+   "score": 31.8,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "wano",
+   "sans-fruit"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/6a/Shimotsuki_Ryuma_Anime_Infobox.png/revision/latest/scale-to-width-down/239?cb=20240121155620",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Shimotsuki_Ryuma",
+   "https://onepiece.fandom.com/fr/wiki/Shimotsuki_Ryuma",
+   "saisie manuelle vérifiée (absence de fruit)"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "buffalo",
+  "name": "Buffalo",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Buffalo",
+  "originalName": "バッファロー",
+  "romanizedName": "Baffarō",
+  "aliases": [
+   "Baffarō"
+  ],
+  "gender": "homme",
+  "age": 30,
+  "height": 696,
+  "race": "Humain",
+  "affiliations": [
+   "Donquixote Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer",
+   "Combatant",
+   "Assassin"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Guru Guru no Mi",
+     "english": "Spin-Spin Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "North Blue",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 692,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 31.4,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "donquixote",
+   "epeiste",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/a/ab/Buffalo_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20131104002420",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Buffalo",
+   "https://onepiece.fandom.com/fr/wiki/Buffalo"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "bonk-punch",
+  "name": "Bonk Panchi",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Bonk Punch",
+  "originalName": "ボンク・パンチ",
+  "romanizedName": "Bonku Panchi",
+  "aliases": [
+   "Bonk Punch",
+   "Bonku Panchi"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Red Hair Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Senior Officer",
+   "Musician"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 1,
+   "arc": "Romance Dawn",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 30.3,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "roux"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/1/17/Bonk_Punch_Anime_Infobox.png/revision/latest/scale-to-width-down/278?cb=20211201212541",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Bonk_Punch",
+   "https://onepiece.fandom.com/fr/wiki/Bonk_Panchi",
+   "https://anilist.co/character/269870"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "streusen",
+  "name": "Streusen",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Streusen",
+  "originalName": "シュトロイゼン",
+  "romanizedName": "Shutoroizen",
+  "aliases": [
+   "Gourmet Knight",
+   "Shutoroizen"
+  ],
+  "gender": "homme",
+  "age": 92,
+  "height": 140,
+  "race": "Humain",
+  "affiliations": [
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [
+   "Rocks Pirates"
+  ],
+  "occupations": [
+   "Executive Chef",
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Kuku Kuku no Mi",
+     "english": "Cook-Cook Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 858,
+   "arc": "Whole Cake Island",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 30.1,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom",
+   "rocks",
+   "epeiste",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/3/34/Streusen_Anime_Infobox.png/revision/latest/scale-to-width-down/307?cb=20180423083412",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Streusen",
+   "https://onepiece.fandom.com/fr/wiki/Streusen"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "shishilian",
+  "name": "Shishilian",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Shishilian",
+  "originalName": "シシリアン",
+  "romanizedName": "Shishirian",
+  "aliases": [
+   "Full Power Shishilian",
+   "Shishirian"
+  ],
+  "gender": "homme",
+  "age": 34,
+  "height": 196,
+  "race": "Mink",
+  "affiliations": [
+   "Mokomo Dukedom",
+   "Inuarashi Musketeer Squad",
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Captain of the Musketeers"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Mokomo Dukedom"
+  },
+  "firstAppearance": {
+   "chapter": 808,
+   "arc": "Zo",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 29.4,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "mink",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/7/77/Shishilian_Anime_Infobox.png/revision/latest/scale-to-width-down/302?cb=20161002183431",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Shishilian",
+   "https://onepiece.fandom.com/fr/wiki/Shishilian"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "tokikake",
+  "name": "Tokikake",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Tokikake",
+  "originalName": "トキカケ",
+  "romanizedName": "Tokikake",
+  "aliases": [
+   "Chaton"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Vice Admiral"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 500000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 907,
+   "arc": "Rêverie",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 29.1,
+   "anilistFavourites": 1,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/d/d5/Tokikake_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20221101154500",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Tokikake",
+   "https://onepiece.fandom.com/fr/wiki/Tokikake",
+   "https://anilist.co/character/127907"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "ain",
+  "name": "Ain",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Ain",
+  "originalName": "アイン",
+  "romanizedName": "Ain",
+  "aliases": [],
+  "gender": null,
+  "age": null,
+  "height": 174,
+  "race": null,
+  "affiliations": [
+   "Neo Marines",
+   "Marines (resigned)"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Second-in-command of the Neo Marines",
+   "Marine Officer (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Modo Modo no Mi",
+     "english": "Return-Return Fruit (Funimation)",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 691,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 29,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/64/Ain_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20140622041350",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Ain",
+   "https://onepiece.fandom.com/fr/wiki/Ain"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "fukurokuju",
+  "name": "Fukurokuju",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Fukurokuju",
+  "originalName": "福ロクジュ",
+  "romanizedName": null,
+  "aliases": [],
+  "gender": "homme",
+  "age": 61,
+  "height": 221,
+  "race": "Humain",
+  "affiliations": [
+   "Kurozumi Family"
+  ],
+  "formerAffiliations": [
+   "Beasts Pirates",
+   "Orochi Oniwabanshu",
+   "Kouzuki Family"
+  ],
+  "occupations": [
+   "Ninja",
+   "Captain of the Orochi Oniwabanshu (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "Grand Line",
+   "place": "Wano Country"
+  },
+  "firstAppearance": {
+   "chapter": 931,
+   "arc": "Pays des Wa",
+   "saga": "Pays des Wa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 28.6,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "kaido",
+   "wano"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/6f/Fukurokuju_Anime_Infobox.png/revision/latest/scale-to-width-down/383?cb=20210330145927",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Fukurokuju",
+   "https://onepiece.fandom.com/fr/wiki/Fukurokuju"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "building-snake",
+  "name": "Building Snake",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Building Snake",
+  "originalName": "ビルディング・スネイク",
+  "romanizedName": "Birudingu Suneiku",
+  "aliases": [
+   "Birudingu Suneiku"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Red Hair Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Senior Officer",
+   "Navigator"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 41,
+   "arc": "Village de Sirop",
+   "saga": "East Blue"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 27.3,
+   "anilistFavourites": 3,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "roux",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/5/59/Building_Snake_Anime_Infobox.png/revision/latest/scale-to-width-down/341?cb=20220617092208",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Building_Snake",
+   "https://onepiece.fandom.com/fr/wiki/Building_Snake",
+   "https://anilist.co/character/271030"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "howling-gab",
+  "name": "Howling Gab",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Gab",
+  "originalName": "ガブ",
+  "romanizedName": "Gabu",
+  "aliases": [
+   "Gab",
+   "Gabu"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Red Hair Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate",
+   "Senior Officer"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 580,
+   "arc": "Marineford",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 26.2,
+   "anilistFavourites": 2,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "roux"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/6/67/Gab_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20240623212148",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Gab",
+   "https://onepiece.fandom.com/fr/wiki/Howling_Gab",
+   "https://anilist.co/character/271032"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "heat",
+  "name": "Heat",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Heat",
+  "originalName": "ヒート",
+  "romanizedName": "Hīto",
+  "aliases": [
+   "Hīto"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Kid Pirates"
+  ],
+  "formerAffiliations": [
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "occupations": [
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "South Blue",
+   "place": "Kutsukku Island"
+  },
+  "firstAppearance": {
+   "chapter": 500,
+   "arc": "Archipel Sabaody",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 25.1,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "kid",
+   "epeiste"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/3/30/Heat_Anime_Infobox.png/revision/latest/scale-to-width-down/294?cb=20231216144053",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Heat",
+   "https://onepiece.fandom.com/fr/wiki/Heat"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "wang-zhi",
+  "name": "Ochoku",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Ochoku",
+  "originalName": "王直",
+  "romanizedName": "Ōchoku",
+  "aliases": [
+   "Wang Zhi"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [],
+  "formerAffiliations": [
+   "Rocks Pirates"
+  ],
+  "occupations": [
+   "Pirate Guru",
+   "Admiral of Pirate Island (ancien)"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 1155,
+   "arc": "Elbaph",
+   "saga": "Saga finale"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 25,
+   "anilistFavourites": 0,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "rocks"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/5/5f/Ochoku_Manga_Infobox.png/revision/latest/scale-to-width-down/368?cb=20250720151507",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Ochoku",
+   "https://onepiece.fandom.com/fr/wiki/Ochoku",
+   "https://anilist.co/character/184763"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "binz",
+  "name": "Binz",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Binz",
+  "originalName": "ビンズ",
+  "romanizedName": "Binzu",
+  "aliases": [
+   "Binzu"
+  ],
+  "gender": null,
+  "age": null,
+  "height": 435,
+  "race": null,
+  "affiliations": [
+   "Neo Marines"
+  ],
+  "formerAffiliations": [
+   "Marines"
+  ],
+  "occupations": [
+   "Marine Officer (ancien)"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Mosa Mosa no Mi",
+     "english": "Grow-Grow Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 691,
+   "arc": "Punk Hazard",
+   "saga": "Dressrosa"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 24.5,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/a/a4/Binz_Anime_Infobox.png/revision/latest/scale-to-width-down/347?cb=20130521121804",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Binz",
+   "https://onepiece.fandom.com/fr/wiki/Binz"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "wire",
+  "name": "Wire",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Wire",
+  "originalName": "ワイヤー",
+  "romanizedName": "Waiyā",
+  "aliases": [
+   "Waiyā"
+  ],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Kid Pirates"
+  ],
+  "formerAffiliations": [
+   "Ninja-Pirate-Mink-Samurai Alliance"
+  ],
+  "occupations": [
+   "Pirate"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": "South Blue",
+   "place": "Kutsukku Island"
+  },
+  "firstAppearance": {
+   "chapter": 500,
+   "arc": "Archipel Sabaody",
+   "saga": "Guerre au sommet"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 23.7,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "kid"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/3/3d/Wire_Anime_Infobox.png/revision/latest/scale-to-width-down/198?cb=20240731170205",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Wire",
+   "https://onepiece.fandom.com/fr/wiki/Wire"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "compote",
+  "name": "Charlotte Compote",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Charlotte Compote",
+  "originalName": "シャーロット・コンポート",
+  "romanizedName": "Shārotto Konpōto",
+  "aliases": [
+   "Compote",
+   "Shārotto Konpōto"
+  ],
+  "gender": "femme",
+  "age": 49,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Charlotte Family",
+   "Big Mom Pirates"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Pirate Officer",
+   "Minister of Fruits"
+  ],
+  "devilFruit": {
+   "status": "inconnu",
+   "fruits": []
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "inconnu",
+   "amount": null
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 860,
+   "arc": "Whole Cake Island",
+   "saga": "Whole Cake Island"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 23,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "big-mom"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/a/a5/Charlotte_Compote_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20230702183151",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Charlotte_Compote",
+   "https://onepiece.fandom.com/fr/wiki/Charlotte_Compote"
+  ],
+  "updatedAt": "2026-12-08"
+ },
+ {
+  "id": "shu",
+  "name": "Shû",
+  "nameSource": "wiki-fr",
+  "wikiTitle": "Shu",
+  "originalName": "シュウ",
+  "romanizedName": "Shū",
+  "aliases": [],
+  "gender": "homme",
+  "age": null,
+  "height": null,
+  "race": "Humain",
+  "affiliations": [
+   "Marines"
+  ],
+  "formerAffiliations": [],
+  "occupations": [
+   "Marine Captain"
+  ],
+  "devilFruit": {
+   "status": "oui",
+   "fruits": [
+    {
+     "name": "Sabi Sabi no Mi",
+     "english": "Rust-Rust Fruit",
+     "type": "Paramecia"
+    }
+   ]
+  },
+  "haki": {
+   "status": "inconnu",
+   "types": []
+  },
+  "bounty": {
+   "status": "oui",
+   "amount": 100000000
+  },
+  "origin": {
+   "sea": null,
+   "place": null
+  },
+  "firstAppearance": {
+   "chapter": 426,
+   "arc": "Enies Lobby",
+   "saga": "Water Seven"
+  },
+  "status": null,
+  "difficulty": "expert",
+  "popularity": {
+   "score": 20.2,
+   "anilistFavourites": null,
+   "worldTop100Rank": null,
+   "worldTop100Votes": null
+  },
+  "tags": [
+   "marine",
+   "paramecia"
+  ],
+  "image": "https://static.wikia.nocookie.net/onepiece/images/a/a9/Shu_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20160626183125",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Shu",
+   "https://onepiece.fandom.com/fr/wiki/Sh%C3%BB"
+  ],
+  "updatedAt": "2026-12-08"
  }
 ]
