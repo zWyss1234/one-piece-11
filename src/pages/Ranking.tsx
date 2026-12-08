@@ -23,6 +23,8 @@ export default function Ranking() {
           <Stat label="Fruits du démon" value={`${p.records?.fruits ?? 0}/10`} />
           <Stat label="Chronologie" value={`${p.records?.chrono ?? 0}/20`} />
           <Stat label="Survie" value={p.records?.survie ?? 0} />
+          <Stat label="Draft" value={`${p.records?.draft ?? 0} %`} />
+          <Stat label="Qui se cache ?" value={`${p.records?.silhouette ?? 0}/20`} />
         </div>
       </Section>
       <Section title="Victoires par mode">

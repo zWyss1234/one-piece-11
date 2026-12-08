@@ -5,9 +5,11 @@ import { CRITERIA } from '../games/morpion/engine'
 import Photo from './Photo'
 
 /** Recherche d'un personnage pour une case : les deux critères, le champ, les résultats avec photo. */
-export default function CharacterPicker({ row, col, query, onQuery, used, onPick, onClose }: {
-  row: Tag
-  col: Tag
+export default function CharacterPicker({ row, col, title, query, onQuery, used, onPick, onClose }: {
+  row?: Tag
+  col?: Tag
+  /** Remplace le titre « critère et critère » (modes sans critères). */
+  title?: string
   query: string
   onQuery: (q: string) => void
   used: string[]
@@ -22,7 +24,7 @@ export default function CharacterPicker({ row, col, query, onQuery, used, onPick
   return (
     <div className="picker">
       <p className="picker-title">
-        <strong>{CRITERIA[row]}</strong> et <strong>{CRITERIA[col]}</strong>
+        {title ?? (row && col ? <><strong>{CRITERIA[row]}</strong> et <strong>{CRITERIA[col]}</strong></> : null)}
       </p>
       <input
         ref={inputRef}

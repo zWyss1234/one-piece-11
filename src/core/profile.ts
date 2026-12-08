@@ -6,9 +6,9 @@ import { ACHIEVEMENTS, achievementById } from './achievements'
 import { dayKey, daysBetween } from './day'
 import { REWARDS, rankOf, type Rank } from './rewards'
 
-export type ModeId = 'grille' | 'morpion' | 'devine' | 'bingo' | 'hol' | 'fruits' | 'chrono' | 'survie'
-export const MODE_NAMES: Record<ModeId, string> = { grille: 'Grille', morpion: 'Morpion', devine: 'Devine le perso', bingo: 'Bingo', hol: 'Plus ou moins', fruits: 'Fruits du démon', chrono: 'Chronologie', survie: 'Survie' }
-export const DAILY_MODES: ModeId[] = ['grille', 'devine', 'bingo', 'hol', 'fruits', 'chrono']
+export type ModeId = 'grille' | 'morpion' | 'devine' | 'bingo' | 'hol' | 'fruits' | 'chrono' | 'survie' | 'silhouette' | 'draft'
+export const MODE_NAMES: Record<ModeId, string> = { grille: 'Grille', morpion: 'Morpion', devine: 'Devine le perso', bingo: 'Bingo', hol: 'Plus ou moins', fruits: 'Fruits du démon', chrono: 'Chronologie', survie: 'Survie', silhouette: 'Qui se cache ?', draft: 'Draft' }
+export const DAILY_MODES: ModeId[] = ['grille', 'devine', 'bingo', 'hol', 'fruits', 'chrono', 'silhouette', 'draft']
 
 export interface ModeStats {
   played: number

@@ -2,6 +2,14 @@
 
 ## [Refonte] — branche `refonte` (pas encore en ligne)
 
+### Qui se cache ?, Draft, Bingo 4×4 / 5×5, anti-spoiler
+- **Qui se cache ?** (mode Silhouette) : une photo très zoomée et floue qui se précise à chaque essai ; 5 personnages, 4 essais chacun, défi du jour. Les photos du wiki ont un décor, d'où ce dévoilement plutôt qu'une silhouette noire.
+- **Draft de primes** : 6 tours, 3 pirates par tour, recruter la plus grosse prime (cachée) ; score en % du meilleur équipage possible, défi du jour.
+- **Bingo 4×4 et 5×5** en solo au hasard, avec le nombre de lignes complètes. Le bingo du jour reste en 3×3.
+- **Anti-spoiler** (Paramètres) : indique ton dernier chapitre lu ; les parties au hasard ne montrent plus les personnages apparus après. Les défis du jour ne sont pas filtrés (mêmes pour tout le monde).
+- **Corrigé** : une photo pouvait rester affichée un instant sous le nom du personnage suivant.
+- 2 succès de plus, 21 tests de plus (115 au total).
+
 ### Nouveaux modes et morpion conquête
 - **Fruits du démon** : le nom d'un fruit et quatre personnages qui ont tous mangé un fruit ; retrouver le bon. 10 fruits par partie, défi du jour. Un fruit mangé par deux personnages (Mera Mera : Ace et Sabo) accepte les deux ; les fruits artificiels ne sont pas proposés.
 - **Chronologie** : remettre 4 personnages dans l'ordre de leur première apparition dans le manga ; 5 manches, correction avec les chapitres, défi du jour.

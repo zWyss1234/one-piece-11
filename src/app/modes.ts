@@ -21,6 +21,8 @@ export const MODES: ModeInfo[] = [
   { id: 'hol', name: 'Plus ou moins', tagline: 'Prime, taille, première apparition', text: 'Deux personnages : lequel a la plus grosse prime, la plus grande taille ou est apparu le plus tard ? Enchaîne un maximum de bonnes réponses.', icon: 'hol', daily: true, random: true, duo: false },
   { id: 'fruits', name: 'Fruits du démon', tagline: 'Un fruit, quatre pirates', text: 'Le nom d’un fruit du démon et quatre personnages qui ont tous mangé un fruit : retrouve celui qui a mangé celui-ci. 10 fruits par partie.', icon: 'fruits', daily: true, random: true, duo: false },
   { id: 'chrono', name: 'Chronologie', tagline: 'Qui est apparu en premier ?', text: 'Remets 4 personnages dans l’ordre de leur première apparition dans le manga. 5 manches, un point par personnage bien placé.', icon: 'chrono', daily: true, random: true, duo: false },
+  { id: 'silhouette', name: 'Qui se cache ?', tagline: 'Une photo floue qui se précise', text: 'Une photo très zoomée et floue : devine le personnage. À chaque essai raté, elle se précise. 5 personnages, 4 essais chacun.', icon: 'silhouette', daily: true, random: true, duo: false },
+  { id: 'draft', name: 'Draft de primes', tagline: 'Recrute l’équipage le plus recherché', text: '6 tours, 3 pirates proposés à chaque tour : recrute celui qui a la plus grosse prime. Les primes restent cachées jusqu’à la fin.', icon: 'draft', daily: true, random: true, duo: false },
   { id: 'survie', name: 'Survie', tagline: 'Trois vies, aucune répétition', text: 'Une question après l’autre : cite un personnage qui remplit deux critères. Chaque personnage ne sert qu’une fois ; une erreur coûte une vie.', icon: 'survie', daily: false, random: true, duo: false },
 ]
 

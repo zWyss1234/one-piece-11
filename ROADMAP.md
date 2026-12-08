@@ -11,8 +11,8 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 - **Vérifier que tout marche** : `npm run check` (types, lint, tests), puis `npm run build`.
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
 - **Prochaine étape** : la première ligne ⬜ de la phase en cours.
-- **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion ; phase 5 : Plus ou moins, Fruits du démon, Chronologie, Survie ; phase 7 : découpage, appli, partage. Tout est sur `refonte`, rien n'est en ligne.
-- **Suite conseillée, sans compte en ligne** : Bingo 4×4 / 5×5, anti-spoiler, modes Silhouette et Draft, traduction anglaise, tests de bout en bout.
+- **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. Tout est sur `refonte`, rien n'est en ligne.
+- **Suite conseillée, sans compte en ligne** : traduction anglaise, tests de bout en bout, Devine (nouveaux indices), Grille (thèmes, chrono), défis de la semaine, mesures Lighthouse.
 - **Bloqué en attendant ton accord** : tout ce qui est marqué 🔒 (base D1, déploiement du Worker, mise en ligne).
 
 ## Décisions techniques
@@ -92,8 +92,8 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Morpion : mode conquête (vol de case, nombre de vols limité) | ✅ | 2 prises par joueur, case prise verrouillée ; en ligne, même écran et contre l'ordinateur |
 | Morpion : abandon, reconnexion, indicateur de connexion adverse | ⬜ | |
 | Devine : nouveaux critères (race, âge, statut, type de fruit), indices progressifs | ⬜ | |
-| Bingo : 4×4 et 5×5, chrono, thématique, récompenses de lignes | ⬜ | |
-| Anti-spoiler (dernier chapitre / épisode vu) | ⬜ | |
+| Bingo : 4×4 et 5×5, chrono, thématique, récompenses de lignes | 🟡 | 4×4 et 5×5 en solo au hasard, lignes complètes affichées ✅ ; chrono, thématique, prime par ligne ⬜ |
+| Anti-spoiler (dernier chapitre / épisode vu) | ✅ | dernier chapitre lu ; parties au hasard filtrées, défis du jour non filtrés ; épisode d'anime ⬜ (pas de donnée fiable) |
 
 ## Phase 5 — Nouveaux modes
 
@@ -101,10 +101,10 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 |---|---|---|
 | Higher or Lower (prime, taille, âge, première apparition) | 🟡 | « Plus ou moins » : prime, taille, apparition ✅ ; âge ⬜ (champ absent de la base) |
 | Fruits du démon | ✅ | `src/games/fruits/`, liste `fruits.json` produite par le pipeline (fruits artificiels écartés) |
-| Silhouette | ⬜ | |
+| Silhouette | ✅ | « Qui se cache ? » : photo zoomée et floue qui se précise (les photos ont un décor : pas de vraie silhouette noire) |
 | Chronologie | ✅ | `src/games/chrono/`, 5 manches de 4 personnages |
 | Survie | ✅ | `src/games/survie/`, 3 vies ; pas de défi du jour |
-| Draft | ⬜ | |
+| Draft | ✅ | « Draft de primes » : 6 tours de 3 pirates, primes cachées |
 
 ## Phase 6 — Communauté
 

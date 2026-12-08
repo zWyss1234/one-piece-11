@@ -22,6 +22,8 @@ const Hol = lazy(() => import('./games/hol/Hol'))
 const Fruits = lazy(() => import('./games/fruits/Fruits'))
 const Chrono = lazy(() => import('./games/chrono/Chrono'))
 const Survie = lazy(() => import('./games/survie/Survie'))
+const Silhouette = lazy(() => import('./games/silhouette/Silhouette'))
+const Draft = lazy(() => import('./games/draft/Draft'))
 const Daily = lazy(() => import('./pages/Daily'))
 const Ranking = lazy(() => import('./pages/Ranking'))
 const Collection = lazy(() => import('./pages/Collection'))
@@ -86,7 +88,7 @@ export default function App() {
   }
 
   // Parties solo : #/jouer/<mode>/<jour|hasard>
-  const play = route.match(/^\/jouer\/(grille|devine|bingo|hol|fruits|chrono|survie)\/(jour|hasard)$/)
+  const play = route.match(/^\/jouer\/(grille|devine|bingo|hol|fruits|chrono|survie|silhouette|draft)\/(jour|hasard)$/)
   if (play) {
     const [, m, v] = play
     const daily = v === 'jour'
@@ -102,6 +104,8 @@ export default function App() {
           {m === 'fruits' && <Fruits key={route} {...props} />}
           {m === 'chrono' && <Chrono key={route} {...props} />}
           {m === 'survie' && <Survie key={route} {...props} />}
+          {m === 'silhouette' && <Silhouette key={route} {...props} />}
+          {m === 'draft' && <Draft key={route} {...props} />}
         </Suspense>
         <Toasts />
       </Shell>

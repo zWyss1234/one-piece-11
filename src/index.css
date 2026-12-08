@@ -517,10 +517,12 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .glyph-fruits { background: #8a3fa0; }
 .glyph-chrono { background: #1f7f88; }
 .glyph-survie { background: #a3303f; }
+.glyph-silhouette { background: #3d4f6e; }
+.glyph-draft { background: #7a5a1e; }
 .mode-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .mode-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .mode-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; }
-.mode-grille::before { background: #2a6fb0; } .mode-morpion::before { background: #b8432f; } .mode-devine::before { background: #6c4bb0; } .mode-bingo::before { background: #2f8a5b; } .mode-hol::before { background: #b07d12; } .mode-fruits::before { background: #8a3fa0; } .mode-chrono::before { background: #1f7f88; } .mode-survie::before { background: #a3303f; }
+.mode-grille::before { background: #2a6fb0; } .mode-morpion::before { background: #b8432f; } .mode-devine::before { background: #6c4bb0; } .mode-bingo::before { background: #2f8a5b; } .mode-hol::before { background: #b07d12; } .mode-fruits::before { background: #8a3fa0; } .mode-chrono::before { background: #1f7f88; } .mode-survie::before { background: #a3303f; } .mode-silhouette::before { background: #3d4f6e; } .mode-draft::before { background: #7a5a1e; }
 .mode-card h3 { margin: 6px 0 0; font-size: 17px; }
 .mode-card p { margin: 0; font-size: 14px; flex: 1; }
 .mode-card-actions { display: flex; gap: 8px; margin-top: 8px; }
@@ -690,3 +692,17 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .bingo-side-5 .cell-name { font-size: 10px; }
 .center-row { display: flex; width: fit-content; margin: 0 auto 12px; }
 .spoiler-input { width: 120px; font-size: 16px; }
+
+/* Qui se cache ? (Silhouette) */
+.sil-frame { width: min(100%, 320px); aspect-ratio: 1; margin: 8px auto 12px; overflow: hidden; border-radius: 16px; border: 2px solid var(--line); background: var(--card); }
+.sil-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transform-origin: 50% 30%; transition: transform 400ms var(--ease-out), filter 400ms ease; }
+
+/* Draft de primes */
+.draft-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.draft-crew { display: flex; justify-content: center; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
+.draft-slot { width: 44px; height: 44px; border-radius: 10px; border: 2px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-weight: 800; overflow: hidden; flex-shrink: 0; }
+.draft-slot.filled { border-style: solid; border-color: var(--accent); }
+.draft-slot-photo { width: 100%; height: 100%; font-size: 14px; }
+.draft-recap { display: inline-block; margin-right: 12px; }
+.draft-recap.mine { font-weight: 800; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

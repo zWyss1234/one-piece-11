@@ -10,6 +10,10 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 - **Fruits du démon** (`src/games/fruits/`) : un fruit, quatre personnages, qui l'a mangé ? Liste des fruits : `src/data/generated/fruits.json`, écrite par le pipeline des personnages.
 - **Chronologie** (`src/games/chrono/`) : remettre 4 personnages dans l'ordre de leur première apparition (5 manches).
 - **Survie** (`src/games/survie/`) : deux critères par question, trois vies, chaque personnage une seule fois.
+- **Qui se cache ?** (`src/games/silhouette/`) : une photo zoomée et floue qui se précise à chaque essai (5 personnages, 4 essais).
+- **Draft de primes** (`src/games/draft/`) : 6 tours de 3 pirates, recruter la plus grosse prime (cachée).
+- **Bingo 4×4 et 5×5** : en solo au hasard (le bingo du jour reste en 3×3).
+- **Anti-spoiler** (`src/core/spoiler.ts`, page Paramètres) : dernier chapitre lu ; les parties au hasard écartent les personnages apparus après. Les défis du jour ne sont pas filtrés.
 - **Plus ou moins** (`src/games/hol/`) : deux personnages, lequel a la plus grosse prime, la plus grande taille ou la première apparition ? Une série par catégorie, avec record ; un défi du jour.
 - **Devine le personnage** (`src/games/devine/`) : un personnage mystère à trouver.
   - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.
