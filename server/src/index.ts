@@ -3,10 +3,14 @@
 // (l'hôte et l'invité) et transmet chaque message de l'un à l'autre.
 //
 // Connexion : wss://<worker>/room/<CODE>?role=host|guest
-// Messages système envoyés par le serveur : { sys: 'ready' | 'peer-joined' | 'peer-left' | 'error', reason? }
+// Messages système envoyés par le serveur : { sys: 'ready' | 'peer-joined' | 'peer-left' | 'error', reason?, gone? }
+//
+// Reconnexion : chaque joueur envoie une clé secrète (&key=…). Après une coupure (réseau, page
+// rechargée), il reprend sa place avec la même clé. Sa place n'est libérée que s'il quitte la partie
+// (fermeture 1000 « leave ») ; l'autre joueur reçoit alors peer-left avec gone: true.
 
 import { DurableObject } from 'cloudflare:workers'
-import { MAX_MESSAGE, newBucket, originAllowed, sanitize, take, type Bucket } from './validate'
+import { admit, KEY_RE, MAX_MESSAGE, newBucket, originAllowed, sanitize, take, type Bucket } from './validate'
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>
@@ -18,6 +22,7 @@ type Role = 'host' | 'guest'
 
 const CODE_RE = /^[A-Z0-9]{4,8}$/
 const MAX_STRIKES = 20 // messages refusés d'affilée avant de couper la connexion
+const ROOM_TTL = 2 * 60 * 60 * 1000 // une partie sans joueur connecté est oubliée au bout de 2 h
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -43,16 +48,21 @@ export default {
 
 export class Room extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
-    const role = new URL(request.url).searchParams.get('role') as Role
+    const params = new URL(request.url).searchParams
+    const role = params.get('role') as Role
+    const rawKey = params.get('key')
+    const key = rawKey && KEY_RE.test(rawKey) ? rawKey : null
     const pair = new WebSocketPair()
     const [client, server] = Object.values(pair)
 
-    const hosts = this.live('host').length
-    const guests = this.live('guest').length
-    let reason: string | null = null
-    if (role === 'host' && hosts > 0) reason = 'taken'
-    else if (role === 'guest' && hosts === 0) reason = 'not-found'
-    else if (role === 'guest' && guests > 0) reason = 'full'
+    const [hostKey, guestKey] = await Promise.all([this.ctx.storage.get<string>('key:host'), this.ctx.storage.get<string>('key:guest')])
+    const decision = admit(role, key, {
+      hostLive: this.live('host').length > 0,
+      guestLive: this.live('guest').length > 0,
+      hostKey: hostKey ?? null,
+      guestKey: guestKey ?? null,
+    })
+    const reason = decision === 'accept' || decision === 'reconnect' ? null : decision
 
     if (reason) {
       // Accepté puis fermé tout de suite, pour que le client reçoive la raison du refus.
@@ -62,12 +72,18 @@ export class Room extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client })
     }
 
+    // Le joueur revient : son ancienne connexion (peut-être à moitié morte) est remplacée.
+    const stale = decision === 'reconnect' ? this.live(role) : []
+    if (key) await this.ctx.storage.put(`key:${role}`, key)
+
     // Hibernation : l'objet peut s'endormir entre deux messages sans couper les connexions.
     this.ctx.acceptWebSocket(server, [role])
     server.serializeAttachment(newBucket(Date.now()))
+    stale.forEach((ws) => ws.close(4001, 'replaced'))
     server.send(JSON.stringify({ sys: 'ready' }))
-    if (role === 'guest') {
-      this.other('guest')?.send(JSON.stringify({ sys: 'peer-joined' }))
+    const peer = this.other(role)
+    if (peer) {
+      peer.send(JSON.stringify({ sys: 'peer-joined' }))
       server.send(JSON.stringify({ sys: 'peer-joined' }))
     }
 
@@ -90,18 +106,28 @@ export class Room extends DurableObject<Env> {
     if (clean) this.other(role)?.send(clean)
   }
 
-  async webSocketClose(ws: WebSocket) {
-    this.left(ws)
+  async webSocketClose(ws: WebSocket, code: number, reason: string) {
+    await this.left(ws, code === 1000 && reason === 'leave')
   }
 
   async webSocketError(ws: WebSocket) {
-    this.left(ws)
+    await this.left(ws, false)
   }
 
-  private left(ws: WebSocket) {
+  /** Un joueur part. gone : il a quitté la partie (sa place est libérée), sinon c'est une coupure. */
+  private async left(ws: WebSocket, gone: boolean) {
     const role = this.roleOf(ws)
     if (!role) return
-    this.other(role)?.send(JSON.stringify({ sys: 'peer-left' }))
+    if (gone) await this.ctx.storage.delete(`key:${role}`)
+    // Remplacée par une reconnexion du même joueur : rien à annoncer.
+    if (!gone && this.live(role).some((w) => w !== ws)) return
+    this.other(role)?.send(JSON.stringify({ sys: 'peer-left', gone }))
+    if (this.live('host').length + this.live('guest').length === 0) await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL)
+  }
+
+  /** Personne n'est revenu : la partie est oubliée (le code redevient libre). */
+  async alarm() {
+    if (this.live('host').length + this.live('guest').length === 0) await this.ctx.storage.deleteAll()
   }
 
   private roleOf(ws: WebSocket): Role | null {

@@ -65,3 +65,31 @@ export function sanitize(raw: string): string | null {
       return null
   }
 }
+
+// ─── Places dans une partie et reconnexion ────────────────────────────────────────────────
+
+/** Clé secrète tirée par chaque joueur : elle lui permet de reprendre sa place après une coupure. */
+export const KEY_RE = /^[A-Za-z0-9_-]{16,64}$/
+
+export interface Seats {
+  hostLive: boolean
+  guestLive: boolean
+  /** Clé du joueur qui occupe la place (même s'il est momentanément déconnecté). */
+  hostKey: string | null
+  guestKey: string | null
+}
+
+export type Admission = 'accept' | 'reconnect' | 'taken' | 'not-found' | 'full'
+
+/**
+ * Décide si une connexion prend une place. Une place reste réservée à son joueur tant qu'il n'a pas
+ * quitté la partie : seul celui qui présente la même clé peut la reprendre.
+ */
+export function admit(role: 'host' | 'guest', key: string | null, s: Seats): Admission {
+  const mine = role === 'host' ? s.hostKey : s.guestKey
+  const live = role === 'host' ? s.hostLive : s.guestLive
+  if (key && mine && key === mine) return 'reconnect'
+  if (role === 'host') return live || mine ? 'taken' : 'accept'
+  if (!s.hostLive && !s.hostKey) return 'not-found'
+  return live || mine ? 'full' : 'accept'
+}

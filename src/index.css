@@ -707,3 +707,12 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .draft-recap { display: inline-block; margin-right: 12px; }
 .draft-recap.mine { font-weight: 800; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Parties à deux : barre du haut, alertes de connexion, abandon */
+.duo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.duo-bar .game-sub { margin: 0; min-width: 0; }
+.duo-bar .resign { margin-left: auto; flex-shrink: 0; }
+.resign.sure { color: var(--red); border-color: var(--red); }
+.resign { font-size: 13px; padding: 6px 12px; }
+.duo-alert { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); font-size: 14px; }
+.duo-alert.resigned { background: var(--card); border-color: var(--line); text-align: center; }

@@ -1,7 +1,7 @@
 // État des parties à deux (en ligne ou sur le même écran). L'hôte applique les règles et envoie
 // l'état à son ami ; l'ami envoie seulement ses actions, vérifiées par l'hôte.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Room, normalizeCode, type Message, type Status } from '../net/room'
+import { Room, normalizeCode, savedRoom, type Message, type Peer, type Status } from '../net/room'
 import { cleanText, parseAction } from '../net/validate'
 import { TURN_SECONDS } from '../games/morpion/engine'
 import { apply, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from '../games/morpion/engine'
@@ -10,15 +10,24 @@ import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState }
 import { recordDuo } from './record'
 import { aiAction } from '../games/morpion/ai'
 
-export type DuoState = MorpionState | DevineState | BingoState
-export type DuoAction = Action | DevineAction | BingoAction
+/** resigned : le joueur qui a abandonné la manche. */
+export type DuoState = (MorpionState | DevineState | BingoState) & { resigned?: Seat }
+export type DuoAction = Action | DevineAction | BingoAction | { kind: 'resign' }
 export type DuoGame = 'morpion' | 'conquete' | 'devine' | 'bingo'
 export const isDevine = (s: DuoState): s is DevineState => 'game' in s && s.game === 'devine'
 export const isBingo = (s: DuoState): s is BingoState => 'game' in s && s.game === 'bingo'
 /** Change à chaque nouvelle manche (nouvelle grille, nouveau mystère ou nouveau paquet). */
 export const roundOf = (s: DuoState) => (isDevine(s) ? s.mysteryId : isBingo(s) ? s.deck.join() : s.rows.join())
 
+/** Abandon : l'autre joueur gagne la manche. */
+export function resign(s: DuoState, by: Seat): DuoState {
+  if (s.winner) return s
+  const w: Seat = by === 'X' ? 'O' : 'X'
+  return { ...s, winner: w, score: { ...s.score, [w]: s.score[w] + 1 }, resigned: by } as DuoState
+}
+
 function applyDuo(s: DuoState, a: DuoAction, by: Seat): DuoState {
+  if (a.kind === 'resign') return resign(s, by)
   if (isDevine(s)) return a.kind === 'play' || a.kind === 'place' ? s : applyDevine(s, a, by)
   if (isBingo(s)) return a.kind === 'play' || a.kind === 'guess' ? s : applyBingo(s, a, by)
   return a.kind === 'guess' || a.kind === 'place' ? s : apply(s, a, by)
@@ -39,6 +48,25 @@ type GamePayload =
 
 export type ChatLine = { name: string; text: string }
 
+// L'hôte garde la partie en cours pour l'onglet : s'il recharge la page, elle reprend où elle en était.
+const DUO_KEY = 'op11-duo'
+function saveDuo(code: string, state: DuoState | null) {
+  try {
+    if (state) sessionStorage.setItem(DUO_KEY, JSON.stringify({ code, state }))
+    else sessionStorage.removeItem(DUO_KEY)
+  } catch {
+    /* stockage indisponible */
+  }
+}
+function loadDuo(code: string): DuoState | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DUO_KEY) ?? 'null') as { code: string; state: DuoState } | null
+    return d && d.code === code && d.state && typeof d.state === 'object' ? d.state : null
+  } catch {
+    return null
+  }
+}
+
 export function readJoinCode(): string {
   return normalizeCode(new URLSearchParams(location.search).get('join') ?? '')
 }
@@ -49,30 +77,48 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
   const [friend, setFriend] = useState('')
+  const [peer, setPeer] = useState<Peer>('none')
   const [chat, setChat] = useState<ChatLine[]>([])
-  const [game, setGame] = useState<DuoState | null>(null)
+  // Page rechargée en pleine partie : on reprend la place (et, pour l'hôte, la partie).
+  const [resume] = useState(() => {
+    const saved = savedRoom()
+    return saved ? { saved, kept: saved.role === 'host' ? loadDuo(saved.code) : null } : null
+  })
+  const [game, setGame] = useState<DuoState | null>(resume?.kept ?? null)
   const [deadline, setDeadline] = useState<number | null>(null)
 
   const roomRef = useRef<Room | null>(null)
-  const gameRef = useRef<DuoState | null>(null)
+  const gameRef = useRef<DuoState | null>(resume?.kept ?? null)
   const deadlineRef = useRef<number | null>(null)
-  useEffect(() => () => roomRef.current?.leave(), [])
+
+  // Retour sur l'onglet ou réseau revenu : on retente la connexion tout de suite.
+  useEffect(() => {
+    const wake = () => document.visibilityState === 'visible' && roomRef.current?.wake()
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('online', wake)
+    return () => {
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('online', wake)
+    }
+  }, [])
 
   const isHost = mode === 'local' || mode === 'ai' || room?.role === 'host'
   const mySeats: Seat[] = mode === 'local' ? ['X', 'O'] : mode === 'ai' ? ['X'] : isHost ? ['X'] : ['O']
 
   /** L'hôte remplace l'état, relance le chrono si le tour a changé, et l'envoie à son ami. */
-  const commit = useCallback((next: DuoState | null) => {
+  const commit = useCallback((next: DuoState | null, restartClock = false) => {
     const prev = gameRef.current
     gameRef.current = next
     setGame(next)
+    const r = roomRef.current
+    if (r?.role === 'host') saveDuo(r.code, next)
     if (!next) {
       deadlineRef.current = null
       setDeadline(null)
       roomRef.current?.send({ type: 'game', payload: { kind: 'end' } satisfies GamePayload })
       return
     }
-    if (!prev || prev.turnId !== next.turnId || roundOf(prev) !== roundOf(next) || next.winner) {
+    if (restartClock || !prev || prev.turnId !== next.turnId || roundOf(prev) !== roundOf(next) || next.winner) {
       deadlineRef.current = next.winner ? null : Date.now() + TURN_SECONDS * 1000
       setDeadline(deadlineRef.current)
     }
@@ -90,13 +136,14 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     [commit],
   )
 
-  // Chrono : à la fin du temps, l'hôte fait passer le tour.
+  // Chrono : à la fin du temps, l'hôte fait passer le tour. En pause si l'ami est déconnecté.
+  const paused = mode === 'online' && peer !== 'here'
   useEffect(() => {
-    if (!isHost || !game || game.winner || deadline === null) return
+    if (!isHost || paused || !game || game.winner || deadline === null) return
     const { turnId, turn } = game
     const t = window.setTimeout(() => hostAct({ kind: 'timeout', turnId }, turn), Math.max(0, deadline - Date.now()))
     return () => clearTimeout(t)
-  }, [isHost, game, deadline, hostAct])
+  }, [isHost, paused, game, deadline, hostAct])
 
   // Contre l'ordinateur : il joue les ◯ après un court temps de réflexion.
   useEffect(() => {
@@ -137,15 +184,22 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     setError('')
     setChat([])
     setFriend('')
+    setPeer('none')
     setMode('online')
     const r = make({
       onStatus: (s, detail) => {
         setStatus(s)
         if (s === 'error') setError(detail ?? '')
-        if (s === 'connected') {
+      },
+      onPeer: (p) => {
+        setPeer(p)
+        if (p === 'here') {
           r.send({ type: 'hello', name: myName })
-          // L'ami arrive (ou revient) en pleine partie : on lui renvoie l'état.
-          if (r.role === 'host' && gameRef.current) commit(gameRef.current)
+          // L'ami arrive (ou revient) en pleine partie : on lui renvoie l'état, avec un tour complet.
+          if (r.role === 'host' && gameRef.current) commit(gameRef.current, true)
+        } else if (p === 'away') {
+          deadlineRef.current = null
+          setDeadline(null)
         }
       },
       onMessage: (msg: Message) => {
@@ -161,8 +215,18 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     setRoom(r)
   }
 
+  useEffect(() => {
+    // Ouvre la connexion au relais (système externe) ; ses réglages d'état initial sont voulus.
+    // eslint-disable-next-line react/set-state-in-effect
+    if (resume) connect((ev) => Room.resume(resume.saved, ev))
+    // une seule fois, au chargement
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   function leave() {
-    room?.leave()
+    const r = roomRef.current
+    if (r?.role === 'host') saveDuo(r.code, null)
+    r?.leave()
     roomRef.current = null
     gameRef.current = null
     setRoom(null)
@@ -170,12 +234,13 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     setDeadline(null)
     setStatus('idle')
     setError('')
+    setPeer('none')
     setMode('none')
     if (location.search) history.replaceState(null, '', location.pathname + location.hash)
   }
 
   return {
-    mode, room, status, error, friend, chat, game, deadline, isHost, mySeats,
+    mode, room, status, error, friend, peer, chat, game, deadline, isHost, mySeats,
     host: () => connect((ev) => Room.host(ev)),
     join: (code: string) => connect((ev) => Room.join(code, ev)),
     startOnline(kind: DuoGame) {
@@ -196,6 +261,13 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       if (!cur) return
       if (isHost) hostAct(action, cur.turn) // sur le même écran, c'est le joueur dont c'est le tour
       else room?.send({ type: 'game', payload: { kind: 'action', action } satisfies GamePayload })
+    },
+    /** Abandonne la manche (sur le même écran : le joueur dont c'est le tour). */
+    resign() {
+      const cur = gameRef.current
+      if (!cur || cur.winner) return
+      if (isHost) hostAct({ kind: 'resign' }, mode === 'local' ? cur.turn : mySeats[0])
+      else room?.send({ type: 'game', payload: { kind: 'action', action: { kind: 'resign' } } satisfies GamePayload })
     },
     rematch() {
       if (isHost) {

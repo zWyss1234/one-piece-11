@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BURST, newBucket, originAllowed, sanitize, take } from '../server/src/validate'
+import { admit, BURST, KEY_RE, newBucket, originAllowed, sanitize, take } from '../server/src/validate'
 import { cleanText, parseAction } from '../src/net/validate'
 
 describe('relais : origine', () => {
@@ -56,5 +56,34 @@ describe("hôte : actions de l'ami", () => {
   it('borne les textes', () => {
     expect(cleanText('a'.repeat(50), 20)).toHaveLength(20)
     expect(cleanText(42, 20)).toBe('')
+  })
+})
+
+describe('relais : places et reconnexion', () => {
+  const empty = { hostLive: false, guestLive: false, hostKey: null, guestKey: null }
+  const K1 = 'a'.repeat(24)
+  const K2 = 'b'.repeat(24)
+  it('ouvre une partie libre, refuse un invité sans hôte', () => {
+    expect(admit('host', K1, empty)).toBe('accept')
+    expect(admit('guest', K2, empty)).toBe('not-found')
+  })
+  it('garde la place d’un joueur déconnecté pour lui seul', () => {
+    const away = { hostLive: true, guestLive: false, hostKey: K1, guestKey: K2 }
+    expect(admit('guest', K2, away)).toBe('reconnect')
+    expect(admit('guest', 'c'.repeat(24), away)).toBe('full')
+    expect(admit('guest', null, away)).toBe('full')
+    expect(admit('host', 'c'.repeat(24), away)).toBe('taken')
+    expect(admit('host', K1, away)).toBe('reconnect')
+  })
+  it('l’invité peut rejoindre pendant que l’hôte se reconnecte', () => {
+    expect(admit('guest', K2, { hostLive: false, guestLive: false, hostKey: K1, guestKey: null })).toBe('accept')
+  })
+  it('les clés ont un format strict', () => {
+    expect(KEY_RE.test(K1)).toBe(true)
+    expect(KEY_RE.test('court')).toBe(false)
+    expect(KEY_RE.test('a'.repeat(20) + '&x=1')).toBe(false)
+  })
+  it('l’action « abandon » passe la vérification', () => {
+    expect(parseAction({ kind: 'resign', extra: 1 })).toEqual({ kind: 'resign' })
   })
 })

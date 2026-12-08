@@ -10,6 +10,7 @@ export type AnyAction =
   | { kind: 'place'; cell: number }
   | { kind: 'pass' }
   | { kind: 'timeout'; turnId: number }
+  | { kind: 'resign' }
 
 /** L'action nettoyée (sans champ en trop), ou null si elle est mal formée. */
 export function parseAction(a: unknown): AnyAction | null {
@@ -24,6 +25,8 @@ export function parseAction(a: unknown): AnyAction | null {
       return isInt(x.cell, 0, 24) ? { kind: 'place', cell: x.cell as number } : null
     case 'pass':
       return { kind: 'pass' }
+    case 'resign':
+      return { kind: 'resign' }
     case 'timeout':
       return isInt(x.turnId, 0, 1e9) ? { kind: 'timeout', turnId: x.turnId as number } : null
     default:

@@ -73,11 +73,20 @@ export default function App() {
 
   // Une partie à deux en cours prend tout l'écran.
   const game = mp.game
-  if (game && (mp.mode === 'local' || mp.mode === 'ai' || mp.status === 'connected')) {
+  if (game && (mp.mode === 'local' || mp.mode === 'ai' || mp.status === 'connected' || mp.status === 'reconnecting')) {
     const props = { mySeats: mp.mySeats, deadline: mp.deadline, onAction: mp.act, onRematch: mp.rematch, onQuit: mp.quitGame }
+    const loser = game.resigned ? (mp.mode !== 'local' && mp.mySeats.includes(game.resigned) ? 'Tu as' : `${game.names[game.resigned]} a`) : ''
     return (
       <Shell game>
-        {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}</p>}
+        <div className="duo-bar">
+          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}</p>}
+          {!game.winner && <ResignButton onResign={mp.resign} who={mp.mode === 'local' ? game.names[game.turn] : null} />}
+        </div>
+        {mp.status === 'reconnecting' && <p className="duo-alert" role="status">Connexion perdue, reconnexion en cours… La partie reprendra où elle en était.</p>}
+        {mp.status === 'connected' && mp.peer === 'away' && (
+          <p className="duo-alert" role="status">{mp.friend || 'Ton ami'} s’est déconnecté. Le chrono est en pause en attendant son retour.</p>
+        )}
+        {loser && <p className="duo-alert resigned" role="status">{loser} abandonné la manche.</p>}
         <Suspense fallback={<Loading />}>
           {isBingo(game) ? <BingoDuo state={game} {...props} /> : isDevine(game) ? <DevineDuo state={game} {...props} /> : <Morpion state={game} {...props} />}
         </Suspense>
@@ -131,5 +140,20 @@ export default function App() {
       </div>
       <Toasts />
     </Shell>
+  )
+}
+
+/** Abandon de la manche, en deux temps pour éviter un appui par erreur. */
+function ResignButton({ onResign, who }: { onResign: () => void; who: string | null }) {
+  const [sure, setSure] = useState(false)
+  useEffect(() => {
+    if (!sure) return
+    const t = window.setTimeout(() => setSure(false), 4000)
+    return () => clearTimeout(t)
+  }, [sure])
+  return (
+    <button className={`ghost small resign ${sure ? 'sure' : ''}`} onClick={() => (sure ? onResign() : setSure(true))}>
+      {sure ? 'Confirmer l’abandon' : who ? `${who} abandonne` : 'Abandonner'}
+    </button>
   )
 }

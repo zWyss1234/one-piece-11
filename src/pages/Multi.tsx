@@ -11,6 +11,7 @@ const STATUS_TEXT: Record<Status, string> = {
   connecting: 'Connexion au serveur…',
   waiting: 'En attente de ton ami…',
   connected: 'Connecté !',
+  reconnecting: 'Connexion perdue, reconnexion…',
   closed: 'Ton ami a quitté la partie.',
   error: 'Erreur',
 }
@@ -93,7 +94,8 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
             </div>
           )}
           <p className={`status status-${mp.status}`} role="status">
-            {mp.status === 'connected' && mp.friend ? `Connecté avec ${mp.friend} !` : STATUS_TEXT[mp.status]}
+            {mp.status === 'connected' && mp.peer === 'away' ? `${mp.friend || 'Ton ami'} s’est déconnecté. Il peut revenir avec le même lien.`
+              : mp.status === 'connected' && mp.friend ? `Connecté avec ${mp.friend} !` : STATUS_TEXT[mp.status]}
           </p>
           {mp.error && <p className="error" role="alert">{mp.error}</p>}
           {mp.status === 'connected' && (
