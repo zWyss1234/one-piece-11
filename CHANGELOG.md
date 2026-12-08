@@ -1,6 +1,8 @@
 # Journal des modifications
 
-## [Refonte] — branche `refonte` (pas encore en ligne)
+## 2026-12-08 — Refonte, en ligne
+
+Le relais multijoueur en ligne n'a pas encore été mis à jour (sécurité de la phase 1 : à déployer).
 
 ### Qui se cache ?, Draft, Bingo 4×4 / 5×5, anti-spoiler
 - **Qui se cache ?** (mode Silhouette) : une photo très zoomée et floue qui se précise à chaque essai ; 5 personnages, 4 essais chacun, défi du jour. Les photos du wiki ont un décor, d'où ce dévoilement plutôt qu'une silhouette noire.
