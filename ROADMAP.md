@@ -11,7 +11,7 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 - **Vérifier que tout marche** : `npm run check` (types, lint, tests), puis `npm run build`.
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
 - **Prochaine étape** : la première ligne ⬜ de la phase en cours.
-- **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. En ligne depuis le 8 décembre 2026. Le relais en ligne est encore l'ancienne version (sans liste d'origines ni limite de débit) : `wrangler deploy` à faire avec ton accord.
+- **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. En ligne depuis le 8 décembre 2026, relais sécurisé compris (déployé le même jour).
 - **Suite conseillée, sans compte en ligne** : traduction anglaise, tests de bout en bout, Devine (nouveaux indices), Grille (thèmes, chrono), défis de la semaine, mesures Lighthouse.
 - **Bloqué en attendant ton accord** : tout ce qui est marqué 🔒 (base D1, déploiement du Worker, mise en ligne).
 
@@ -33,7 +33,7 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 
 1. Créer la base D1 (gratuit) : `cd server && npx wrangler d1 create op11` puis copier l'identifiant dans `server/wrangler.jsonc`.
 2. Appliquer le schéma : `npx wrangler d1 migrations apply op11 --remote`.
-3. Déployer le Worker : `npx wrangler deploy`.
+3. ~~Déployer le Worker : `npx wrangler deploy`.~~ Relais sécurisé déployé le 8 décembre 2026 (sans D1 pour l'instant).
 4. ~~Mettre en ligne le site : fusionner `refonte` dans `main`.~~ Fait le 8 décembre 2026.
 
 Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cloudflare (gratuite) et changent le site public.
