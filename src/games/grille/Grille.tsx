@@ -15,7 +15,11 @@ function loadDaily(): GrilleState {
     const saved = localStorage.getItem(STORAGE_PREFIX + key)
     if (saved) {
       const s = JSON.parse(saved) as GrilleState
-      if (s.daily === key && s.cells.every((c) => c === null || characterById.has(c))) return s
+      if (s.daily === key && s.cells.every((c) => c === null || characterById.has(c))) {
+        // Sauvegarde d'avant la nouvelle règle : on rend les essais dépensés en bonnes réponses.
+        if (!s.freeHits) return { ...s, freeHits: true, guessesLeft: Math.min(GUESSES, s.guessesLeft + score(s)) }
+        return s
+      }
     }
   } catch {
     /* stockage indisponible ou abîmé : nouvelle grille */
@@ -85,7 +89,7 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
             {last.ok ? `✓ ${lastChar.name}` : `✗ ${lastChar.name} ne remplit pas les deux critères.`}
           </p>
         ) : (
-          <p className="last muted">Chaque réponse, juste ou fausse, coûte un essai.</p>
+          <p className="last muted">Seules les mauvaises réponses coûtent un essai.</p>
         )}
         <p className={`turn-text ${over ? 'over' : ''}`}>
           {over ? endText(score(state)) : 'Choisis une case.'}

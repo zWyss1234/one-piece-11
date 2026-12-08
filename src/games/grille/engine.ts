@@ -1,5 +1,5 @@
 // Mode solo : remplir les 9 cases d'une grille avec un nombre d'essais limité.
-// Chaque réponse, juste ou fausse, coûte un essai. La grille du jour est la même pour tout le monde.
+// Seule une mauvaise réponse coûte un essai : on a droit à 9 erreurs. La grille du jour est la même pour tout le monde.
 
 import type { Tag } from '../../data/characters'
 import { characterById } from '../../data/characters'
@@ -16,6 +16,7 @@ export interface GrilleState {
   wrong: number[] // cases où une mauvaise réponse a été donnée (pour le partage)
   last: { ok: boolean; cell: number; characterId: string } | null
   daily: string | null // date de la grille du jour (AAAA-MM-JJ), ou null pour une grille au hasard
+  freeHits?: boolean // règle actuelle : les bonnes réponses ne coûtent pas d'essai (absent dans les anciennes sauvegardes)
   level?: GridLevel // grille au hasard : son niveau (la grille du jour est toujours « normal »)
 }
 
@@ -28,7 +29,7 @@ export function todayKey(now = new Date()): string {
 
 export function newGrille(daily: string | null, level: GridLevel = 'normal'): GrilleState {
   const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level)
-  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level }
+  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true }
 }
 
 export function isOver(s: GrilleState): boolean {
@@ -44,7 +45,7 @@ export function guess(s: GrilleState, cell: number, characterId: string): Grille
   const ok = matches(characterId, s.rows[Math.floor(cell / 3)], s.cols[cell % 3])
   return {
     ...s,
-    guessesLeft: s.guessesLeft - 1,
+    guessesLeft: ok ? s.guessesLeft : s.guessesLeft - 1, // une bonne réponse ne coûte rien
     cells: ok ? s.cells.map((c, i) => (i === cell ? characterId : c)) : s.cells,
     used: ok ? [...s.used, characterId] : s.used,
     wrong: ok || s.wrong.includes(cell) ? s.wrong : [...s.wrong, cell],

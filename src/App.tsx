@@ -25,7 +25,7 @@ const readLevel = (): GridLevel => {
 }
 
 const MODES = [
-  { title: 'Grille solo', text: 'Remplis les 9 cases avec 9 essais. Une nouvelle grille du jour chaque jour, la même pour tout le monde.', ready: true },
+  { title: 'Grille solo', text: 'Remplis les 9 cases, avec 9 essais pour les mauvaises réponses. Une nouvelle grille du jour chaque jour, la même pour tout le monde.', ready: true },
   { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.', ready: true },
   { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Seul (perso du jour) ou à deux : le premier qui trouve gagne.', ready: true },
   { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.', ready: false },
@@ -309,7 +309,7 @@ export default function App() {
         <section className="card solo-card">
           <div>
             <h2>Jouer seul</h2>
-            <p>Remplis la grille avec 9 essais, ou trouve le personnage mystère en 8 essais. Puis compare ton score avec ton ami.</p>
+            <p>Remplis la grille (9 erreurs permises), ou trouve le personnage mystère en 8 essais. Puis compare ton score avec ton ami.</p>
           </div>
           <div className="solo-group">
             <p className="label">Grille</p>

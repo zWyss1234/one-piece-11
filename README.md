@@ -4,7 +4,7 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 
 ## Modes de jeu
 
-- **Grille solo** (`src/games/grille/`) : 9 cases à remplir en 9 essais. Il y a une grille du jour, la même pour tout le monde, et des grilles au hasard.
+- **Grille solo** (`src/games/grille/`) : 9 cases à remplir ; seules les mauvaises réponses coûtent un essai (9 au total). Il y a une grille du jour, la même pour tout le monde, et des grilles au hasard.
 - **Morpion à critères** (`src/games/morpion/`) : à deux, en ligne ou sur le même écran, avec 45 s par tour.
 - **Devine le personnage** (`src/games/devine/`) : un personnage mystère à trouver.
   - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.
