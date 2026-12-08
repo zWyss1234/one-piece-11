@@ -1,10 +1,21 @@
-import { StrictMode } from 'react'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+// En développement, ?data=worst ou ?data=fin affiche l'écran de jeu avec des données extrêmes.
+// import.meta.env.DEV vaut false dans le site en ligne : ce code n'y est pas inclus.
+const DevPreview = import.meta.env.DEV ? lazy(() => import('./dev/DevPreview')) : null
+const showDev = DevPreview && new URLSearchParams(location.search).has('data')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {showDev && DevPreview ? (
+      <Suspense>
+        <DevPreview />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 )

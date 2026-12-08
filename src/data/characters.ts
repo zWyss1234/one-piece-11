@@ -184,6 +184,11 @@ export const characters: Character[] = [
 
 export const characterById = new Map(characters.map((c) => [c.id, c]))
 
+/** Nom affiché dans une case de grille : le surnom le plus connu quand le nom complet est trop long. */
+export function shortName(c: Character): string {
+  return c.name.length > 14 && c.aliases?.length ? c.aliases[0] : c.name
+}
+
 /** Minuscules, sans accents ni ponctuation : pour comparer ce que tape le joueur. */
 export function normalize(text: string): string {
   return text

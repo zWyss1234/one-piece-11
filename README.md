@@ -17,6 +17,10 @@ npm run dev            # le site, sur http://localhost:5173
 cd server && npm install && npx wrangler dev   # le relais, sur le port 8787
 ```
 
+## Tester l'écran de jeu avec des données extrêmes
+
+En local seulement : ouvre `http://localhost:5173/?data=worst` (pseudos très longs, critères et noms les plus longs) ou `?data=fin` (fin de partie). Les données sont dans `src/dev/worstCase.ts` et ne sont pas incluses dans le site en ligne.
+
 ## Mettre à jour le relais
 
 ```bash

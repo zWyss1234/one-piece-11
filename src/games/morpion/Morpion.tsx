@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { characterById, searchCharacters } from '../../data/characters'
+import { characterById, searchCharacters, shortName } from '../../data/characters'
 import { CRITERIA, type Action, type MorpionState, type Seat } from './engine'
 
 export const TURN_SECONDS = 45
@@ -48,7 +48,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
         {(['X', 'O'] as Seat[]).map((s) => (
           <div key={s} className={`player seat-${s} ${state.turn === s && !state.winner ? 'active' : ''}`}>
             <span className="mark">{s === 'X' ? '✕' : '◯'}</span>
-            <span className="pname">{who(s)}</span>
+            <span className="pname" title={state.names[s]}>{who(s)}</span>
             <span className="pscore">{state.score[s]}</span>
           </div>
         ))}
@@ -56,7 +56,8 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
 
       <TurnBanner state={state} myTurn={myTurn} local={local} who={who} remaining={remaining} />
 
-      <div className="board" role="grid">
+      {/* key : une nouvelle grille remonte le plateau, ce qui rejoue son entrée. */}
+      <div className="board" role="grid" key={state.rows.join() + state.cols.join()}>
         <div className="corner" />
         {state.cols.map((c) => (
           <div key={c} className="crit col">{CRITERIA[c]}</div>
@@ -80,6 +81,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
                     state.winLine?.includes(i) ? 'win' : '',
                     flash === 'wrong' ? 'flash-wrong' : '',
                   ].join(' ')}
+                  style={state.winLine?.includes(i) ? ({ '--win-i': state.winLine.indexOf(i) } as React.CSSProperties) : undefined}
                   disabled={!myTurn || !!cell.owner}
                   onClick={() => setSelected(i)}
                   aria-label={`${CRITERIA[r]} et ${CRITERIA[state.cols[ci]]}${char ? ` : ${char.name}` : ''}`}
@@ -88,7 +90,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
                     <>
                       {char.image && <img src={char.image} alt="" />}
                       <span className="cell-mark">{cell.owner === 'X' ? '✕' : '◯'}</span>
-                      <span className="cell-name">{char.name}</span>
+                      <span className="cell-name" title={char.name}>{shortName(char)}</span>
                     </>
                   )}
                 </button>
@@ -108,6 +110,12 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
             ref={inputRef}
             value={query}
             placeholder="Nom du personnage…"
+            aria-label="Nom du personnage"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="go"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && results[0]) pick(results[0].id)

@@ -239,7 +239,7 @@ export default function App() {
         <section className="card">
           <label className="field">
             <span>Ton pseudo</span>
-            <input value={name} maxLength={20} placeholder="Ex. Chapeau de paille" onChange={(e) => setName(e.target.value)} />
+            <input value={name} maxLength={20} placeholder="Ex. Chapeau de paille" autoComplete="nickname" enterKeyHint="done" onChange={(e) => setName(e.target.value)} />
           </label>
 
           <div className="actions">
@@ -259,10 +259,16 @@ export default function App() {
                 }}
               >
                 <input
+                  className="code-input"
                   value={joinCode}
                   placeholder="CODE"
                   aria-label="Code de la partie"
                   maxLength={8}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
                   onChange={(e) => setJoinCode(normalizeCode(e.target.value))}
                 />
                 <button className="primary" disabled={!joinCode}>Rejoindre</button>
@@ -364,7 +370,7 @@ function Chat({ chat, draft, setDraft, onSend }: {
         ))}
       </ul>
       <form onSubmit={onSend}>
-        <input value={draft} maxLength={200} placeholder="Message…" aria-label="Message" onChange={(e) => setDraft(e.target.value)} />
+        <input value={draft} maxLength={200} placeholder="Message…" aria-label="Message" enterKeyHint="send" autoComplete="off" onChange={(e) => setDraft(e.target.value)} />
         <button className="primary">Envoyer</button>
       </form>
     </div>

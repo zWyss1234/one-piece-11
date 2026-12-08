@@ -9,6 +9,8 @@
   --accent-ink: #1a1203;
   --red: #e0533d;
   --green: #4cc38a;
+  --blue: #5aa9ff;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -17,13 +19,24 @@
 
 * { box-sizing: border-box; }
 
+html {
+  -webkit-tap-highlight-color: transparent; /* pas de flash gris au toucher */
+  -webkit-text-size-adjust: 100%;
+  /* Pas de « tirer pour rafraîchir » : un rechargement en pleine partie couperait la connexion. */
+  overscroll-behavior-y: none;
+}
+
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(1200px 600px at 50% -200px, #1d3b5e 0%, var(--bg) 60%);
 }
 
-.page { max-width: 880px; margin: 0 auto; padding: 32px 16px 48px; }
+.page {
+  max-width: 880px; margin: 0 auto;
+  padding: calc(32px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+    calc(48px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+}
 
 .hero { text-align: center; margin-bottom: 28px; }
 .kicker { color: var(--accent); text-transform: uppercase; letter-spacing: .15em; font-size: 12px; font-weight: 700; margin: 0; }
@@ -38,13 +51,18 @@ body {
 input {
   font: inherit; color: var(--text); background: var(--bg-2);
   border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0;
+  font-size: 16px; /* en dessous, iOS zoome sur le champ et ne dézoome plus */
 }
 input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 button {
   font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; padding: 10px 16px;
   border: 1px solid var(--line); background: var(--bg-2); color: var(--text); white-space: nowrap;
+  touch-action: manipulation; /* pas de délai de 300 ms au toucher */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
 }
+button:not(:disabled):active { transform: scale(0.97); } /* retour immédiat à l'appui */
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 button.ghost { background: transparent; }
@@ -54,7 +72,7 @@ button.ghost { background: transparent; }
 .action h2 { margin: 0 0 4px; font-size: 18px; }
 .action p { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
 .join { display: flex; gap: 8px; }
-.join input { text-transform: uppercase; letter-spacing: .15em; font-weight: 700; }
+.code-input { text-transform: uppercase; letter-spacing: .15em; font-weight: 700; }
 
 .lobby-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .code { font-size: 36px; font-weight: 800; letter-spacing: .2em; margin: 2px 0 0; color: var(--accent); }
@@ -69,7 +87,11 @@ button.ghost { background: transparent; }
 .error { color: var(--red); margin: 6px 0 0; }
 
 .chat { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
-.chat ul { list-style: none; margin: 0 0 12px; padding: 0; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.chat ul {
+  list-style: none; margin: 0 0 12px; padding: 0; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+  overscroll-behavior: contain; /* le défilement du chat n'entraîne pas la page */
+}
+.chat li { overflow-wrap: anywhere; }
 .chat form { display: flex; gap: 8px; }
 .muted { color: var(--muted); }
 
@@ -97,7 +119,7 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .soon.ready { color: var(--green); border-color: var(--green); }
 
 /* --- Morpion ----------------------------------------------------------- */
-.page-game { max-width: 760px; padding-top: 16px; }
+.page-game { max-width: 760px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 .hero-small { margin-bottom: 16px; }
 .hero-small h1 { font-size: 28px; margin: 0; }
 
@@ -110,9 +132,9 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .player .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .player .pscore { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .seat-X .mark, .cell.seat-X .cell-mark { color: var(--red); }
-.seat-O .mark, .cell.seat-O .cell-mark { color: #5aa9ff; }
+.seat-O .mark, .cell.seat-O .cell-mark { color: var(--blue); }
 .player.active.seat-X { border-color: var(--red); box-shadow: 0 0 0 3px rgba(224, 83, 61, .2); }
-.player.active.seat-O { border-color: #5aa9ff; box-shadow: 0 0 0 3px rgba(90, 169, 255, .2); }
+.player.active.seat-O { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(90, 169, 255, .2); }
 
 .turn { text-align: center; margin: 14px 0 10px; min-height: 52px; }
 .last { margin: 0 0 4px; font-size: 14px; }
@@ -133,10 +155,7 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .cell {
   aspect-ratio: 1; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   background: var(--card); border: 2px solid var(--line); border-radius: 12px; white-space: normal; min-width: 0;
-  transition: transform .12s ease-out, border-color .15s, background .15s;
 }
-.cell:not(:disabled):hover { border-color: var(--accent); }
-.cell:not(:disabled):active { transform: scale(.97); }
 .cell:disabled { cursor: default; opacity: 1; }
 .cell.selected { border-color: var(--accent); background: #1d3550; }
 .cell.owned.seat-X { background: rgba(224, 83, 61, .14); border-color: rgba(224, 83, 61, .5); }
@@ -144,28 +163,63 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .cell.win { box-shadow: 0 0 0 3px var(--accent); }
 .cell img { width: 56%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 .cell-mark { font-size: 26px; font-weight: 800; line-height: 1; }
-.cell-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
-.flash-wrong { animation: shake .35s ease-out; border-color: var(--red); }
-@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-@media (prefers-reduced-motion: reduce) { .flash-wrong { animation: none; } }
+.cell-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; max-width: 100%; }
+.flash-wrong { animation: shake 320ms var(--ease-out); border-color: var(--red); }
+@keyframes shake { 25% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
 
 .picker { margin-top: 12px; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 14px; }
 .picker-title { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
 .picker-title strong { color: var(--text); }
 .results { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .results button { width: 100%; text-align: left; font-weight: 500; white-space: normal; }
-.results button:hover { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover { border-color: var(--muted); }
+  button.primary:not(:disabled):hover { background: #f0c25a; border-color: #f0c25a; }
+  .cell:not(:disabled):hover, .results button:hover { border-color: var(--accent); }
+}
 .alias { color: var(--muted); font-size: 13px; }
 
 .game-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .solutions { margin-top: 14px; text-align: center; }
+.solutions > button { white-space: normal; max-width: 100%; }
+.game-actions button { white-space: normal; }
 .solutions ul { text-align: left; font-size: 14px; color: var(--muted); padding-left: 18px; }
 .solutions strong { color: var(--text); }
 .page-game .chat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 20px; }
+
+@media (max-width: 380px) {
+  .player { gap: 6px; padding: 8px 10px; }
+  .player .mark { font-size: 16px; }
+  .player .pscore { font-size: 18px; }
+}
 
 @media (max-width: 520px) {
   .crit { font-size: 11px; padding: 4px; }
   .cell-name { font-size: 10px; }
   .cell-mark { font-size: 20px; }
   .board { gap: 4px; grid-template-columns: minmax(58px, 1fr) repeat(3, minmax(0, 1.25fr)); }
+}
+
+/* --- Animations --------------------------------------------------------
+   Plateau : entrée à chaque nouvelle grille (occasionnel, évite l'apparition brutale).
+   Pion : apparaît quand une réponse est validée (retour sur l'action, une fois par tour).
+   Ligne gagnante : petite célébration en cascade (rare, fin de partie).
+   Recherche : glisse en place à l'ouverture.
+   Pas d'animation sur le chrono, le texte du tour ni le chat : ils changent trop souvent. */
+.board { animation: rise-in 260ms var(--ease-out); }
+.picker { animation: rise-in 200ms var(--ease-out); }
+.cell-mark, .cell-name, .cell img { animation: mark-in 220ms var(--ease-out) both; }
+.cell-name { animation-delay: 40ms; }
+.cell.win { animation: win-pop 420ms var(--ease-out) both; animation-delay: calc(var(--win-i, 0) * 70ms + 120ms); }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mark-in { from { opacity: 0; transform: scale(0.9); } }
+@keyframes win-pop { 40% { transform: scale(1.06); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Moins de mouvement, pas zéro : on garde les fondus qui aident à suivre la partie. */
+  .board, .picker, .cell-mark, .cell-name, .cell img { animation: fade-in 200ms ease-out both; }
+  .cell.win, .flash-wrong { animation: none; }
+  button:not(:disabled):active { transform: none; }
 }
