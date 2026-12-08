@@ -1,5 +1,6 @@
 // Applique les réglages du joueur à la page : thème et animations.
 import { loadProfile, subscribe, type Settings } from '../core/profile'
+import { setSpoilerLimit } from '../core/spoiler'
 
 const media = (q: string) => (typeof matchMedia === 'function' ? matchMedia(q) : null)
 
@@ -15,6 +16,7 @@ export function motionOff(s: Settings): boolean {
 
 function apply() {
   const s = loadProfile().settings
+  setSpoilerLimit(s.spoilerChapter ?? null)
   const theme = resolvedTheme(s)
   const root = document.documentElement
   root.dataset.theme = theme

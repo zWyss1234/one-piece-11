@@ -680,3 +680,13 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .cell.stealable { outline: 2px dashed var(--red); outline-offset: -4px; cursor: crosshair; }
 .cell-lock { position: absolute; top: 4px; left: 4px; font-size: 12px; }
 .cell { position: relative; }
+
+/* Bingo 4×4 et 5×5 */
+.bingo-side-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 520px; }
+.bingo-side-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 600px; gap: 4px; }
+.bingo-side-4 .bingo-crit { font-size: 11px; }
+.bingo-side-5 .bingo-crit { font-size: 10px; }
+.bingo-side-5 .bingo-cell { padding: 3px; }
+.bingo-side-5 .cell-name { font-size: 10px; }
+.center-row { display: flex; width: fit-content; margin: 0 auto 12px; }
+.spoiler-input { width: 120px; font-size: 16px; }

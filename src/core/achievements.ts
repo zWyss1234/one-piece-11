@@ -37,7 +37,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'collection-250', name: 'Mémoire de l’Ohara', text: 'Découvrir 250 personnages différents.', rarity: 'epique', title: 'Archéologue', done: (p) => Object.keys(p.collection).length >= 250 },
   { id: 'hol-10', name: 'Bon flair', text: 'Enchaîner 10 bonnes réponses à Plus ou moins.', rarity: 'commun', done: (_, r) => !!r && r.mode === 'hol' && (r.score ?? 0) >= 10 },
   { id: 'hol-25', name: 'Mémoire des primes', text: 'Enchaîner 25 bonnes réponses à Plus ou moins.', rarity: 'epique', title: 'Chasseur de primes', done: (_, r) => !!r && r.mode === 'hol' && (r.score ?? 0) >= 25 },
-  { id: 'fruits-10', name: 'Encyclopédie des fruits', text: 'Trouver les 10 fruits d’une partie de Fruits du démon.', rarity: 'rare', title: 'Botaniste', done: (_, r) => !!r && r.mode === 'fruits' && r.correct === 10 },
+  { id: 'fruits-10', name: 'Encyclopédie des fruits', text: 'Trouver les 10 fruits d’une partie de Fruits du démon.', rarity: 'rare', title: 'Botaniste', done: (_, r) => !!r && r.mode === 'fruits' && r.correct === 10 && r.wrong === 0 },
   { id: 'chrono-20', name: 'Historien', text: 'Placer les 20 personnages d’une partie de Chronologie.', rarity: 'epique', title: 'Historien', done: (_, r) => !!r && r.mode === 'chrono' && r.correct === 20 },
   { id: 'survie-15', name: 'Survivant', text: 'Atteindre 15 bonnes réponses en Survie.', rarity: 'rare', done: (_, r) => !!r && r.mode === 'survie' && (r.score ?? 0) >= 15 },
   { id: 'survie-40', name: 'Impel Down', text: 'Atteindre 40 bonnes réponses en Survie.', rarity: 'legendaire', title: 'Évadé d’Impel Down', done: (_, r) => !!r && r.mode === 'survie' && (r.score ?? 0) >= 40 },

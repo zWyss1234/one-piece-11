@@ -30,7 +30,7 @@ export interface GrilleState {
 export const todayKey = (now = new Date()) => dayKey(now.getTime())
 
 export function newGrille(daily: string | null, level: GridLevel = 'normal'): GrilleState {
-  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level)
+  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level, true)
   return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true, gid: daily ? `grille:jour:${daily}` : `grille:${crypto.randomUUID()}` }
 }
 

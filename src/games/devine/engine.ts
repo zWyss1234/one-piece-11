@@ -3,6 +3,7 @@
 // Solo (grille du jour ou au hasard) ou à deux, chacun son tour : le premier qui trouve gagne.
 
 import { characterById, characters, type Character, type Tag } from '../../data/characters'
+import { withoutSpoilers } from '../../core/spoiler'
 import { CRITERIA, seededRandom, type GridLevel, type Rand, type Seat } from '../morpion/engine'
 
 export const SOLO_GUESSES = 8
@@ -12,17 +13,17 @@ export const DUO_MAX_GUESSES = 20 // au-delà : match nul
 export const guessable = characters.filter((c) => c.hints && c.image)
 
 /** Personnages mystères selon le niveau : les plus connus en facile, les plus pointus en expert. */
-export function mysteryPool(level: GridLevel): Character[] {
+export function mysteryPool(level: GridLevel, spoilers = true): Character[] {
   const ok: Record<GridLevel, string[]> = { facile: ['facile'], normal: ['facile', 'moyen'], expert: ['difficile', 'expert'] }
-  return guessable.filter((c) => c.difficulty && ok[level].includes(c.difficulty))
+  return withoutSpoilers(guessable.filter((c) => c.difficulty && ok[level].includes(c.difficulty)), spoilers)
 }
 
-export function pickMystery(level: GridLevel, rand: Rand = Math.random): string {
-  const pool = mysteryPool(level)
+export function pickMystery(level: GridLevel, rand: Rand = Math.random, spoilers = true): string {
+  const pool = mysteryPool(level, spoilers)
   return pool[Math.floor(rand() * pool.length)].id
 }
 
-export const dailyMystery = (day: string) => pickMystery('normal', seededRandom(`devine:${day}`))
+export const dailyMystery = (day: string) => pickMystery('normal', seededRandom(`devine:${day}`), false)
 
 // ─── Indices ──────────────────────────────────────────────────────────────────────────────
 

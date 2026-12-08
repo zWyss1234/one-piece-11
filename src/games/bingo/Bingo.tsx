@@ -7,7 +7,7 @@ import { useCountdown } from '../../components/useCountdown'
 import { CRITERIA, GRID_LEVELS, type Seat } from '../morpion/engine'
 import Photo from '../../components/Photo'
 import {
-  applyBingo, cardsLeft, currentCard, filled, newBingoSolo,
+  applyBingo, cardsLeft, completeLines, currentCard, filled, newBingoSolo, sideOf, SIDES,
   type BingoAction, type BingoState,
 } from './engine'
 
@@ -43,7 +43,7 @@ function Board({ state, seat, canPlay, onPlace, small = false }: {
   const card = state.cards[seat]
   const last = state.last
   return (
-    <div className={`bingo-board ${small ? 'bingo-board-small' : ''}`} role="grid" key={state.criteria.join()}>
+    <div className={`bingo-board bingo-side-${sideOf(state)} ${small ? 'bingo-board-small' : ''}`} role="grid" key={state.criteria.join()}>
       {state.criteria.map((t, i) => {
         const id = card[i]
         const c = id ? characterById.get(id) : null
@@ -89,8 +89,18 @@ function lastText(state: BingoState, who: (s: Seat) => string): { text: string; 
 
 const STORAGE_PREFIX = 'op11-bingo-'
 
-function loadSolo(daily: boolean, level: BingoState['level']): BingoState {
-  if (!daily) return newBingoSolo(level)
+const SIDE_KEY = 'op11-bingo-side'
+function readSide(): number {
+  try {
+    const n = Number(localStorage.getItem(SIDE_KEY))
+    return (SIDES as readonly number[]).includes(n) ? n : 3
+  } catch {
+    return 3
+  }
+}
+
+function loadSolo(daily: boolean, level: BingoState['level'], side = readSide()): BingoState {
+  if (!daily) return newBingoSolo(level, null, side)
   const day = todayKey()
   const fresh = newBingoSolo('normal', day)
   try {
@@ -104,15 +114,17 @@ function loadSolo(daily: boolean, level: BingoState['level']): BingoState {
 
 function shareSolo(s: BingoState): string {
   const n = filled(s.cards.X)
-  const grid = [0, 3, 6].map((r) => s.cards.X.slice(r, r + 3).map((id) => (id ? '🟩' : '⬛')).join('')).join('\n')
-  const title = s.daily ? `Bingo du ${s.daily.split('-').reverse().join('/')}` : `Bingo au hasard (${s.level})`
-  return `One Piece 11 · ${title} · ${n}/9${n === 9 ? ` avec ${s.pos} cartes` : ''}\n${grid}\n${location.origin}${location.pathname}`
+  const side = sideOf(s)
+  const total = side * side
+  const grid = Array.from({ length: side }, (_, r) => s.cards.X.slice(r * side, r * side + side).map((id) => (id ? '🟩' : '⬛')).join('')).join('\n')
+  const title = s.daily ? `Bingo du ${s.daily.split('-').reverse().join('/')}` : `Bingo ${side}×${side} au hasard (${s.level})`
+  return `One Piece 11 · ${title} · ${n}/${total}${n === total ? ` avec ${s.pos} cartes` : ''}\n${grid}\n${location.origin}${location.pathname}`
 }
 
-function endText(n: number, used: number): string {
-  if (n === 9) return `Bingo ! Carte pleine en ${used} cartes 👑`
-  if (n >= 7) return `${n}/9 : presque, moussaillon !`
-  return `${n}/9 : le paquet est vide.`
+function endText(n: number, total: number, used: number): string {
+  if (n === total) return `Bingo ! Carte pleine en ${used} cartes 👑`
+  if (n >= total - 2) return `${n}/${total} : presque, moussaillon !`
+  return `${n}/${total} : le paquet est vide.`
 }
 
 export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; level: BingoState['level']; onQuit: () => void; onRandom: () => void }) {
@@ -120,6 +132,17 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
   const [copied, setCopied] = useState(false)
   const over = !!state.winner
   const n = filled(state.cards.X)
+  const side = sideOf(state)
+  const total = state.criteria.length
+  const lines = completeLines(state.cards.X, side)
+  function changeSide(next: number) {
+    try {
+      localStorage.setItem(SIDE_KEY, String(next))
+    } catch {
+      /* préférence non gardée */
+    }
+    setState(loadSolo(false, state.level, next))
+  }
 
   // Partie finie : elle compte dans le profil (une seule fois).
   useEffect(() => {
@@ -157,8 +180,9 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
     <section className="bingo">
       <div className="solo-head">
         <div>
-          <p className="label">{state.daily ? 'Bingo du jour' : `Bingo au hasard · ${levelLabel}`}</p>
-          <p className="solo-score">{n}<span>/9</span></p>
+          <p className="label">{state.daily ? 'Bingo du jour' : `Bingo ${side}×${side} au hasard · ${levelLabel}`}</p>
+          <p className="solo-score">{n}<span>/{total}</span></p>
+          {side > 3 && <p className="muted small">{lines} ligne{lines > 1 ? 's' : ''} complète{lines > 1 ? 's' : ''}</p>}
         </div>
         <div className="guesses">
           <p className="label">Cartes restantes</p>
@@ -168,8 +192,16 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
 
       <div className="turn">
         {last ? <p className={`last ${last.tone}`}>{last.text}</p> : <p className="last muted">Une erreur coûte la carte et la suivante. Tu peux passer une carte.</p>}
-        <p className={`turn-text ${over ? 'over' : ''}`}>{over ? endText(n, state.pos) : 'Où poser ce personnage ?'}</p>
+        <p className={`turn-text ${over ? 'over' : ''}`}>{over ? endText(n, total, state.pos) : 'Où poser ce personnage ?'}</p>
       </div>
+
+      {!state.daily && (state.pos === 0 || over) && (
+        <div className="segmented center-row" role="group" aria-label="Taille de la carte">
+          {SIDES.map((sd) => (
+            <button key={sd} className={sd === side ? 'active' : ''} aria-pressed={sd === side} onClick={() => sd !== side && changeSide(sd)}>{sd}×{sd}</button>
+          ))}
+        </div>
+      )}
 
       {!over && <Draw state={state} />}
       <Board state={state} seat="X" canPlay={!over} onPlace={(cell) => act({ kind: 'place', cell })} />
@@ -177,7 +209,7 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
       <div className="game-actions">
         {!over && <button onClick={() => act({ kind: 'pass' })}>Passer cette carte</button>}
         {over && <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>}
-        {over && !state.daily && <button onClick={() => setState(loadSolo(false, state.level))}>Nouveau bingo</button>}
+        {over && !state.daily && <button onClick={() => setState(loadSolo(false, state.level, side))}>Nouveau bingo</button>}
         {over && state.daily && <button onClick={onRandom}>Bingo au hasard</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
       </div>

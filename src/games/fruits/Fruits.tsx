@@ -7,7 +7,7 @@ import { play } from '../../app/sound'
 import { useProfile } from '../../app/useProfile'
 import { frDate, loadDaily, saveDaily, siteUrl, useCopy } from '../../app/share'
 import { GRID_LEVELS, type GridLevel } from '../morpion/engine'
-import { answer, fruitByName, isOver, isRight, newFruits, QUESTIONS, scoreOf, WIN_AT, type FruitsState } from './engine'
+import { answer, fruitByName, isOver, isRight, newFruits, scoreOf, type FruitsState } from './engine'
 
 const KEY = (day: string) => `op11-fruits-${day}`
 
@@ -24,6 +24,9 @@ export default function Fruits({ daily, level, onQuit, onRandom }: { daily: bool
   const [reveal, setReveal] = useState<string | null>(null) // personnage choisi, montré avant la question suivante
   const [copy, copied] = useCopy()
   const over = isOver(state)
+  // 10 fruits d'habitude ; moins si l'anti-spoiler en écarte. Gagné à partir de 70 %.
+  const QUESTIONS = state.questions.length
+  const WIN_AT = Math.ceil(QUESTIONS * 0.7)
   const score = scoreOf(state)
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export default function Fruits({ daily, level, onQuit, onRandom }: { daily: bool
             <p className="bingo-left">{Math.max(p.records?.fruits ?? 0, score)}</p>
           </div>
         </div>
-        <p className="turn-text over">{score === QUESTIONS ? 'Sans faute : un vrai botaniste ! 🍇' : score >= WIN_AT ? 'Bien joué !' : 'La mer est vaste : retente ta chance.'}</p>
+        <p className="turn-text over">{score === QUESTIONS && QUESTIONS > 0 ? 'Sans faute : un vrai botaniste ! 🍇' : score >= WIN_AT ? 'Bien joué !' : 'La mer est vaste : retente ta chance.'}</p>
         <ol className="quiz-recap">
           {state.questions.map((qq, i) => {
             const ok = isRight(qq, state.answers[i])

@@ -3,7 +3,9 @@ import type { Character } from '../data/characters'
 
 /** Photo d'un personnage, avec ses initiales si l'image manque ou ne charge pas. */
 export default function Photo({ character, className = '', lazy = false }: { character: Character; className?: string; lazy?: boolean }) {
-  const [failed, setFailed] = useState(false)
+  // L'échec est lié au personnage : une autre photo affichée au même endroit retente sa chance.
+  const [failedId, setFailedId] = useState<string | null>(null)
+  const failed = failedId === character.id
   if (!character.image || failed) {
     return (
       <span className={`photo photo-fallback ${className}`} aria-hidden="true">
@@ -13,12 +15,13 @@ export default function Photo({ character, className = '', lazy = false }: { cha
   }
   return (
     <img
+      key={character.id} // nouvel élément : jamais l'ancienne photo sous le nouveau nom
       className={`photo ${className}`}
       src={character.image}
       alt=""
       loading={lazy ? 'lazy' : 'eager'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => setFailedId(character.id)}
     />
   )
 }

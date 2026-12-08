@@ -9,18 +9,22 @@ import { CRITERIA, GRID_EXCLUDED } from '../../core/criteria'
 import { perfectMatching } from '../../core/matching'
 import { seededRandom, shuffle, type Rand } from '../../core/random'
 import type { GridLevel, Seat } from '../morpion/engine'
+import { withoutSpoilers } from '../../core/spoiler'
 
 export const SOLO_DECK = 16
+/** Paquet solo selon la taille de la carte (3×3, 4×4, 5×5). */
+export const SOLO_DECKS: Record<number, number> = { 3: SOLO_DECK, 4: 26, 5: 38 }
+export const SIDES = [3, 4, 5] as const
 export const DUO_DECK = 30
 
 /** Personnages du paquet selon le niveau : les plus connus en facile, tout le monde en expert. */
-function deckPool(level: GridLevel): Character[] {
+function deckPool(level: GridLevel, spoilers: boolean): Character[] {
   const ok: Record<GridLevel, string[]> = {
     facile: ['facile', 'moyen'],
     normal: ['facile', 'moyen', 'difficile'],
     expert: ['facile', 'moyen', 'difficile', 'expert'],
   }
-  return characters.filter((c) => c.image && c.difficulty && ok[level].includes(c.difficulty))
+  return withoutSpoilers(characters.filter((c) => c.image && c.difficulty && ok[level].includes(c.difficulty)), spoilers)
 }
 
 // Critères très larges : deux au plus par carte, sinon presque tout le paquet tombe dedans.
@@ -36,26 +40,28 @@ export function solvable(criteria: Tag[], deck: string[]): boolean {
 }
 
 /** Tire une carte et un paquet qui permet de la remplir entièrement (en jouant parfaitement). */
-export function generateBingo(rand: Rand, level: GridLevel, size: number): { criteria: Tag[]; deck: string[] } {
+export function generateBingo(rand: Rand, level: GridLevel, size: number, count = 9, spoilers = true): { criteria: Tag[]; deck: string[] } {
   for (let i = 0; i < 50; i++) {
-    const b = drawBingo(rand, level, size)
-    if (solvable(b.criteria, b.deck)) return b
+    const b = drawBingo(rand, level, size, count, spoilers)
+    if (b.criteria.length === count && solvable(b.criteria, b.deck)) return b
   }
-  return drawBingo(rand, level, size)
+  return drawBingo(rand, level, size, count, spoilers)
 }
 
-/** Tire 9 critères et un paquet où chaque critère a au moins `perCriterion` personnages. */
-function drawBingo(rand: Rand, level: GridLevel, size: number): { criteria: Tag[]; deck: string[] } {
-  const pool = shuffle(deckPool(level), rand)
-  const perCriterion = size >= DUO_DECK ? 4 : 2
+/** Tire `count` critères et un paquet où chaque critère a au moins `perCriterion` personnages. */
+function drawBingo(rand: Rand, level: GridLevel, size: number, count: number, spoilers: boolean): { criteria: Tag[]; deck: string[] } {
+  const pool = shuffle(deckPool(level, spoilers), rand)
+  // Grandes cartes : une réponse garantie par critère (le paquet reste à sa taille), le reste au hasard.
+  const perCriterion = count > 9 ? 1 : size >= DUO_DECK ? 4 : 2
   const tags = shuffle(
     (Object.keys(CRITERIA) as Tag[]).filter((t) => !GRID_EXCLUDED.includes(t) && pool.filter((c) => c.tags.includes(t)).length >= perCriterion + 2),
     rand,
   )
   const criteria: Tag[] = []
   for (const t of tags) {
-    if (criteria.length === 9) break
-    if (BROAD.includes(t) && criteria.filter((c) => BROAD.includes(c)).length >= 2) continue
+    if (criteria.length === count) break
+    // Deux critères larges au plus sur une carte 3×3 ; un peu plus sur les grandes cartes.
+    if (BROAD.includes(t) && criteria.filter((c) => BROAD.includes(c)).length >= Math.max(2, Math.ceil(count / 5))) continue
     criteria.push(t)
   }
 
@@ -98,21 +104,26 @@ export interface BingoState {
   wrongs?: Record<Seat, number>
   /** Identifiant unique de la partie (pour ne la compter qu'une fois dans le profil). */
   gid?: string
+  /** Côté de la carte (3 par défaut ; 4 ou 5 en solo). */
+  side?: number
 }
 
 export type BingoAction = { kind: 'place'; cell: number } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
 
 const other = (s: Seat): Seat => (s === 'X' ? 'O' : 'X')
-const empty = () => Array<string | null>(9).fill(null)
+const empty = (n = 9) => Array<string | null>(n).fill(null)
+export const sideOf = (s: Pick<BingoState, 'side'>) => s.side ?? 3
 export const filled = (card: (string | null)[]) => card.filter(Boolean).length
 export const currentCard = (s: BingoState): string | null => (s.pos < s.deck.length ? s.deck[s.pos] : null)
 export const cardsLeft = (s: BingoState) => Math.max(0, s.deck.length - s.pos)
 
-export function newBingoSolo(level: GridLevel, daily: string | null = null): BingoState {
+export function newBingoSolo(level: GridLevel, daily: string | null = null, side = 3): BingoState {
   const rand = daily ? seededRandom(`bingo:${daily}`) : Math.random
-  const { criteria, deck } = generateBingo(rand, daily ? 'normal' : level, SOLO_DECK)
+  const n = daily ? 3 : side // le bingo du jour reste en 3×3 (même défi pour tout le monde)
+  const { criteria, deck } = generateBingo(rand, daily ? 'normal' : level, SOLO_DECKS[n] ?? SOLO_DECK, n * n, !daily)
   return {
-    game: 'bingo', level: daily ? 'normal' : level, criteria, deck, pos: 0, cards: { X: empty(), O: empty() }, solo: true, daily, gid: daily ? `bingo:jour:${daily}` : `bingo:${crypto.randomUUID()}`, wrongs: { X: 0, O: 0 },
+    ...(n !== 3 ? { side: n } : {}),
+    game: 'bingo', level: daily ? 'normal' : level, criteria, deck, pos: 0, cards: { X: empty(n * n), O: empty(n * n) }, solo: true, daily, gid: daily ? `bingo:jour:${daily}` : `bingo:${crypto.randomUUID()}`, wrongs: { X: 0, O: 0 },
     turn: 'X', turnId: 1, starter: 'X', winner: null, names: { X: 'Toi', O: '' }, score: { X: 0, O: 0 }, last: null,
   }
 }
@@ -126,7 +137,7 @@ export const rematchBingo = (s: BingoState) => newBingo(s.names, other(s.starter
 
 /** Fin de partie : carte pleine, ou paquet vide. En solo, `winner` vaut 'X' si la carte est pleine. */
 function settle(s: BingoState, by: Seat): BingoState {
-  const full = filled(s.cards[by]) === 9
+  const full = filled(s.cards[by]) === s.criteria.length
   if (s.solo) return full || s.pos >= s.deck.length ? { ...s, winner: full ? 'X' : 'draw' } : s
   let winner: BingoState['winner'] = null
   if (full) winner = by
@@ -149,7 +160,7 @@ export function applyBingo(s: BingoState, action: BingoAction, by: Seat): BingoS
   }
   if (action.kind === 'pass') return settle({ ...s, pos: s.pos + 1, turnId, last: { kind: 'pass', by, characterId: id } }, by)
   const { cell } = action
-  if (cell < 0 || cell > 8 || s.cards[by][cell]) return s
+  if (!Number.isInteger(cell) || cell < 0 || cell >= s.criteria.length || s.cards[by][cell]) return s
   if (!matchesCriterion(id, s.criteria[cell])) {
     // Erreur : la carte est perdue, et la suivante aussi.
     const wrongs = { X: s.wrongs?.X ?? 0, O: s.wrongs?.O ?? 0 }
@@ -159,4 +170,16 @@ export function applyBingo(s: BingoState, action: BingoAction, by: Seat): BingoS
   const card = [...s.cards[by]]
   card[cell] = id
   return settle({ ...s, pos: s.pos + 1, turnId, cards: { ...s.cards, [by]: card }, last: { kind: 'ok', by, cell, characterId: id } }, by)
+}
+
+/** Lignes complètes d'une carte (lignes, colonnes et les deux diagonales). */
+export function completeLines(card: (string | null)[], side: number): number {
+  const idx = Array.from({ length: side }, (_, i) => i)
+  const lines = [
+    ...idx.map((r) => idx.map((c) => r * side + c)),
+    ...idx.map((c) => idx.map((r) => r * side + c)),
+    idx.map((i) => i * side + i),
+    idx.map((i) => i * side + side - 1 - i),
+  ]
+  return lines.filter((l) => l.every((i) => card[i])).length
 }

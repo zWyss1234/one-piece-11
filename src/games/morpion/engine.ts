@@ -2,6 +2,7 @@
 // l'hôte applique les actions ici et envoie l'état obtenu à son ami.
 
 import { characterById, characters, type Tag } from '../../data/characters'
+import { withoutSpoilers } from '../../core/spoiler'
 import { BROAD_TAGS, CRITERIA, FRUIT_TAGS, GRID_EXCLUDED, gridSolution } from '../../core/criteria'
 import { seededRandom, shuffle, type Rand } from '../../core/random'
 
@@ -89,7 +90,9 @@ export function answersFor(row: Tag, col: Tag): number {
  * Tire 3 critères en ligne et 3 en colonne : chaque case a au moins une bonne réponse, au plus
  * MAX_HARD_CELLS n'en ont qu'une, et la grille entière se remplit avec 9 personnages différents.
  */
-export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal'): { rows: Tag[]; cols: Tag[] } {
+/** `spoilers` : la grille doit pouvoir se remplir sans personnage apparu après le dernier chapitre lu. */
+export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal', spoilers = false): { rows: Tag[]; cols: Tag[] } {
+  const pool = withoutSpoilers(characters, spoilers)
   // Ce qu'une case doit respecter pour ce niveau.
   const cellOk = (r: Tag, c: Tag) => {
     const n = answersFor(r, c)
@@ -118,7 +121,7 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
     const hard = rows.flatMap((r) => cols.map((c) => answersFor(r, c))).filter((n) => n === 1).length
     if (level !== 'expert' && hard > MAX_HARD_CELLS) continue
     // Chaque case a une réponse, mais il faut aussi pouvoir tout remplir avec 9 personnages différents.
-    if (!gridSolution(rows, cols)) continue
+    if (!gridSolution(rows, cols, pool)) continue
     // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
     return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }
@@ -140,7 +143,7 @@ function findWinner(cells: Cell[]): { winner: Seat; line: number[] } | null {
 }
 
 export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }, level: GridLevel = 'normal', conquest = false): MorpionState {
-  const { rows, cols } = generateGrid(Math.random, level)
+  const { rows, cols } = generateGrid(Math.random, level, true)
   return {
     ...(conquest ? { conquest: { left: { X: STEALS, O: STEALS }, locked: [] } } : {}),
     gid: crypto.randomUUID(),

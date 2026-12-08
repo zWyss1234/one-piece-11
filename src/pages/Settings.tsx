@@ -2,6 +2,32 @@ import { Section } from '../components/ui'
 import { updateProfile, type Settings as S } from '../core/profile'
 import { useProfile } from '../app/useProfile'
 import { play } from '../app/sound'
+import { characters } from '../data/characters'
+
+/** Dernier chapitre connu dans la base (le plus récent où apparaît un personnage). */
+const LATEST = characters.reduce((m, c) => Math.max(m, c.hints?.chapter ?? 0), 0)
+
+function SpoilerSetting() {
+  const p = useProfile()
+  const value = p.settings.spoilerChapter ?? null
+  const set = (v: number | null) => updateProfile((q) => ({ ...q, settings: { ...q.settings, spoilerChapter: v } }))
+  return (
+    <div className="setting">
+      <label className="label" htmlFor="spoiler">Dernier chapitre lu</label>
+      <div className="row-actions">
+        <input id="spoiler" className="spoiler-input" type="number" inputMode="numeric" min={1} max={2000} placeholder={`Ex. ${LATEST}`}
+          value={value ?? ''} onChange={(e) => { const n = parseInt(e.target.value, 10); set(Number.isFinite(n) && n > 0 ? Math.min(n, 2000) : null) }} />
+        {value !== null && <button onClick={() => set(null)}>Tout montrer</button>}
+      </div>
+      <p className="muted small">
+        {value === null
+          ? 'Aucun filtre : tous les personnages peuvent sortir.'
+          : `Les parties au hasard ne montrent que les personnages apparus jusqu’au chapitre ${value}.`}{' '}
+        Les défis du jour ne sont pas filtrés (ils sont les mêmes pour tout le monde), un personnage dont on ne connaît pas le chapitre reste dans le jeu, et les critères décrivent la situation actuelle (un « Empereur » peut l’être devenu plus tard).
+      </p>
+    </div>
+  )
+}
 
 function Choice<K extends keyof S>({ label, k, options }: { label: string; k: K; options: { v: S[K]; t: string }[] }) {
   const p = useProfile()
@@ -26,6 +52,11 @@ export default function Settings() {
         <div className="card settings">
           <Choice label="Thème" k="theme" options={[{ v: 'system', t: 'Comme l’appareil' }, { v: 'dark', t: 'Sombre' }, { v: 'light', t: 'Clair' }]} />
           <Choice label="Animations" k="motion" options={[{ v: 'system', t: 'Comme l’appareil' }, { v: 'on', t: 'Activées' }, { v: 'off', t: 'Désactivées' }]} />
+        </div>
+      </Section>
+      <Section title="Anti-spoiler">
+        <div className="card settings">
+          <SpoilerSetting />
         </div>
       </Section>
       <Section title="Son">

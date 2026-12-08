@@ -36,7 +36,7 @@ export function recordDevineSolo(s: { gid?: string; mysteryId: string; guesses: 
 
 export function recordBingoSolo(s: BingoState) {
   const placed = s.cards.X.filter((c): c is string => !!c)
-  const outcome = placed.length === 9 ? 'win' : 'loss'
+  const outcome = placed.length === s.criteria.length ? 'win' : 'loss'
   recordGame({
     id: s.gid ?? `bingo:${s.daily ?? s.deck.join()}`,
     mode: 'bingo', daily: s.daily, level: s.level, outcome, correct: placed.length, wrong: s.wrongs?.X ?? 0, characters: placed,

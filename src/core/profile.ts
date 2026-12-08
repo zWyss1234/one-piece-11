@@ -27,6 +27,8 @@ export interface Settings {
   theme: 'system' | 'dark' | 'light'
   motion: 'system' | 'on' | 'off'
   sound: boolean
+  /** Anti-spoiler : dernier chapitre lu (null : pas de filtre). */
+  spoilerChapter?: number | null
 }
 
 export interface Gain {

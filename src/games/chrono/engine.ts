@@ -26,8 +26,9 @@ export interface ChronoState {
   orders: string[][] // l'ordre proposé par le joueur pour chaque manche terminée
 }
 
-function pickRound(rand: Rand, pool: Character[], gap: number, used: Set<string>): string[] {
-  for (let attempt = 0; attempt < 200; attempt++) {
+function pickRound(rand: Rand, pool: Character[], minGap: number, used: Set<string>): string[] {
+  // Avec peu de personnages (anti-spoiler au début de l'histoire), l'écart exigé diminue jusqu'à 1 chapitre.
+  for (let attempt = 0, gap = minGap; attempt < 200; attempt++, gap = attempt % 20 === 0 ? Math.max(1, Math.floor(gap / 2)) : gap) {
     const chosen: Character[] = []
     for (const c of shuffle(pool, rand)) {
       if (used.has(c.id)) continue
@@ -39,15 +40,15 @@ function pickRound(rand: Rand, pool: Character[], gap: number, used: Set<string>
   throw new Error('Pas assez de personnages pour une manche de Chronologie')
 }
 
-export function chronoPool(level: GridLevel): Character[] {
-  return levelPool(level).filter((c) => (c.hints?.chapter ?? 0) > 0)
+export function chronoPool(level: GridLevel, spoilers = true): Character[] {
+  return levelPool(level, spoilers).filter((c) => (c.hints?.chapter ?? 0) > 0)
 }
 
 export function newChrono(level: GridLevel, daily: string | null = null): ChronoState {
   const lvl = daily ? 'normal' : level
   const seed = daily ? dailySeed('chrono', daily) : crypto.randomUUID()
   const rand = seededRandom(seed)
-  const pool = chronoPool(lvl)
+  const pool = chronoPool(lvl, !daily)
   const used = new Set<string>()
   const rounds: string[][] = []
   for (let r = 0; r < ROUNDS; r++) {
