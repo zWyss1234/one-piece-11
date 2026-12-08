@@ -5,7 +5,7 @@
 // sa carte gagne, sinon celui qui a rempli le plus de cases quand le paquet est vide.
 
 import { characterById, characters, type Character, type Tag } from '../../data/characters'
-import { CRITERIA, GRID_EXCLUDED } from '../../core/criteria'
+import { CRITERIA, GRID_EXCLUDED, GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { perfectMatching } from '../../core/matching'
 import { seededRandom, shuffle, type Rand } from '../../core/random'
 import type { GridLevel, Seat } from '../morpion/engine'
@@ -40,23 +40,24 @@ export function solvable(criteria: Tag[], deck: string[]): boolean {
 }
 
 /** Tire une carte et un paquet qui permet de la remplir entièrement (en jouant parfaitement). */
-export function generateBingo(rand: Rand, level: GridLevel, size: number, count = 9, spoilers = true): { criteria: Tag[]; deck: string[] } {
+/** theme : critères choisis en priorité (carte à thème), puis complétés par les autres. */
+export function generateBingo(rand: Rand, level: GridLevel, size: number, count = 9, spoilers = true, theme: readonly Tag[] = []): { criteria: Tag[]; deck: string[] } {
   for (let i = 0; i < 50; i++) {
-    const b = drawBingo(rand, level, size, count, spoilers)
+    const b = drawBingo(rand, level, size, count, spoilers, theme)
     if (b.criteria.length === count && solvable(b.criteria, b.deck)) return b
   }
-  return drawBingo(rand, level, size, count, spoilers)
+  return drawBingo(rand, level, size, count, spoilers, theme)
 }
 
 /** Tire `count` critères et un paquet où chaque critère a au moins `perCriterion` personnages. */
-function drawBingo(rand: Rand, level: GridLevel, size: number, count: number, spoilers: boolean): { criteria: Tag[]; deck: string[] } {
+function drawBingo(rand: Rand, level: GridLevel, size: number, count: number, spoilers: boolean, theme: readonly Tag[] = []): { criteria: Tag[]; deck: string[] } {
   const pool = shuffle(deckPool(level, spoilers), rand)
   // Grandes cartes : une réponse garantie par critère (le paquet reste à sa taille), le reste au hasard.
   const perCriterion = count > 9 ? 1 : size >= DUO_DECK ? 4 : 2
-  const tags = shuffle(
-    (Object.keys(CRITERIA) as Tag[]).filter((t) => !GRID_EXCLUDED.includes(t) && pool.filter((c) => c.tags.includes(t)).length >= perCriterion + 2),
-    rand,
-  )
+  const eligible = (Object.keys(CRITERIA) as Tag[]).filter((t) => !GRID_EXCLUDED.includes(t) && pool.filter((c) => c.tags.includes(t)).length >= perCriterion + 2)
+  const tags = theme.length
+    ? [...shuffle(eligible.filter((t) => theme.includes(t)), rand), ...shuffle(eligible.filter((t) => !theme.includes(t)), rand)]
+    : shuffle(eligible, rand)
   const criteria: Tag[] = []
   for (const t of tags) {
     if (criteria.length === count) break
@@ -106,6 +107,10 @@ export interface BingoState {
   gid?: string
   /** Côté de la carte (3 par défaut ; 4 ou 5 en solo). */
   side?: number
+  /** Solo au hasard : carte à thème, chrono (facultatif). */
+  theme?: GridTheme
+  startedAt?: number
+  endedAt?: number
 }
 
 export type BingoAction = { kind: 'place'; cell: number } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
@@ -117,12 +122,15 @@ export const filled = (card: (string | null)[]) => card.filter(Boolean).length
 export const currentCard = (s: BingoState): string | null => (s.pos < s.deck.length ? s.deck[s.pos] : null)
 export const cardsLeft = (s: BingoState) => Math.max(0, s.deck.length - s.pos)
 
-export function newBingoSolo(level: GridLevel, daily: string | null = null, side = 3): BingoState {
+export function newBingoSolo(level: GridLevel, daily: string | null = null, side = 3, opts: { theme?: GridTheme; timed?: boolean; now?: number } = {}): BingoState {
   const rand = daily ? seededRandom(`bingo:${daily}`) : Math.random
   const n = daily ? 3 : side // le bingo du jour reste en 3×3 (même défi pour tout le monde)
-  const { criteria, deck } = generateBingo(rand, daily ? 'normal' : level, SOLO_DECKS[n] ?? SOLO_DECK, n * n, !daily)
+  const theme = !daily && opts.theme && opts.theme !== 'tous' ? opts.theme : undefined
+  const { criteria, deck } = generateBingo(rand, daily ? 'normal' : level, SOLO_DECKS[n] ?? SOLO_DECK, n * n, !daily, theme ? GRID_THEMES[theme].tags : [])
   return {
     ...(n !== 3 ? { side: n } : {}),
+    ...(theme ? { theme } : {}),
+    ...(!daily && opts.timed ? { startedAt: opts.now ?? Date.now() } : {}),
     game: 'bingo', level: daily ? 'normal' : level, criteria, deck, pos: 0, cards: { X: empty(n * n), O: empty(n * n) }, solo: true, daily, gid: daily ? `bingo:jour:${daily}` : `bingo:${crypto.randomUUID()}`, wrongs: { X: 0, O: 0 },
     turn: 'X', turnId: 1, starter: 'X', winner: null, names: { X: 'Toi', O: '' }, score: { X: 0, O: 0 }, last: null,
   }

@@ -112,6 +112,8 @@ export interface GameResult {
   /** Mode à score : le score de la partie et la clé de son record personnel. */
   score?: number
   recordKey?: string
+  /** Bingo : lignes complètes (une prime chacune). */
+  lines?: number
   /** Record où le plus petit score gagne (meilleur temps). */
   recordMin?: boolean
 }
@@ -266,6 +268,7 @@ export function applyResult(p: Profile, r: GameResult, now = Date.now()): { prof
   const local = r.multiplayer === 'local'
   const levelMult = REWARDS.level[r.level] ?? 1
   add(`${r.correct} bonne${r.correct > 1 ? 's' : ''} réponse${r.correct > 1 ? 's' : ''}`, r.correct * REWARDS.correct * levelMult)
+  if (r.lines) add(`${r.lines} ligne${r.lines > 1 ? 's' : ''} complète${r.lines > 1 ? 's' : ''}`, r.lines * REWARDS.line * levelMult)
   if (r.outcome === 'win' && !(local && !REWARDS.localWins)) add('Victoire', REWARDS.win * levelMult)
   else if (r.outcome === 'draw') add('Match nul', REWARDS.draw)
   else add('Partie terminée', REWARDS.played)

@@ -2,7 +2,7 @@
 import { addRivalResult, loadProfile, recordGame, rivalKey, updateProfile, type GameResult } from '../core/profile'
 import type { GrilleState } from '../games/grille/engine'
 import { GUESSES } from '../games/grille/engine'
-import type { BingoState } from '../games/bingo/engine'
+import { completeLines, sideOf, type BingoState } from '../games/bingo/engine'
 import type { Seat } from '../games/morpion/engine'
 import type { DuoState } from './useMultiplayer'
 import { play } from './sound'
@@ -40,7 +40,10 @@ export function recordDevineSolo(s: { gid?: string; mysteryId: string; guesses: 
 export function recordBingoSolo(s: BingoState) {
   const placed = s.cards.X.filter((c): c is string => !!c)
   const outcome = placed.length === s.criteria.length ? 'win' : 'loss'
+  const time = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 1000) : null
   recordGame({
+    lines: completeLines(s.cards.X, sideOf(s)),
+    ...(time !== null && outcome === 'win' ? { recordKey: `bingo-chrono-${sideOf(s)}`, score: time, recordMin: true } : {}),
     id: s.gid ?? `bingo:${s.daily ?? s.deck.join()}`,
     mode: 'bingo', daily: s.daily, level: s.level, outcome, correct: placed.length, wrong: s.wrongs?.X ?? 0, characters: placed,
   })

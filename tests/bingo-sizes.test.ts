@@ -42,3 +42,29 @@ describe('Bingo 4×4 et 5×5', () => {
     expect(completeLines(card, 3)).toBe(2) // première ligne + diagonale
   })
 })
+
+describe('bingo : thèmes et prime par ligne', () => {
+  it('une carte à thème prend surtout ses critères dans le thème', async () => {
+    const { GRID_THEMES } = await import('../src/core/criteria')
+    const { newBingoSolo } = await import('../src/games/bingo/engine')
+    const s = newBingoSolo('normal', null, 3, { theme: 'equipages' })
+    expect(s.theme).toBe('equipages')
+    expect(s.criteria.filter((t) => GRID_THEMES.equipages.tags.includes(t)).length).toBeGreaterThanOrEqual(5)
+  })
+  it('le bingo du jour ignore thème et chrono', async () => {
+    const { newBingoSolo } = await import('../src/games/bingo/engine')
+    const a = newBingoSolo('normal', '2026-12-01')
+    const b = newBingoSolo('normal', '2026-12-01', 3, { theme: 'pouvoirs', timed: true })
+    expect(b.criteria).toEqual(a.criteria)
+    expect(b.deck).toEqual(a.deck)
+    expect(b.startedAt).toBeUndefined()
+  })
+  it('chaque ligne complète rapporte une prime', async () => {
+    const { applyResult, newProfile } = await import('../src/core/profile')
+    const { REWARDS } = await import('../src/core/rewards')
+    const base = { id: 'x', mode: 'bingo' as const, daily: null, level: 'normal', outcome: 'loss' as const, correct: 6, wrong: 1, characters: [] }
+    const without = applyResult(newProfile(), base).summary.gained
+    const withLines = applyResult(newProfile(), { ...base, lines: 2 }).summary.gained
+    expect(withLines - without).toBe(2 * REWARDS.line)
+  })
+})

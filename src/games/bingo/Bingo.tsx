@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { recordBingoSolo } from '../../app/record'
+import Stopwatch from '../../components/Stopwatch'
+import { GRID_THEMES, type GridTheme } from '../../core/criteria'
+import { elapsedSec, mmss } from '../../core/time'
 import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { todayKey } from '../grille/engine'
@@ -99,8 +102,28 @@ function readSide(): number {
   }
 }
 
+const pref = (k: string) => {
+  try {
+    return localStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+const setPref = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v)
+  } catch {
+    /* préférence non gardée */
+  }
+}
+const readTheme = (): GridTheme => {
+  const t = pref('op11-bingo-theme')
+  return t && t in GRID_THEMES ? (t as GridTheme) : 'tous'
+}
+const readTimed = () => pref('op11-bingo-chrono') === '1'
+
 function loadSolo(daily: boolean, level: BingoState['level'], side = readSide()): BingoState {
-  if (!daily) return newBingoSolo(level, null, side)
+  if (!daily) return newBingoSolo(level, null, side, { theme: readTheme(), timed: readTimed() })
   const day = todayKey()
   const fresh = newBingoSolo('normal', day)
   try {
@@ -117,8 +140,9 @@ function shareSolo(s: BingoState): string {
   const side = sideOf(s)
   const total = side * side
   const grid = Array.from({ length: side }, (_, r) => s.cards.X.slice(r * side, r * side + side).map((id) => (id ? '🟩' : '⬛')).join('')).join('\n')
-  const title = s.daily ? `Bingo du ${s.daily.split('-').reverse().join('/')}` : `Bingo ${side}×${side} au hasard (${s.level})`
-  return `One Piece 11 · ${title} · ${n}/${total}${n === total ? ` avec ${s.pos} cartes` : ''}\n${grid}\n${location.origin}${location.pathname}`
+  const title = s.daily ? `Bingo du ${s.daily.split('-').reverse().join('/')}` : `Bingo ${side}×${side} au hasard (${s.level}${s.theme ? `, ${GRID_THEMES[s.theme].label}` : ''})`
+  const time = elapsedSec(s.startedAt, s.endedAt)
+  return `One Piece 11 · ${title} · ${n}/${total}${n === total ? ` avec ${s.pos} cartes` : ''}${time !== null && s.endedAt ? ` en ${mmss(time)}` : ''}\n${grid}\n${location.origin}${location.pathname}`
 }
 
 function endText(n: number, total: number, used: number): string {
@@ -151,8 +175,9 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
   }, [over, state.gid])
 
   function act(a: BingoAction) {
-    const next = applyBingo(state, a, 'X')
+    let next = applyBingo(state, a, 'X')
     if (next === state) return
+    if (next.winner && next.startedAt && !next.endedAt) next = { ...next, endedAt: Date.now() }
     if (!next.winner && next.last && (next.last.kind === 'ok' || next.last.kind === 'wrong')) play(next.last.kind)
     setState(next)
     if (next.daily) {
@@ -180,10 +205,11 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
     <section className="bingo">
       <div className="solo-head">
         <div>
-          <p className="label">{state.daily ? 'Bingo du jour' : `Bingo ${side}×${side} au hasard · ${levelLabel}`}</p>
+          <p className="label">{state.daily ? 'Bingo du jour' : `Bingo ${side}×${side} au hasard · ${levelLabel}${state.theme ? ` · ${GRID_THEMES[state.theme].label}` : ''}`}</p>
           <p className="solo-score">{n}<span>/{total}</span></p>
-          {side > 3 && <p className="muted small">{lines} ligne{lines > 1 ? 's' : ''} complète{lines > 1 ? 's' : ''}</p>}
+          <p className="muted small">{lines} ligne{lines > 1 ? 's' : ''} complète{lines > 1 ? 's' : ''}{lines > 0 ? ' · prime à la fin' : ''}</p>
         </div>
+        {state.startedAt && <Stopwatch startedAt={state.startedAt} endedAt={state.endedAt} />}
         <div className="guesses">
           <p className="label">Cartes restantes</p>
           <p className="bingo-left">{cardsLeft(state)}</p>
@@ -200,6 +226,20 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
           {SIDES.map((sd) => (
             <button key={sd} className={sd === side ? 'active' : ''} aria-pressed={sd === side} onClick={() => sd !== side && changeSide(sd)}>{sd}×{sd}</button>
           ))}
+        </div>
+      )}
+      {!state.daily && state.pos === 0 && (
+        <div className="grille-options">
+          <label className="field compact">
+            <span>Thème de la carte</span>
+            <select value={state.theme ?? 'tous'} onChange={(e) => { setPref('op11-bingo-theme', e.target.value); setState(loadSolo(false, state.level, side)) }}>
+              {(Object.keys(GRID_THEMES) as GridTheme[]).map((t) => <option key={t} value={t}>{GRID_THEMES[t].label}</option>)}
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={!!state.startedAt} onChange={(e) => { setPref('op11-bingo-chrono', e.target.checked ? '1' : '0'); setState(loadSolo(false, state.level, side)) }} />
+            <span>Chrono</span>
+          </label>
         </div>
       )}
 

@@ -6,6 +6,7 @@ import { GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { characterById, characters } from '../../data/characters'
 import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
 import { dayKey } from '../../core/day'
+import { elapsedSec, mmss } from '../../core/time'
 
 export const GUESSES = 9
 
@@ -51,8 +52,8 @@ export function archiveGrille(day: string): GrilleState {
 }
 
 /** Temps de la partie chronométrée, en secondes. */
-export const elapsed = (s: GrilleState, now = Date.now()) => (s.startedAt ? Math.max(0, Math.floor(((s.endedAt ?? now) - s.startedAt) / 1000)) : null)
-export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+export const elapsed = (s: GrilleState, now = Date.now()) => elapsedSec(s.startedAt, s.endedAt, now)
+export { mmss }
 
 export function isOver(s: GrilleState): boolean {
   return s.guessesLeft === 0 || s.cells.every((c) => c !== null)

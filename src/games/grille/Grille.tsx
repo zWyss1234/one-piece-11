@@ -3,7 +3,8 @@ import { recordGrille } from '../../app/record'
 import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
-import { GUESSES, archiveGrille, buyHint, elapsed, guess, isOver, mmss, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
+import Stopwatch from '../../components/Stopwatch'
+import { GUESSES, archiveGrille, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
 import { GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { previousDay } from '../../core/day'
 import { navigate } from '../../app/router'
@@ -131,7 +132,7 @@ export default function Grille({ daily, archive, level = 'normal', onQuit, onRan
           <p className="label">{title}</p>
           <p className="solo-score">{score(state)}<span>/9</span></p>
         </div>
-        {state.startedAt && <Stopwatch state={state} />}
+        {state.startedAt && <Stopwatch startedAt={state.startedAt} endedAt={state.endedAt} />}
         <div className="guesses" aria-label={`${state.guessesLeft} essais restants sur ${GUESSES}`}>
           <p className="label">Essais</p>
           <div className="pips">
@@ -243,23 +244,6 @@ export default function Grille({ daily, archive, level = 'normal', onQuit, onRan
 }
 
 const frDay = (d: string) => d.split('-').reverse().join('/')
-
-/** Temps écoulé, mis à jour chaque seconde tant que la partie dure. */
-function Stopwatch({ state }: { state: GrilleState }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (state.endedAt) return
-    const t = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [state.endedAt])
-  const sec = elapsed(state, now) ?? 0
-  return (
-    <div className="stopwatch" aria-label={`Temps : ${mmss(sec)}`}>
-      <p className="label">Chrono</p>
-      <p className="stopwatch-time">{mmss(sec)}</p>
-    </div>
-  )
-}
 
 const ARCHIVE_DAYS = 14
 

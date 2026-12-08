@@ -27,6 +27,9 @@ export default function Ranking() {
           <Stat label="Draft" value={`${p.records?.draft ?? 0} %`} />
           <Stat label="Qui se cache ?" value={`${p.records?.silhouette ?? 0}/20`} />
           <Stat label="Grille parfaite chronométrée" value={p.records?.['grille-chrono'] !== undefined ? mmss(p.records['grille-chrono']) : '—'} />
+          {[3, 4, 5].map((n) => p.records?.[`bingo-chrono-${n}`] !== undefined && (
+            <Stat key={n} label={`Bingo ${n}×${n} chronométré`} value={mmss(p.records[`bingo-chrono-${n}`])} />
+          ))}
         </div>
       </Section>
       <Section title="Victoires par mode">

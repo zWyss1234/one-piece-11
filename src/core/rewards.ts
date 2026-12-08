@@ -35,6 +35,7 @@ export const REWARDS = {
   draw: 600_000,
   played: 200_000, // partie terminée, même perdue
   perfect: 1_500_000, // sans aucune erreur
+  line: 400_000, // bingo : par ligne complète (ligne, colonne ou diagonale)
   daily: 2_500_000, // défi du jour terminé (une fois par mode et par jour)
   streakPerDay: 400_000, // bonus de série quotidienne, par jour de série…
   streakMaxDays: 10, // … plafonné à 10 jours
