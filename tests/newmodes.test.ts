@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { characterById } from '../src/data/characters'
+import { matchesAll } from '../src/core/criteria'
+import * as F from '../src/games/fruits/engine'
+import * as C from '../src/games/chrono/engine'
+import * as S from '../src/games/survie/engine'
+
+const LEVELS = ['facile', 'normal', 'expert'] as const
+
+describe('Fruits du démon', () => {
+  it('a une liste de fruits propre (noms complets, détenteurs existants, pas d’artificiels)', () => {
+    expect(F.FRUITS.length).toBeGreaterThan(50)
+    for (const f of F.FRUITS) {
+      expect(f.name).toMatch(/^\S+ \S+ no Mi/)
+      expect(f.holders.length).toBeGreaterThan(0)
+    }
+    expect(F.fruitByName.get('Mera Mera no Mi')?.holders).toEqual(expect.arrayContaining(['ace', 'sabo']))
+  })
+
+  it.each(LEVELS)('génère 10 questions avec une seule bonne réponse proposée (%s)', (level) => {
+    for (let n = 0; n < 30; n++) {
+      const s = F.newFruits(level)
+      expect(s.questions).toHaveLength(F.QUESTIONS)
+      expect(new Set(s.questions.map((q) => q.fruit)).size).toBe(F.QUESTIONS)
+      for (const q of s.questions) {
+        expect(new Set(q.options).size).toBe(4)
+        expect(q.options.filter((id) => F.isRight(q, id))).toHaveLength(1)
+        q.options.forEach((id) => expect(characterById.get(id)?.image).toBeTruthy())
+      }
+    }
+  })
+
+  it('le défi du jour est le même pour tout le monde et se joue jusqu’au bout', () => {
+    const a = F.newFruits('expert', '2026-12-08')
+    expect(F.newFruits('facile', '2026-12-08')).toEqual(a)
+    let s = a
+    for (const q of a.questions) s = F.answer(s, q.options.find((id) => F.isRight(q, id))!)
+    expect(F.isOver(s)).toBe(true)
+    expect(F.scoreOf(s)).toBe(10)
+    expect(F.answer(s, a.questions[0].options[0])).toBe(s)
+  })
+
+  it('refuse un personnage qui n’est pas proposé', () => {
+    const s = F.newFruits('normal')
+    const outsider = [...characterById.keys()].find((id) => !s.questions[0].options.includes(id))!
+    expect(F.answer(s, outsider)).toBe(s)
+  })
+})
+
+describe('Chronologie', () => {
+  it.each(LEVELS)('5 manches de 4 personnages distincts, chapitres connus et différents (%s)', (level) => {
+    for (let n = 0; n < 30; n++) {
+      const s = C.newChrono(level)
+      expect(s.rounds).toHaveLength(C.ROUNDS)
+      expect(new Set(s.rounds.flat()).size).toBe(C.ROUNDS * C.PER_ROUND)
+      for (const r of s.rounds) {
+        const ch = r.map((id) => C.chapterOf(id))
+        ch.forEach((x) => expect(x).toBeGreaterThan(0))
+        expect(new Set(ch).size).toBe(C.PER_ROUND)
+      }
+    }
+  })
+
+  it('compte les personnages bien placés', () => {
+    let s = C.newChrono('normal', '2026-12-08')
+    expect(C.newChrono('expert', '2026-12-08')).toEqual(s)
+    s = C.submit(s, C.solution(s.rounds[0]))
+    expect(C.scoreOf(s)).toBe(4)
+    const reversed = [...C.solution(s.rounds[1])].reverse()
+    s = C.submit(s, reversed)
+    expect(C.roundScore(s.rounds[1], reversed)).toBe(0)
+    expect(C.submit(s, ['luffy'])).toBe(s) // pas une permutation de la manche
+  })
+})
+
+describe('Survie', () => {
+  it.each(LEVELS)('chaque question a une réponse encore libre (%s)', (level) => {
+    let s = S.newSurvie(level)
+    for (let i = 0; i < 25 && !S.isOver(s); i++) {
+      const q = s.question!
+      const answer = [...characterById.values()].find((c) => !s.used.includes(c.id) && matchesAll(c.id, q.tags))
+      expect(answer).toBeTruthy()
+      s = S.respond(s, answer!.id)
+      expect(s.lives).toBe(S.LIVES)
+    }
+    expect(S.scoreOf(s)).toBeGreaterThan(0)
+  })
+
+  it('une erreur ou un passage coûte une vie ; trois et c’est fini', () => {
+    let s = S.newSurvie('normal')
+    const wrong = [...characterById.values()].find((c) => !matchesAll(c.id, s.question!.tags))!
+    s = S.respond(s, wrong.id)
+    expect(s.lives).toBe(2)
+    s = S.respond(s, null)
+    s = S.respond(s, null)
+    expect(S.isOver(s)).toBe(true)
+    expect(S.respond(s, null)).toBe(s)
+  })
+
+  it('un personnage déjà donné est refusé sans coûter de vie', () => {
+    let s = S.newSurvie('expert')
+    const first = [...characterById.values()].find((c) => matchesAll(c.id, s.question!.tags))!
+    s = S.respond(s, first.id)
+    expect(S.respond(s, first.id)).toBe(s)
+  })
+})

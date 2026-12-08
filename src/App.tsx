@@ -19,6 +19,9 @@ const DevineDuo = lazy(() => import('./games/devine/Devine').then((m) => ({ defa
 const BingoSolo = lazy(() => import('./games/bingo/Bingo').then((m) => ({ default: m.BingoSolo })))
 const BingoDuo = lazy(() => import('./games/bingo/Bingo').then((m) => ({ default: m.BingoDuo })))
 const Hol = lazy(() => import('./games/hol/Hol'))
+const Fruits = lazy(() => import('./games/fruits/Fruits'))
+const Chrono = lazy(() => import('./games/chrono/Chrono'))
+const Survie = lazy(() => import('./games/survie/Survie'))
 const Daily = lazy(() => import('./pages/Daily'))
 const Ranking = lazy(() => import('./pages/Ranking'))
 const Collection = lazy(() => import('./pages/Collection'))
@@ -83,7 +86,7 @@ export default function App() {
   }
 
   // Parties solo : #/jouer/<mode>/<jour|hasard>
-  const play = route.match(/^\/jouer\/(grille|devine|bingo|hol)\/(jour|hasard)$/)
+  const play = route.match(/^\/jouer\/(grille|devine|bingo|hol|fruits|chrono|survie)\/(jour|hasard)$/)
   if (play) {
     const [, m, v] = play
     const daily = v === 'jour'
@@ -96,6 +99,9 @@ export default function App() {
           {m === 'devine' && <DevineSolo key={route} {...props} />}
           {m === 'bingo' && <BingoSolo key={route} {...props} />}
           {m === 'hol' && <Hol key={route} {...props} />}
+          {m === 'fruits' && <Fruits key={route} {...props} />}
+          {m === 'chrono' && <Chrono key={route} {...props} />}
+          {m === 'survie' && <Survie key={route} {...props} />}
         </Suspense>
         <Toasts />
       </Shell>

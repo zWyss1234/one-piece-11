@@ -19,6 +19,10 @@ export default function Ranking() {
           <Stat label="Meilleure série quotidienne" value={p.daily.best} />
           <Stat label="Devine : record" value={devineBest === null ? '—' : `${devineBest} essai${devineBest > 1 ? 's' : ''}`} />
           <Stat label="Victoires en ligne" value={p.onlineWins} />
+          <Stat label="Plus ou moins : série" value={Math.max(0, ...Object.entries(p.records ?? {}).filter(([k]) => k.startsWith('hol:')).map(([, v]) => v))} />
+          <Stat label="Fruits du démon" value={`${p.records?.fruits ?? 0}/10`} />
+          <Stat label="Chronologie" value={`${p.records?.chrono ?? 0}/20`} />
+          <Stat label="Survie" value={p.records?.survie ?? 0} />
         </div>
       </Section>
       <Section title="Victoires par mode">

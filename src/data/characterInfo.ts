@@ -81,3 +81,28 @@ export function hintsOf(g: GeneratedCharacter): Hints {
     dead: g.status === 'décédé',
   }
 }
+
+/** Un fruit du démon et ceux qui l'ont mangé (mode « Fruits du démon »). */
+export interface FruitEntry {
+  name: string // nom japonais romanisé, celui que tout le monde connaît (« Gomu Gomu no Mi »)
+  type: string | null
+  holders: string[] // identifiants des personnages connus pour l'avoir mangé
+}
+
+/** Liste des fruits à partir des fiches : un fruit mangé par deux personnages (Mera Mera) n'apparaît qu'une fois. */
+export function fruitsOf(list: GeneratedCharacter[]): FruitEntry[] {
+  const byName = new Map<string, FruitEntry>()
+  for (const g of list) {
+    if (g.devilFruit.status !== 'oui') continue
+    for (const f of g.devilFruit.fruits) {
+      // Les fruits artificiels (SMILE, Séraphins…) ne sont pas « le » fruit : on les écarte.
+      if (/artifici/i.test(`${f.name} ${f.type ?? ''}`)) continue
+      const name = f.name.replace(/\s*\(.*$/, '').replace(/[;,]\s*$/, '').trim()
+      if (!/^\S+ \S+ no Mi\b/.test(name)) continue // nom incomplet ou générique (« Akuma no Mi ») : écarté
+      const e = byName.get(name) ?? { name, type: f.type, holders: [] }
+      if (!e.holders.includes(g.id)) e.holders.push(g.id)
+      byName.set(name, e)
+    }
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+}

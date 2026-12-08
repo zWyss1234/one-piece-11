@@ -17,7 +17,7 @@ import { fetchAniList, type AniCharacter } from './sources/anilist'
 import { fetchCategoryMembers, fetchCharacterList, fetchChapterArcs, fetchPages, pageUrl, resolveTitles, type WikiData } from './sources/wiki'
 import { fetchWorldTop100 } from './sources/wt100'
 import type { GameEntry, GeneratedCharacter, Level } from './types'
-import { hintsOf } from '../../src/data/characterInfo'
+import { fruitsOf, hintsOf } from '../../src/data/characterInfo'
 
 const args = process.argv.slice(2)
 const APPLY = args.includes('--apply')
@@ -520,6 +520,7 @@ if (APPLY) {
   writeFileSync(OUT_JSON, JSON.stringify(result, null, 1) + '\n')
   const game: GameEntry[] = result.map((r) => ({ id: r.id, name: r.name, aliases: r.aliases, tags: r.tags, image: r.image, difficulty: r.difficulty, hints: hintsOf(r) }))
   writeFileSync(OUT_GAME, JSON.stringify(game) + '\n')
+  writeFileSync(new URL('fruits.json', OUT_GAME), JSON.stringify(fruitsOf(result)) + '\n')
 }
 
 log('')
@@ -527,4 +528,4 @@ log(`${result.length} personnages sélectionnés (${Object.entries(levelCounts).
 log(`${result.filter((r) => !manualByTitle.has(r.wikiTitle)).length} nouveaux, ${checks.length} alertes, ${tagConflicts.length} écarts de tags, ${warnings.length} avertissements`)
 log(`Requêtes : ${stats.network} réseau, ${stats.cached} depuis le cache, ${stats.retries} nouvelles tentatives`)
 log(`Rapport : reports/personnages-simulation.md`)
-log(APPLY ? 'Écrit : data/personnages.json et src/data/generated/characters.json' : 'Simulation : le jeu n’a pas été modifié (ajoute --apply pour écrire).')
+log(APPLY ? 'Écrit : data/personnages.json, src/data/generated/characters.json et fruits.json' : 'Simulation : le jeu n’a pas été modifié (ajoute --apply pour écrire).')
