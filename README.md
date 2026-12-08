@@ -10,12 +10,21 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
   - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.
   - Chaque indice est vert (identique), orange (proche), rouge (différent) ou gris (inconnu). Une flèche indique si le mystère est au-dessus ou en dessous.
   - En solo, on a 8 essais, avec un perso du jour ou au hasard. À deux, on joue chacun son tour : le premier qui trouve gagne, et après 20 propositions c'est match nul.
+- **Bingo** (`src/games/bingo/`) : une carte de 9 critères et un paquet de personnages tirés un par un.
+  - On pose chaque personnage sur une case dont il remplit le critère, ou on passe. Une erreur coûte la carte et la suivante.
+  - En solo : remplir la carte avec un paquet de 16 cartes (bingo du jour ou au hasard).
+  - À deux : chacun sa carte (mêmes critères), un paquet commun de 30 cartes, chacun son tour. Le premier qui remplit sa carte gagne ; sinon, celui qui a le plus de cases quand le paquet est vide.
+  - Chaque paquet permet de remplir toute la carte en jouant parfaitement.
+- **Indice** (grille solo) : montre les deux premières lettres d'une bonne réponse, pour un essai.
+- **Critères** : équipages, organisations, fruits, Haki, primes, origines, races, personnage féminin, mort dans l'histoire, apparu après l'ellipse. La famille Vinsmoke (7 personnes) ne sort pas dans les grilles.
 - **Niveau** (Facile, Normal ou Expert), choisi dans le menu. Il vaut pour les parties au hasard et à deux ; le jour reste toujours en Normal.
   - **Grilles en Facile** : chaque case a au moins 2 réponses parmi les persos connus.
   - **Grilles en Expert** : chaque case a au plus 4 réponses.
   - **Devine le personnage** : le mystère est un perso connu en Facile et un perso pointu en Expert.
 
 ## Infrastructure (gratuite)
+
+- **Appli** : le site s'installe sur l'écran d'accueil (`public/manifest.webmanifest`, icônes dans `public/`). Un service worker (`public/sw.js`) garde une copie pour l'ouvrir sans réseau ; changer `CACHE` pour forcer l'effacement des anciennes copies.
 
 - **Hébergement** : GitHub Pages. Chaque envoi sur `main` relance la mise en ligne (`.github/workflows/deploy.yml`).
 - **Jeu à deux** : relais Cloudflare Workers + Durable Objects (offre gratuite), dans `server/`. L'hôte crée une partie avec un code, l'ami la rejoint par ce code ou par le lien `?join=CODE`. Côté site : `src/net/room.ts`.
