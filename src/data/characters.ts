@@ -6,11 +6,11 @@
 export type Tag =
   // Équipages et organisations
   | 'chapeau' | 'roger' | 'barbe-blanche' | 'big-mom' | 'kaido' | 'barbe-noire' | 'roux'
-  | 'heart' | 'kid' | 'donquixote' | 'baroque' | 'cp9' | 'marine' | 'revo'
+  | 'heart' | 'kid' | 'donquixote' | 'baroque' | 'cp9' | 'marine' | 'revo' | 'cross-guild'
   // Titres
   | 'corsaire' | 'yonko' | 'pire-generation'
   // Origines et peuples
-  | 'wano' | 'east-blue' | 'homme-poisson' | 'mink'
+  | 'wano' | 'east-blue' | 'homme-poisson' | 'mink' | 'geant'
   // Fruits du démon
   | 'paramecia' | 'zoan' | 'logia' | 'sans-fruit'
   // Capacités
@@ -41,7 +41,7 @@ export const characters: Character[] = [
   { id: 'roger', name: 'Gol D. Roger', aliases: ['Gold Roger', 'Roger'], tags: ['roger', 'sans-fruit', 'epeiste', 'haki-rois', 'prime-1md'] },
   { id: 'rayleigh', name: 'Silvers Rayleigh', aliases: ['Rayleigh'], tags: ['roger', 'sans-fruit', 'epeiste', 'haki-rois'] },
   { id: 'oden', name: 'Kozuki Oden', aliases: ['Oden'], tags: ['roger', 'barbe-blanche', 'wano', 'sans-fruit', 'epeiste', 'haki-rois'] },
-  { id: 'buggy', name: 'Buggy', aliases: ['Baggy', 'Buggy le Clown'], tags: ['roger', 'yonko', 'corsaire', 'paramecia', 'prime-1md'] },
+  { id: 'buggy', name: 'Buggy', aliases: ['Baggy', 'Buggy le Clown'], tags: ['roger', 'cross-guild', 'yonko', 'corsaire', 'paramecia', 'prime-1md'] },
 
   // Équipage du Roux
   { id: 'shanks', name: 'Shanks', aliases: ['Le Roux'], tags: ['roux', 'roger', 'yonko', 'sans-fruit', 'epeiste', 'haki-rois', 'prime-1md'] },
@@ -113,8 +113,8 @@ export const characters: Character[] = [
   { id: 'momonosuke', name: 'Kozuki Momonosuke', aliases: ['Momonosuke', 'Momo'], tags: ['wano', 'zoan'] },
   { id: 'orochi', name: 'Kurozumi Orochi', aliases: ['Orochi'], tags: ['wano', 'zoan'] },
   { id: 'ryuma', name: 'Ryuma', tags: ['wano', 'sans-fruit', 'epeiste'] },
-  { id: 'inuarashi', name: 'Inuarashi', tags: ['mink', 'sans-fruit', 'epeiste'] },
-  { id: 'nekomamushi', name: 'Nekomamushi', tags: ['mink', 'sans-fruit'] },
+  { id: 'inuarashi', name: 'Inuarashi', tags: ['mink', 'roger', 'sans-fruit', 'epeiste'] },
+  { id: 'nekomamushi', name: 'Nekomamushi', tags: ['mink', 'roger', 'sans-fruit'] },
   { id: 'carrot', name: 'Carrot', tags: ['mink', 'sans-fruit'] },
   { id: 'pedro', name: 'Pedro', tags: ['mink', 'sans-fruit', 'epeiste'] },
 
@@ -133,8 +133,8 @@ export const characters: Character[] = [
   { id: 'vergo', name: 'Vergo', tags: ['marine', 'donquixote', 'sans-fruit'] },
 
   // Grands Corsaires
-  { id: 'mihawk', name: 'Dracule Mihawk', aliases: ['Mihawk', 'Œil de Faucon'], tags: ['corsaire', 'sans-fruit', 'epeiste', 'prime-1md'] },
-  { id: 'crocodile', name: 'Crocodile', aliases: ['Sir Crocodile', 'Mr. 0'], tags: ['corsaire', 'baroque', 'logia', 'prime-1md'] },
+  { id: 'mihawk', name: 'Dracule Mihawk', aliases: ['Mihawk', 'Œil de Faucon'], tags: ['corsaire', 'cross-guild', 'sans-fruit', 'epeiste', 'prime-1md'] },
+  { id: 'crocodile', name: 'Crocodile', aliases: ['Sir Crocodile', 'Mr. 0'], tags: ['corsaire', 'cross-guild', 'baroque', 'logia', 'prime-1md'] },
   { id: 'doflamingo', name: 'Donquixote Doflamingo', aliases: ['Doflamingo', 'Joker'], tags: ['corsaire', 'donquixote', 'paramecia', 'haki-rois'] },
   { id: 'hancock', name: 'Boa Hancock', aliases: ['Hancock'], tags: ['corsaire', 'paramecia', 'haki-rois'] },
   { id: 'kuma', name: 'Bartholomew Kuma', aliases: ['Kuma'], tags: ['corsaire', 'revo', 'paramecia'] },
@@ -157,8 +157,8 @@ export const characters: Character[] = [
   { id: 'inazuma', name: 'Inazuma', tags: ['revo', 'paramecia'] },
 
   // Baroque Works
-  { id: 'daz', name: 'Daz Bonez', aliases: ['Mr. 1'], tags: ['baroque', 'paramecia'] },
-  { id: 'galdino', name: 'Galdino', aliases: ['Mr. 3'], tags: ['baroque', 'paramecia'] },
+  { id: 'daz', name: 'Daz Bonez', aliases: ['Mr. 1'], tags: ['baroque', 'cross-guild', 'paramecia'] },
+  { id: 'galdino', name: 'Galdino', aliases: ['Mr. 3'], tags: ['baroque', 'cross-guild', 'paramecia'] },
   { id: 'bon-clay', name: 'Bentham', aliases: ['Bon Clay', 'Mr. 2'], tags: ['baroque', 'paramecia'] },
   { id: 'mr-5', name: 'Gem', aliases: ['Mr. 5'], tags: ['baroque', 'paramecia'] },
   { id: 'vivi', name: 'Nefertari Vivi', aliases: ['Vivi', 'Miss Wednesday'], tags: ['baroque', 'sans-fruit'] },
@@ -180,6 +180,140 @@ export const characters: Character[] = [
   // Autres
   { id: 'enel', name: 'Ener', aliases: ['Enel', 'Eneru'], tags: ['logia'] },
   { id: 'caesar', name: 'Caesar Clown', aliases: ['Caesar'], tags: ['logia'] },
+
+  // --- Ajouts (2e vague) ---
+
+  // Équipage du Roux
+  { id: 'rockstar', name: 'Rockstar', tags: ['roux'] },
+  { id: 'limejuice', name: 'Limejuice', tags: ['roux'] },
+  { id: 'bonk-punch', name: 'Bonk Punch', tags: ['roux'] },
+  { id: 'building-snake', name: 'Building Snake', tags: ['roux'] },
+  { id: 'hongo', name: 'Hongo', tags: ['roux'] },
+  { id: 'howling-gab', name: 'Howling Gab', tags: ['roux'] },
+
+  // Équipage du Heart et de Kid
+  { id: 'penguin', name: 'Penguin', tags: ['heart'] },
+  { id: 'shachi', name: 'Shachi', tags: ['heart'] },
+  { id: 'jean-bart', name: 'Jean Bart', tags: ['heart'] },
+  { id: 'heat', name: 'Heat', tags: ['kid'] },
+  { id: 'wire', name: 'Wire', tags: ['kid'] },
+
+  // Équipage de Roger
+  { id: 'crocus', name: 'Crocus', tags: ['roger'] },
+  { id: 'gaban', name: 'Scopper Gaban', aliases: ['Gaban'], tags: ['roger'] },
+  { id: 'toki', name: 'Kozuki Toki', aliases: ['Toki'], tags: ['roger', 'paramecia'] },
+
+  // Équipage de Barbe Blanche
+  { id: 'thatch', name: 'Thatch', tags: ['barbe-blanche'] },
+  { id: 'namur', name: 'Namur', tags: ['barbe-blanche', 'homme-poisson'] },
+  { id: 'haruta', name: 'Haruta', tags: ['barbe-blanche', 'epeiste'] },
+  { id: 'fossa', name: 'Fossa', tags: ['barbe-blanche', 'epeiste'] },
+  { id: 'blamenco', name: 'Blamenco', tags: ['barbe-blanche'] },
+  { id: 'rakuyo', name: 'Rakuyo', tags: ['barbe-blanche'] },
+  { id: 'curiel', name: 'Curiel', tags: ['barbe-blanche'] },
+
+  // Équipage de Barbe Noire
+  { id: 'laffitte', name: 'Laffitte', tags: ['barbe-noire'] },
+  { id: 'wolf', name: 'Sanjuan Wolf', aliases: ['Wolf'], tags: ['barbe-noire', 'geant'] },
+  { id: 'vasco-shot', name: 'Vasco Shot', tags: ['barbe-noire'] },
+
+  // Équipage de Big Mom
+  { id: 'brulee', name: 'Charlotte Brûlée', aliases: ['Brûlée'], tags: ['big-mom', 'paramecia'] },
+  { id: 'opera', name: 'Charlotte Opera', aliases: ['Opera'], tags: ['big-mom', 'paramecia'] },
+  { id: 'mont-d-or', name: "Charlotte Mont-d'Or", aliases: ["Mont-d'Or"], tags: ['big-mom', 'paramecia'] },
+  { id: 'galette', name: 'Charlotte Galette', aliases: ['Galette'], tags: ['big-mom', 'paramecia'] },
+  { id: 'streusen', name: 'Streusen', tags: ['big-mom', 'paramecia'] },
+  { id: 'tamago', name: 'Baron Tamago', aliases: ['Tamago'], tags: ['big-mom'] },
+  { id: 'aladine', name: 'Aladine', tags: ['big-mom', 'homme-poisson'] },
+
+  // Équipage aux Cent Bêtes
+  { id: 'holdem', name: 'Holdem', tags: ['kaido', 'zoan'] },
+  { id: 'speed', name: 'Speed', tags: ['kaido', 'zoan'] },
+  { id: 'babanuki', name: 'Babanuki', tags: ['kaido', 'zoan'] },
+
+  // Cross Guild (et anciens de l'équipage de Buggy)
+  { id: 'alvida', name: 'Alvida', tags: ['cross-guild', 'paramecia'] },
+  { id: 'cabaji', name: 'Cabaji', tags: ['cross-guild', 'epeiste'] },
+  { id: 'mohji', name: 'Mohji', tags: ['cross-guild'] },
+
+  // Wano
+  { id: 'hiyori', name: 'Kozuki Hiyori', aliases: ['Hiyori', 'Komurasaki'], tags: ['wano'] },
+  { id: 'sukiyaki', name: 'Kozuki Sukiyaki', aliases: ['Sukiyaki', 'Tenguyama Hitetsu'], tags: ['wano'] },
+  { id: 'hyogoro', name: 'Hyogoro', tags: ['wano'] },
+  { id: 'ushimaru', name: 'Shimotsuki Ushimaru', aliases: ['Ushimaru'], tags: ['wano', 'epeiste'] },
+  { id: 'tama', name: 'Tama', aliases: ['O-Tama'], tags: ['wano', 'paramecia'] },
+  { id: 'shinobu', name: 'Shinobu', tags: ['wano', 'paramecia'] },
+
+  // Minks
+  { id: 'wanda', name: 'Wanda', tags: ['mink'] },
+  { id: 'shishilian', name: 'Shishilian', tags: ['mink', 'epeiste'] },
+
+  // Hommes-poissons et sirènes
+  { id: 'kuroobi', name: 'Kuroobi', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'chu', name: 'Chu', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'vander-decken', name: 'Vander Decken IX', aliases: ['Vander Decken'], tags: ['homme-poisson', 'paramecia'] },
+  { id: 'neptune', name: 'Neptune', aliases: ['Roi Neptune'], tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'shirahoshi', name: 'Shirahoshi', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'camie', name: 'Camie', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'hack', name: 'Hack', tags: ['homme-poisson', 'revo', 'sans-fruit'] },
+
+  // Armée révolutionnaire
+  { id: 'morley', name: 'Morley', tags: ['revo', 'geant', 'paramecia'] },
+
+  // Baroque Works
+  { id: 'paula', name: 'Paula', aliases: ['Miss Doublefinger'], tags: ['baroque', 'paramecia'] },
+  { id: 'mikita', name: 'Mikita', aliases: ['Miss Valentine'], tags: ['baroque', 'paramecia'] },
+  { id: 'marianne', name: 'Marianne', aliases: ['Miss Goldenweek'], tags: ['baroque'] },
+  { id: 'babe', name: 'Babe', aliases: ['Mr. 4'], tags: ['baroque'] },
+  { id: 'igaram', name: 'Igaram', aliases: ['Mr. 8'], tags: ['baroque'] },
+
+  // CP9
+  { id: 'fukuro', name: 'Fukuro', tags: ['cp9', 'sans-fruit'] },
+  { id: 'kumadori', name: 'Kumadori', tags: ['cp9', 'sans-fruit'] },
+
+  // Marine
+  { id: 'tsuru', name: 'Tsuru', tags: ['marine', 'paramecia'] },
+  { id: 'zephyr', name: 'Zephyr', aliases: ['Z'], tags: ['marine', 'sans-fruit'] },
+  { id: 'helmeppo', name: 'Helmeppo', tags: ['marine'] },
+  { id: 'sentomaru', name: 'Sentomaru', tags: ['marine', 'sans-fruit'] },
+  { id: 'momonga', name: 'Momonga', tags: ['marine', 'epeiste'] },
+  { id: 'doberman', name: 'Doberman', tags: ['marine', 'epeiste'] },
+  { id: 'bastille', name: 'Bastille', tags: ['marine', 'epeiste'] },
+  { id: 'morgan', name: 'Morgan', aliases: ['Morgan main de hache'], tags: ['marine'] },
+  { id: 'saul', name: 'Jaguar D. Saul', aliases: ['Saul'], tags: ['marine', 'geant'] },
+
+  // Grands Corsaires
+  { id: 'weevil', name: 'Edward Weevil', aliases: ['Weevil'], tags: ['corsaire'] },
+
+  // Famille Donquixote
+  { id: 'gladius', name: 'Gladius', tags: ['donquixote', 'paramecia'] },
+  { id: 'senor-pink', name: 'Señor Pink', tags: ['donquixote', 'paramecia'] },
+  { id: 'machvise', name: 'Machvise', tags: ['donquixote', 'paramecia'] },
+  { id: 'buffalo', name: 'Buffalo', tags: ['donquixote', 'paramecia'] },
+  { id: 'jora', name: 'Jora', tags: ['donquixote', 'paramecia'] },
+  { id: 'monet', name: 'Monet', tags: ['donquixote', 'logia'] },
+  { id: 'dellinger', name: 'Dellinger', tags: ['donquixote', 'homme-poisson'] },
+
+  // Géants
+  { id: 'dorry', name: 'Dorry', tags: ['geant', 'sans-fruit', 'epeiste'] },
+  { id: 'brogy', name: 'Brogy', tags: ['geant', 'sans-fruit'] },
+  { id: 'hajrudin', name: 'Hajrudin', tags: ['geant', 'sans-fruit'] },
+  { id: 'oimo', name: 'Oimo', tags: ['geant'] },
+  { id: 'kashii', name: 'Kashii', tags: ['geant'] },
+
+  // Autres
+  { id: 'kuro', name: 'Kuro', aliases: ['Capitaine Kuro', 'Klahadore'], tags: ['sans-fruit'] },
+  { id: 'krieg', name: 'Don Krieg', aliases: ['Krieg'], tags: ['sans-fruit'] },
+  { id: 'pell', name: 'Pell', tags: ['zoan'] },
+  { id: 'chaka', name: 'Chaka', tags: ['zoan'] },
+  { id: 'bartolomeo', name: 'Bartolomeo', tags: ['paramecia'] },
+  { id: 'cavendish', name: 'Cavendish', tags: ['epeiste', 'sans-fruit'] },
+  { id: 'kyros', name: 'Kyros', tags: ['epeiste', 'sans-fruit'] },
+  { id: 'rebecca', name: 'Rebecca', tags: ['epeiste', 'sans-fruit'] },
+  { id: 'absalom', name: 'Absalom', tags: ['paramecia'] },
+  { id: 'perona', name: 'Perona', tags: ['paramecia'] },
+  { id: 'wapol', name: 'Wapol', tags: ['paramecia'] },
+  { id: 'foxy', name: 'Foxy', tags: ['paramecia'] },
 ]
 
 export const characterById = new Map(characters.map((c) => [c.id, c]))
