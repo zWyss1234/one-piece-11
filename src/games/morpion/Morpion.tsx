@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { characterById, searchCharacters, shortName } from '../../data/characters'
 import { CRITERIA, type Action, type MorpionState, type Seat } from './engine'
+import Photo from '../../components/Photo'
 
 export const TURN_SECONDS = 45
 
@@ -88,7 +89,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
                 >
                   {char && (
                     <>
-                      {char.image && <img src={char.image} alt="" />}
+                      <Photo character={char} className="cell-photo" />
                       <span className="cell-mark">{cell.owner === 'X' ? '✕' : '◯'}</span>
                       <span className="cell-name" title={char.name}>{shortName(char)}</span>
                     </>
@@ -127,8 +128,11 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
               {results.map((c) => (
                 <li key={c.id}>
                   <button onClick={() => pick(c.id)}>
-                    {c.name}
-                    {c.aliases?.length ? <span className="alias"> · {c.aliases[0]}</span> : null}
+                    <Photo character={c} className="result-photo" lazy />
+                    <span className="result-text">
+                      {c.name}
+                      {c.aliases?.[0] && !c.name.includes(c.aliases[0]) ? <span className="alias"> · {c.aliases[0]}</span> : null}
+                    </span>
                   </button>
                 </li>
               ))}

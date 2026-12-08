@@ -3,10 +3,13 @@
 // Pour ajouter une image : mets le fichier dans public/images/personnages/ (ex. luffy.webp)
 // puis ajoute image: 'images/personnages/luffy.webp'. Une URL complète marche aussi.
 
+import images from './images.json'
+
 export type Tag =
   // Équipages et organisations
   | 'chapeau' | 'roger' | 'barbe-blanche' | 'big-mom' | 'kaido' | 'barbe-noire' | 'roux'
   | 'heart' | 'kid' | 'donquixote' | 'baroque' | 'cp9' | 'marine' | 'revo' | 'cross-guild'
+  | 'rocks' | 'vinsmoke' | 'soleil'
   // Titres
   | 'corsaire' | 'yonko' | 'pire-generation'
   // Origines et peuples
@@ -30,12 +33,12 @@ export const characters: Character[] = [
   { id: 'zoro', name: 'Roronoa Zoro', aliases: ['Zoro'], tags: ['chapeau', 'pire-generation', 'sans-fruit', 'epeiste', 'haki-rois', 'prime-1md', 'east-blue'] },
   { id: 'nami', name: 'Nami', tags: ['chapeau', 'sans-fruit', 'east-blue'] },
   { id: 'usopp', name: 'Usopp', aliases: ['Sogeking'], tags: ['chapeau', 'sans-fruit', 'east-blue'] },
-  { id: 'sanji', name: 'Vinsmoke Sanji', aliases: ['Sanji'], tags: ['chapeau', 'sans-fruit', 'prime-1md'] },
+  { id: 'sanji', name: 'Vinsmoke Sanji', aliases: ['Sanji'], tags: ['chapeau', 'vinsmoke', 'sans-fruit', 'prime-1md'] },
   { id: 'chopper', name: 'Tony Tony Chopper', aliases: ['Chopper'], tags: ['chapeau', 'zoan'] },
   { id: 'robin', name: 'Nico Robin', aliases: ['Robin', 'Miss All Sunday'], tags: ['chapeau', 'baroque', 'paramecia'] },
   { id: 'franky', name: 'Franky', aliases: ['Cutty Flam'], tags: ['chapeau', 'sans-fruit'] },
   { id: 'brook', name: 'Brook', tags: ['chapeau', 'paramecia', 'epeiste'] },
-  { id: 'jinbe', name: 'Jinbe', aliases: ['Jimbei'], tags: ['chapeau', 'homme-poisson', 'corsaire', 'big-mom', 'sans-fruit', 'prime-1md'] },
+  { id: 'jinbe', name: 'Jinbe', aliases: ['Jimbei'], tags: ['chapeau', 'soleil', 'homme-poisson', 'corsaire', 'big-mom', 'sans-fruit', 'prime-1md'] },
 
   // Équipage de Roger
   { id: 'roger', name: 'Gol D. Roger', aliases: ['Gold Roger', 'Roger'], tags: ['roger', 'sans-fruit', 'epeiste', 'haki-rois', 'prime-1md'] },
@@ -50,7 +53,7 @@ export const characters: Character[] = [
   { id: 'yasopp', name: 'Yasopp', tags: ['roux', 'sans-fruit', 'east-blue'] },
 
   // Équipage de Barbe Blanche
-  { id: 'whitebeard', name: 'Edward Newgate', aliases: ['Barbe Blanche', 'Whitebeard'], tags: ['barbe-blanche', 'yonko', 'paramecia', 'haki-rois', 'prime-1md'] },
+  { id: 'whitebeard', name: 'Edward Newgate', aliases: ['Barbe Blanche', 'Whitebeard'], tags: ['barbe-blanche', 'rocks', 'yonko', 'paramecia', 'haki-rois', 'prime-1md'] },
   { id: 'ace', name: 'Portgas D. Ace', aliases: ['Ace'], tags: ['barbe-blanche', 'logia', 'haki-rois'] },
   { id: 'marco', name: 'Marco', aliases: ['Marco le Phénix'], tags: ['barbe-blanche', 'zoan', 'prime-1md'] },
   { id: 'jozu', name: 'Jozu', tags: ['barbe-blanche', 'paramecia'] },
@@ -68,7 +71,7 @@ export const characters: Character[] = [
   { id: 'aokiji', name: 'Kuzan', aliases: ['Aokiji'], tags: ['barbe-noire', 'marine', 'logia'] },
 
   // Équipage de Big Mom
-  { id: 'big-mom', name: 'Charlotte Linlin', aliases: ['Big Mom'], tags: ['big-mom', 'yonko', 'paramecia', 'haki-rois', 'prime-1md'] },
+  { id: 'big-mom', name: 'Charlotte Linlin', aliases: ['Big Mom'], tags: ['big-mom', 'rocks', 'yonko', 'paramecia', 'haki-rois', 'prime-1md'] },
   { id: 'katakuri', name: 'Charlotte Katakuri', aliases: ['Katakuri'], tags: ['big-mom', 'paramecia', 'haki-rois', 'prime-1md'] },
   { id: 'smoothie', name: 'Charlotte Smoothie', aliases: ['Smoothie'], tags: ['big-mom', 'paramecia'] },
   { id: 'cracker', name: 'Charlotte Cracker', aliases: ['Cracker'], tags: ['big-mom', 'paramecia', 'epeiste'] },
@@ -80,7 +83,7 @@ export const characters: Character[] = [
   { id: 'bege', name: 'Capone Bege', aliases: ['Bege'], tags: ['big-mom', 'pire-generation', 'paramecia'] },
 
   // Équipage aux Cent Bêtes (Kaido)
-  { id: 'kaido', name: 'Kaido', aliases: ['Kaidou'], tags: ['kaido', 'yonko', 'zoan', 'haki-rois', 'prime-1md'] },
+  { id: 'kaido', name: 'Kaido', aliases: ['Kaidou'], tags: ['kaido', 'rocks', 'yonko', 'zoan', 'haki-rois', 'prime-1md'] },
   { id: 'king', name: 'King', aliases: ['Alber'], tags: ['kaido', 'zoan', 'prime-1md'] },
   { id: 'queen', name: 'Queen', tags: ['kaido', 'zoan', 'prime-1md'] },
   { id: 'jack', name: 'Jack', tags: ['kaido', 'zoan', 'prime-1md'] },
@@ -172,10 +175,10 @@ export const characters: Character[] = [
   { id: 'spandam', name: 'Spandam', tags: ['cp9', 'sans-fruit'] },
 
   // Hommes-poissons
-  { id: 'arlong', name: 'Arlong', tags: ['homme-poisson', 'sans-fruit'] },
-  { id: 'fisher-tiger', name: 'Fisher Tiger', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'arlong', name: 'Arlong', tags: ['homme-poisson', 'soleil', 'sans-fruit'] },
+  { id: 'fisher-tiger', name: 'Fisher Tiger', tags: ['homme-poisson', 'soleil', 'sans-fruit'] },
   { id: 'hody', name: 'Hody Jones', aliases: ['Hody'], tags: ['homme-poisson', 'sans-fruit'] },
-  { id: 'hatchan', name: 'Hatchan', aliases: ['Hachi'], tags: ['homme-poisson', 'sans-fruit', 'epeiste'] },
+  { id: 'hatchan', name: 'Hatchan', aliases: ['Hachi'], tags: ['homme-poisson', 'soleil', 'sans-fruit', 'epeiste'] },
 
   // Autres
   { id: 'enel', name: 'Ener', aliases: ['Enel', 'Eneru'], tags: ['logia'] },
@@ -224,7 +227,7 @@ export const characters: Character[] = [
   { id: 'galette', name: 'Charlotte Galette', aliases: ['Galette'], tags: ['big-mom', 'paramecia'] },
   { id: 'streusen', name: 'Streusen', tags: ['big-mom', 'paramecia'] },
   { id: 'tamago', name: 'Baron Tamago', aliases: ['Tamago'], tags: ['big-mom'] },
-  { id: 'aladine', name: 'Aladine', tags: ['big-mom', 'homme-poisson'] },
+  { id: 'aladine', name: 'Aladine', tags: ['big-mom', 'soleil', 'homme-poisson'] },
 
   // Équipage aux Cent Bêtes
   { id: 'holdem', name: 'Holdem', tags: ['kaido', 'zoan'] },
@@ -249,8 +252,8 @@ export const characters: Character[] = [
   { id: 'shishilian', name: 'Shishilian', tags: ['mink', 'epeiste'] },
 
   // Hommes-poissons et sirènes
-  { id: 'kuroobi', name: 'Kuroobi', tags: ['homme-poisson', 'sans-fruit'] },
-  { id: 'chu', name: 'Chu', tags: ['homme-poisson', 'sans-fruit'] },
+  { id: 'kuroobi', name: 'Kuroobi', tags: ['homme-poisson', 'soleil', 'sans-fruit'] },
+  { id: 'chu', name: 'Chu', tags: ['homme-poisson', 'soleil', 'sans-fruit'] },
   { id: 'vander-decken', name: 'Vander Decken IX', aliases: ['Vander Decken'], tags: ['homme-poisson', 'paramecia'] },
   { id: 'neptune', name: 'Neptune', aliases: ['Roi Neptune'], tags: ['homme-poisson', 'sans-fruit'] },
   { id: 'shirahoshi', name: 'Shirahoshi', tags: ['homme-poisson', 'sans-fruit'] },
@@ -314,7 +317,80 @@ export const characters: Character[] = [
   { id: 'perona', name: 'Perona', tags: ['paramecia'] },
   { id: 'wapol', name: 'Wapol', tags: ['paramecia'] },
   { id: 'foxy', name: 'Foxy', tags: ['paramecia'] },
+
+  // --- Ajouts (3e vague) ---
+
+  // Pirates de Rocks
+  { id: 'xebec', name: 'Rocks D. Xebec', aliases: ['Rocks', 'Xebec'], tags: ['rocks'] },
+  { id: 'shiki', name: 'Shiki', aliases: ['Le Lion d\'Or'], tags: ['rocks', 'paramecia', 'epeiste'] },
+  { id: 'captain-john', name: 'Captain John', aliases: ['John'], tags: ['rocks'] },
+  { id: 'stussy', name: 'Stussy', tags: ['rocks'] },
+  { id: 'gloriosa', name: 'Gloriosa', aliases: ['Nyon'], tags: ['rocks'] },
+  { id: 'wang-zhi', name: 'Wang Zhi', tags: ['rocks'] },
+
+  // Famille Vinsmoke
+  { id: 'judge', name: 'Vinsmoke Judge', aliases: ['Judge'], tags: ['vinsmoke', 'sans-fruit'] },
+  { id: 'reiju', name: 'Vinsmoke Reiju', aliases: ['Reiju'], tags: ['vinsmoke', 'sans-fruit'] },
+  { id: 'ichiji', name: 'Vinsmoke Ichiji', aliases: ['Ichiji'], tags: ['vinsmoke', 'sans-fruit'] },
+  { id: 'niji', name: 'Vinsmoke Niji', aliases: ['Niji'], tags: ['vinsmoke', 'sans-fruit'] },
+  { id: 'yonji', name: 'Vinsmoke Yonji', aliases: ['Yonji'], tags: ['vinsmoke', 'sans-fruit'] },
+
+  // Pirates du Soleil
+  { id: 'wadatsumi', name: 'Wadatsumi', tags: ['soleil', 'homme-poisson'] },
+
+  // Hommes-poissons de l'île des Hommes-poissons
+  { id: 'dosun', name: 'Dosun', tags: ['homme-poisson'] },
+  { id: 'zeo', name: 'Zeo', tags: ['homme-poisson'] },
+  { id: 'ikaros-much', name: 'Ikaros Much', aliases: ['Ikaros'], tags: ['homme-poisson'] },
+
+  // Équipage de Roger
+  { id: 'douglas-bullet', name: 'Douglas Bullet', aliases: ['Bullet'], tags: ['roger', 'paramecia'] },
+
+  // Équipage de Big Mom
+  { id: 'amande', name: 'Charlotte Amande', aliases: ['Amande'], tags: ['big-mom', 'epeiste'] },
+  { id: 'flampe', name: 'Charlotte Flampe', aliases: ['Flampe'], tags: ['big-mom'] },
+  { id: 'lola', name: 'Charlotte Lola', aliases: ['Lola'], tags: ['big-mom'] },
+  { id: 'chiffon', name: 'Charlotte Chiffon', aliases: ['Chiffon'], tags: ['big-mom'] },
+
+  // Marine
+  { id: 'kong', name: 'Kong', tags: ['marine'] },
+  { id: 'brannew', name: 'Brannew', tags: ['marine'] },
+  { id: 'hibari', name: 'Hibari', tags: ['marine'] },
+  { id: 'isuka', name: 'Isuka', tags: ['marine', 'epeiste'] },
+  { id: 'ain', name: 'Ain', tags: ['marine', 'paramecia'] },
+  { id: 'binz', name: 'Binz', tags: ['marine', 'paramecia'] },
+
+  // Armée révolutionnaire
+  { id: 'lindbergh', name: 'Lindbergh', tags: ['revo'] },
+  { id: 'karasu', name: 'Karasu', tags: ['revo'] },
+
+  // Famille Donquixote
+  { id: 'lao-g', name: 'Lao G', tags: ['donquixote'] },
+
+  // Kuja
+  { id: 'sandersonia', name: 'Boa Sandersonia', aliases: ['Sandersonia'], tags: ['zoan'] },
+  { id: 'marigold', name: 'Boa Marigold', aliases: ['Marigold'], tags: ['zoan'] },
+
+  // East Blue
+  { id: 'kaya', name: 'Kaya', tags: ['east-blue'] },
+  { id: 'makino', name: 'Makino', tags: ['east-blue'] },
+  { id: 'genzo', name: 'Genzo', tags: ['east-blue'] },
+  { id: 'kuina', name: 'Kuina', tags: ['east-blue', 'epeiste'] },
+  { id: 'koshiro', name: 'Koshiro', tags: ['east-blue', 'epeiste'] },
+
+  // Dressrosa
+  { id: 'viola', name: 'Viola', aliases: ['Violet'], tags: ['paramecia'] },
+  { id: 'leo', name: 'Leo', tags: ['paramecia'] },
+
+  // Impel Down, Egghead et autres
+  { id: 'magellan', name: 'Magellan', tags: ['paramecia'] },
+  { id: 'hannyabal', name: 'Hannyabal', tags: [] },
+  { id: 'vegapunk', name: 'Vegapunk', aliases: ['Dr Vegapunk'], tags: ['paramecia'] },
 ]
+
+// Photos : adresses des images du wiki One Piece, générées par scripts/fetch-images.ts.
+// Une image indiquée à la main dans la fiche (champ image) reste prioritaire.
+for (const c of characters) c.image ??= (images as Record<string, string>)[c.id]
 
 export const characterById = new Map(characters.map((c) => [c.id, c]))
 

@@ -7,7 +7,8 @@ Jeu de quiz de fans sur l'univers de One Piece, à deux en ligne. Non officiel, 
 - **Hébergement** : GitHub Pages. Chaque envoi sur `main` relance la mise en ligne (`.github/workflows/deploy.yml`).
 - **Jeu à deux** : relais Cloudflare Workers + Durable Objects (offre gratuite), dans `server/`. L'hôte crée une partie avec un code, l'ami la rejoint par ce code ou par le lien `?join=CODE`. Côté site : `src/net/room.ts`.
 - **Adresse du relais** : `.env.production` (site en ligne) ; en local le site utilise `ws://localhost:8787`.
-- **Personnages** : `src/data/characters.ts`. Les images vont dans `public/images/personnages/`.
+- **Personnages** : `src/data/characters.ts` (fiches et critères).
+- **Photos** : affichées depuis le wiki One Piece (onepiece.fandom.com), rien n'est copié dans le dépôt. Les adresses sont dans `src/data/images.json`, générées par `npx tsx scripts/fetch-images.ts` (à relancer après avoir ajouté des personnages). Une image locale dans `public/images/personnages/` peut remplacer une photo via le champ `image` d'une fiche.
 
 ## Lancer en local
 
