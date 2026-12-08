@@ -2,45 +2,18 @@
 // et l'écrit dans src/data/images.json. Les images ne sont pas copiées : le site les affiche depuis le wiki.
 //
 // Lancer : npx tsx scripts/fetch-images.ts
-// Pour forcer une page du wiki précise, ajoute-la dans WIKI_TITLES ci-dessous.
+// Pour forcer une page du wiki précise, ajoute-la dans WIKI_TITLES (scripts/characters/config.ts).
+// Les personnages ajoutés par le pipeline (npm run persos) ont déjà leur image dans leur fiche.
 
 import { writeFileSync } from 'node:fs'
-import { characters } from '../src/data/characters'
+import { manualCharacters as characters } from '../src/data/characters'
+import { WIKI_TITLES } from './characters/config'
 
 const API = 'https://onepiece.fandom.com/api.php'
 const SIZE = 400 // plus grand côté des vignettes : net sur écran Retina, même recadré en carré
 
-// Personnages dont la page du wiki (en anglais) ne porte pas le même nom que chez nous.
-const WIKI_TITLES: Record<string, string> = {
-  enel: 'Enel',
-  brulee: 'Charlotte Brulee',
-  tamago: 'Tamago',
-  king: 'Alber',
-  queen: 'Queen',
-  jack: 'Jack',
-  morgan: 'Morgan',
-  kinemon: "Kin'emon",
-  'whos-who': "Who's-Who",
-  speed: 'Speed',
-  chu: 'Chew',
-  kong: 'Kong',
-  pell: 'Pell',
-  leo: 'Leo',
-  heat: 'Heat',
-  wire: 'Wire',
-  hack: 'Hack',
-  'mr-5': 'Gem',
-  'bon-clay': 'Bentham',
-  babe: 'Babe',
-  vegapunk: 'Vegapunk',
-  wolf: 'Sanjuan Wolf',
-  hatchan: 'Hatchan',
-  kiku: 'Kikunojo',
-  ryuma: 'Shimotsuki Ryuma',
-  't-bone': 'T Bone',
-  shirley: 'Shirley',
-  'little-oars': 'Little Oars Jr.',
-}
+// Personnages dont la page du wiki (en anglais) ne porte pas le même nom que chez nous :
+// voir WIKI_TITLES dans scripts/characters/config.ts (partagé avec le pipeline des personnages).
 
 interface Page {
   title: string

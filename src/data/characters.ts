@@ -4,6 +4,8 @@
 // puis ajoute image: 'images/personnages/luffy.webp'. Une URL complète marche aussi.
 
 import images from './images.json'
+import generated from './generated/characters.json'
+import type { GameEntry, Level } from './characterInfo'
 
 export type Tag =
   // Équipages et organisations
@@ -25,9 +27,11 @@ export interface Character {
   aliases?: string[] // autres noms acceptés dans la recherche
   tags: Tag[]
   image?: string
+  difficulty?: Level // facilité à reconnaître le personnage (fiche complète : data/personnages.json)
 }
 
-export const characters: Character[] = [
+// Personnages saisis à la main : leurs tags ont été vérifiés un par un et restent prioritaires.
+export const manualCharacters: Character[] = [
   // Équipage du Chapeau de paille
   { id: 'luffy', name: 'Monkey D. Luffy', aliases: ['Luffy', 'Chapeau de paille'], tags: ['chapeau', 'yonko', 'pire-generation', 'zoan', 'haki-rois', 'prime-1md', 'east-blue'] },
   { id: 'zoro', name: 'Roronoa Zoro', aliases: ['Zoro'], tags: ['chapeau', 'pire-generation', 'sans-fruit', 'epeiste', 'haki-rois', 'prime-1md', 'east-blue'] },
@@ -429,6 +433,26 @@ export const characters: Character[] = [
   { id: 'dalton', name: 'Dalton', tags: ['zoan'] },
   { id: 'kureha', name: 'Kureha', aliases: ['Dr Kureha'], tags: [] },
 ]
+
+// Base complète : les personnages saisis à la main, enrichis par le pipeline (scripts/characters/),
+// plus les personnages que le pipeline a ajoutés. Pour la mettre à jour : npm run persos -- --apply
+export const characters: Character[] = manualCharacters.map((c) => ({ ...c }))
+{
+  const byId = new Map(characters.map((c) => [c.id, c]))
+  for (const g of generated as GameEntry[]) {
+    const c = byId.get(g.id)
+    if (c) {
+      // Personnage déjà saisi : on garde son nom et ses tags, on ajoute le niveau et les autres orthographes.
+      c.difficulty = g.difficulty
+      const known = new Set([c.name, ...(c.aliases ?? [])].map(normalize))
+      const extra = [...new Set([g.name, ...g.aliases])].filter((a) => !known.has(normalize(a)))
+      if (extra.length) c.aliases = [...(c.aliases ?? []), ...extra]
+      c.image ??= g.image ?? undefined
+    } else {
+      characters.push({ id: g.id, name: g.name, aliases: g.aliases, tags: g.tags, image: g.image ?? undefined, difficulty: g.difficulty })
+    }
+  }
+}
 
 // Photos : adresses des images du wiki One Piece, générées par scripts/fetch-images.ts.
 // Une image indiquée à la main dans la fiche (champ image) reste prioritaire.
