@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { characterById } from '../src/data/characters'
-import { setSpoilerLimit, spoilerSafe } from '../src/core/spoiler'
+import { setSpoilerLimit, spoilerLimit, spoilerSafe } from '../src/core/spoiler'
+import { newGame } from '../src/games/morpion/engine'
 import { levelPool } from '../src/core/pool'
 import { answersOf } from '../src/core/criteria'
 import { newGrille } from '../src/games/grille/engine'
@@ -16,6 +17,21 @@ const ok = (id: string) => spoilerSafe(characterById.get(id)!)
 afterEach(() => setSpoilerLimit(null))
 
 describe('Anti-spoiler', () => {
+  it('le filtre commence au chapitre 100', () => {
+    setSpoilerLimit(20)
+    expect(spoilerLimit()).toBe(100)
+  })
+
+  it('les grilles et morpions se génèrent toujours au chapitre 100', { timeout: 60000 }, () => {
+    setSpoilerLimit(100)
+    for (const lvl of ['facile', 'normal', 'expert'] as const) {
+      for (let i = 0; i < 25; i++) {
+        expect(() => newGrille(null, lvl)).not.toThrow()
+        expect(() => newGame({ X: 'a', O: 'b' }, 'X', undefined, lvl)).not.toThrow()
+      }
+    }
+  })
+
   it('sans réglage, rien n’est filtré', () => {
     expect(levelPool('expert').some((c) => (c.hints?.chapter ?? 0) > 1000)).toBe(true)
   })

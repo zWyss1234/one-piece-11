@@ -91,12 +91,14 @@ export function answersFor(row: Tag, col: Tag): number {
  * MAX_HARD_CELLS n'en ont qu'une, et la grille entière se remplit avec 9 personnages différents.
  */
 /** `spoilers` : la grille doit pouvoir se remplir sans personnage apparu après le dernier chapitre lu. */
-export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal', spoilers = false): { rows: Tag[]; cols: Tag[] } {
+export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal', spoilers = false, relaxed = false): { rows: Tag[]; cols: Tag[] } {
   const pool = withoutSpoilers(characters, spoilers)
   // Ce qu'une case doit respecter pour ce niveau.
+  // Avec l'anti-spoiler, on ne compte que les personnages autorisés.
   const cellOk = (r: Tag, c: Tag) => {
-    const n = answersFor(r, c)
+    const n = spoilers ? countIn(pool, r, c) : answersFor(r, c)
     if (n < 1) return false
+    if (relaxed) return true
     if (level === 'facile') return countIn(known, r, c) >= 2
     if (level === 'expert') return n <= 4 && countIn(known, r, c) <= 2
     return true
@@ -118,13 +120,15 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
       if (cols.length === 3) break
     }
     if (cols.length < 3) continue
-    const hard = rows.flatMap((r) => cols.map((c) => answersFor(r, c))).filter((n) => n === 1).length
-    if (level !== 'expert' && hard > MAX_HARD_CELLS) continue
+    const hard = rows.flatMap((r) => cols.map((c) => (spoilers ? countIn(pool, r, c) : answersFor(r, c)))).filter((n) => n === 1).length
+    if (!relaxed && level !== 'expert' && hard > MAX_HARD_CELLS) continue
     // Chaque case a une réponse, mais il faut aussi pouvoir tout remplir avec 9 personnages différents.
     if (!gridSolution(rows, cols, pool)) continue
     // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
     return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }
+  // Tout début de l'histoire (anti-spoiler très tôt) : on assouplit le niveau avant de renoncer.
+  if (spoilers && !relaxed) return generateGrid(rand, level, spoilers, true)
   throw new Error('Impossible de générer une grille : la base de personnages est trop petite.')
 }
 

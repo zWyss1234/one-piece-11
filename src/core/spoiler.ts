@@ -7,11 +7,14 @@
 
 import type { Character } from '../data/characters'
 
+/** En dessous, trop peu de personnages pour composer des grilles : le filtre démarre à ce chapitre. */
+export const MIN_SPOILER_CHAPTER = 100
+
 let limit: number | null = null
 
 /** Réglé par l'application à partir des paramètres du joueur (null : pas de filtre). */
 export function setSpoilerLimit(chapter: number | null) {
-  limit = chapter && chapter > 0 ? Math.floor(chapter) : null
+  limit = chapter && chapter > 0 ? Math.max(MIN_SPOILER_CHAPTER, Math.floor(chapter)) : null
 }
 
 export const spoilerLimit = () => limit

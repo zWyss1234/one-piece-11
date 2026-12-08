@@ -3,6 +3,7 @@ import { updateProfile, type Settings as S } from '../core/profile'
 import { useProfile } from '../app/useProfile'
 import { play } from '../app/sound'
 import { characters } from '../data/characters'
+import { MIN_SPOILER_CHAPTER } from '../core/spoiler'
 
 /** Dernier chapitre connu dans la base (le plus récent où apparaît un personnage). */
 const LATEST = characters.reduce((m, c) => Math.max(m, c.hints?.chapter ?? 0), 0)
@@ -15,14 +16,15 @@ function SpoilerSetting() {
     <div className="setting">
       <label className="label" htmlFor="spoiler">Dernier chapitre lu</label>
       <div className="row-actions">
-        <input id="spoiler" className="spoiler-input" type="number" inputMode="numeric" min={1} max={2000} placeholder={`Ex. ${LATEST}`}
+        <input id="spoiler" className="spoiler-input" type="number" inputMode="numeric" min={MIN_SPOILER_CHAPTER} max={2000} placeholder={`Ex. ${LATEST}`}
           value={value ?? ''} onChange={(e) => { const n = parseInt(e.target.value, 10); set(Number.isFinite(n) && n > 0 ? Math.min(n, 2000) : null) }} />
         {value !== null && <button onClick={() => set(null)}>Tout montrer</button>}
       </div>
       <p className="muted small">
         {value === null
           ? 'Aucun filtre : tous les personnages peuvent sortir.'
-          : `Les parties au hasard ne montrent que les personnages apparus jusqu’au chapitre ${value}.`}{' '}
+          : `Les parties au hasard ne montrent que les personnages apparus jusqu’au chapitre ${Math.max(value, MIN_SPOILER_CHAPTER)}.`}{' '}
+        Le filtre commence au chapitre {MIN_SPOILER_CHAPTER} : avant, il y a trop peu de personnages pour composer les grilles.{' '}
         Les défis du jour ne sont pas filtrés (ils sont les mêmes pour tout le monde), un personnage dont on ne connaît pas le chapitre reste dans le jeu, et les critères décrivent la situation actuelle (un « Empereur » peut l’être devenu plus tard).
       </p>
     </div>
