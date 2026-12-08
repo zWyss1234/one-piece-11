@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { characterById, shortName } from '../../data/characters'
-import { CRITERIA } from '../morpion/engine'
+import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
 import { GUESSES, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
@@ -32,8 +32,8 @@ function saveDaily(s: GrilleState) {
   }
 }
 
-export default function Grille({ daily, onQuit, onRandom }: { daily: boolean; onQuit: () => void; onRandom: () => void }) {
-  const [state, setState] = useState<GrilleState>(() => (daily ? loadDaily() : newGrille(null)))
+export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { daily: boolean; level?: GridLevel; onQuit: () => void; onRandom: () => void }) {
+  const [state, setState] = useState<GrilleState>(() => (daily ? loadDaily() : newGrille(null, level)))
   const [pick, setPick] = useState<{ cell: number; query: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const over = isOver(state)
@@ -66,7 +66,7 @@ export default function Grille({ daily, onQuit, onRandom }: { daily: boolean; on
     <section className="morpion grille-solo">
       <div className="solo-head">
         <div>
-          <p className="label">{state.daily ? 'Grille du jour' : 'Grille au hasard'}</p>
+          <p className="label">{state.daily ? 'Grille du jour' : `Grille au hasard · ${GRID_LEVELS.find((l) => l.id === (state.level ?? 'normal'))?.label}`}</p>
           <p className="solo-score">{score(state)}<span>/9</span></p>
         </div>
         <div className="guesses" aria-label={`${state.guessesLeft} essais restants sur ${GUESSES}`}>
@@ -141,7 +141,7 @@ export default function Grille({ daily, onQuit, onRandom }: { daily: boolean; on
 
       <div className="game-actions">
         {over && <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>}
-        {over && !state.daily && <button onClick={() => { setState(newGrille(null)); setPick(null) }}>Nouvelle grille</button>}
+        {over && !state.daily && <button onClick={() => { setState(newGrille(null, state.level ?? 'normal')); setPick(null) }}>Nouvelle grille</button>}
         {over && state.daily && <button onClick={onRandom}>Grille au hasard</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
       </div>

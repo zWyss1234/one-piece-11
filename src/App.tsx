@@ -2,12 +2,32 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, type Message, type Status } from './net/room'
 import Morpion, { TURN_SECONDS } from './games/morpion/Morpion'
 import Grille from './games/grille/Grille'
-import { apply, newGame, rematch, type Action, type MorpionState, type Seat } from './games/morpion/engine'
+import { apply, GRID_LEVELS, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from './games/morpion/engine'
+import { DevineDuo, DevineSolo } from './games/devine/Devine'
+import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from './games/devine/engine'
+
+/** Partie à deux en cours : morpion ou « Devine le personnage ». */
+type DuoState = MorpionState | DevineState
+type DuoAction = Action | DevineAction
+type DuoGame = 'morpion' | 'devine'
+const isDevine = (s: DuoState): s is DevineState => 'game' in s && s.game === 'devine'
+/** Change à chaque nouvelle manche (nouvelle grille ou nouveau mystère). */
+const roundOf = (s: DuoState) => (isDevine(s) ? s.mysteryId : s.rows.join())
+
+function applyDuo(s: DuoState, a: DuoAction, by: Seat): DuoState {
+  if (isDevine(s)) return a.kind === 'play' ? s : applyDevine(s, a, by)
+  return a.kind === 'guess' ? s : apply(s, a, by)
+}
+const rematchDuo = (s: DuoState): DuoState => (isDevine(s) ? rematchDevine(s) : rematch(s))
+const readLevel = (): GridLevel => {
+  const v = safeGet('op11-level')
+  return v === 'facile' || v === 'expert' ? v : 'normal'
+}
 
 const MODES = [
   { title: 'Grille solo', text: 'Remplis les 9 cases avec 9 essais. Une nouvelle grille du jour chaque jour, la même pour tout le monde.', ready: true },
   { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.', ready: true },
-  { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Le premier qui trouve gagne.', ready: false },
+  { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Seul (perso du jour) ou à deux : le premier qui trouve gagne.', ready: true },
   { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.', ready: false },
 ]
 
@@ -22,12 +42,12 @@ const STATUS_TEXT: Record<Status, string> = {
 
 /** Ce que les deux navigateurs s'échangent pendant une partie. L'hôte fait foi : il applique les règles. */
 type GamePayload =
-  | { kind: 'state'; state: MorpionState; remainingMs: number | null }
-  | { kind: 'action'; action: Action }
+  | { kind: 'state'; state: DuoState; remainingMs: number | null }
+  | { kind: 'action'; action: DuoAction }
   | { kind: 'rematch' }
   | { kind: 'end' }
 
-type Mode = 'menu' | 'online' | 'local' | 'solo-daily' | 'solo-random'
+type Mode = 'menu' | 'online' | 'local' | 'solo-daily' | 'solo-random' | 'devine-daily' | 'devine-random'
 
 function readJoinCode(): string {
   return normalizeCode(new URLSearchParams(location.search).get('join') ?? '')
@@ -45,11 +65,16 @@ export default function App() {
   const [chat, setChat] = useState<Array<{ name: string; text: string }>>([])
   const [draft, setDraft] = useState('')
   const [copied, setCopied] = useState(false)
-  const [game, setGame] = useState<MorpionState | null>(null)
+  const [game, setGame] = useState<DuoState | null>(null)
+  const [level, setLevelState] = useState<GridLevel>(readLevel)
+  const setLevel = (l: GridLevel) => {
+    setLevelState(l)
+    safeSet('op11-level', l)
+  }
   const [deadline, setDeadline] = useState<number | null>(null)
 
   const roomRef = useRef<Room | null>(null)
-  const gameRef = useRef<MorpionState | null>(null)
+  const gameRef = useRef<DuoState | null>(null)
   const deadlineRef = useRef<number | null>(null)
 
   useEffect(() => () => roomRef.current?.leave(), [])
@@ -60,7 +85,7 @@ export default function App() {
   // --- État de la partie (côté hôte ou sur le même écran) -------------------------------
 
   /** L'hôte remplace l'état, relance le chrono si le tour a changé, et l'envoie à son ami. */
-  const commit = useCallback((next: MorpionState | null) => {
+  const commit = useCallback((next: DuoState | null) => {
     const prev = gameRef.current
     gameRef.current = next
     setGame(next)
@@ -70,7 +95,7 @@ export default function App() {
       roomRef.current?.send({ type: 'game', payload: { kind: 'end' } satisfies GamePayload })
       return
     }
-    if (!prev || prev.turnId !== next.turnId || prev.rows !== next.rows || next.winner) {
+    if (!prev || prev.turnId !== next.turnId || roundOf(prev) !== roundOf(next) || next.winner) {
       deadlineRef.current = next.winner ? null : Date.now() + TURN_SECONDS * 1000
       setDeadline(deadlineRef.current)
     }
@@ -79,10 +104,10 @@ export default function App() {
   }, [])
 
   const hostAct = useCallback(
-    (action: Action, by: Seat) => {
+    (action: DuoAction, by: Seat) => {
       const cur = gameRef.current
       if (!cur) return
-      const next = apply(cur, action, by)
+      const next = applyDuo(cur, action, by)
       if (next !== cur) commit(next)
     },
     [commit],
@@ -113,7 +138,7 @@ export default function App() {
     }
     // Hôte : l'ami joue toujours les ◯.
     if (p.kind === 'action') hostAct(p.action, 'O')
-    if (p.kind === 'rematch' && gameRef.current?.winner) commit(rematch(gameRef.current))
+    if (p.kind === 'rematch' && gameRef.current?.winner) commit(rematchDuo(gameRef.current))
   }
 
   function connect(make: (events: Parameters<typeof Room.host>[0]) => Room) {
@@ -155,19 +180,23 @@ export default function App() {
     history.replaceState(null, '', location.pathname)
   }
 
-  function startOnline() {
-    commit(newGame({ X: myName, O: friend || 'Ton ami' }, Math.random() < 0.5 ? 'X' : 'O'))
+  function startOnline(kind: DuoGame) {
+    const names = { X: myName, O: friend || 'Ton ami' }
+    const starter = Math.random() < 0.5 ? 'X' : 'O'
+    commit(kind === 'devine' ? newDevine(names, starter, level) : newGame(names, starter, undefined, level))
   }
 
-  function startLocal() {
+  function startLocal(kind: DuoGame) {
     safeSet('op11-name', name.trim())
     safeSet('op11-name2', name2.trim())
     setMode('local')
-    commit(newGame({ X: myName, O: name2.trim() || 'Joueur 2' }, Math.random() < 0.5 ? 'X' : 'O'))
+    const names = { X: myName, O: name2.trim() || 'Joueur 2' }
+    const starter = Math.random() < 0.5 ? 'X' : 'O'
+    commit(kind === 'devine' ? newDevine(names, starter, level) : newGame(names, starter, undefined, level))
   }
 
   // Actions venant de l'écran de jeu.
-  function onAction(action: Action) {
+  function onAction(action: DuoAction) {
     const cur = gameRef.current
     if (!cur) return
     if (isHost) hostAct(action, cur.turn) // sur le même écran, c'est le joueur dont c'est le tour
@@ -176,7 +205,7 @@ export default function App() {
 
   function onRematch() {
     if (isHost) {
-      if (gameRef.current) commit(rematch(gameRef.current))
+      if (gameRef.current) commit(rematchDuo(gameRef.current))
     } else room?.send({ type: 'game', payload: { kind: 'rematch' } satisfies GamePayload })
   }
 
@@ -216,7 +245,19 @@ export default function App() {
           <h1>One Piece 11</h1>
           <p className="sub">Partie solo</p>
         </header>
-        <Grille key={mode} daily={mode === 'solo-daily'} onQuit={() => setMode('menu')} onRandom={() => setMode('solo-random')} />
+        <Grille key={mode} daily={mode === 'solo-daily'} level={level} onQuit={() => setMode('menu')} onRandom={() => setMode('solo-random')} />
+      </main>
+    )
+  }
+
+  if (mode === 'devine-daily' || mode === 'devine-random') {
+    return (
+      <main className="page page-game">
+        <header className="hero hero-small">
+          <h1>One Piece 11</h1>
+          <p className="sub">Devine le personnage</p>
+        </header>
+        <DevineSolo key={mode} daily={mode === 'devine-daily'} level={level} onQuit={() => setMode('menu')} onRandom={() => setMode('devine-random')} />
       </main>
     )
   }
@@ -228,14 +269,18 @@ export default function App() {
           <h1>One Piece 11</h1>
           {mode === 'online' && room && <p className="sub">Partie {room.code} · avec {friend || 'ton ami'}</p>}
         </header>
-        <Morpion
-          state={game}
-          mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']}
-          deadline={deadline}
-          onAction={onAction}
-          onRematch={onRematch}
-          onQuit={onQuitGame}
-        />
+        {isDevine(game) ? (
+          <DevineDuo state={game} mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']} deadline={deadline} onAction={onAction} onRematch={onRematch} onQuit={onQuitGame} />
+        ) : (
+          <Morpion
+            state={game}
+            mySeats={mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']}
+            deadline={deadline}
+            onAction={onAction}
+            onRematch={onRematch}
+            onQuit={onQuitGame}
+          />
+        )}
         {mode === 'online' && <Chat chat={chat} draft={draft} setDraft={setDraft} onSend={sendChat} />}
       </main>
     )
@@ -250,14 +295,33 @@ export default function App() {
       </header>
 
       {mode === 'menu' && (
+        <div className="level-picker">
+          <p className="label" id="level-label">Niveau des parties au hasard et à deux</p>
+          <div className="segmented" role="group" aria-labelledby="level-label">
+            {GRID_LEVELS.map((l) => (
+              <button key={l.id} aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>{l.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {mode === 'menu' && (
         <section className="card solo-card">
           <div>
             <h2>Jouer seul</h2>
-            <p>Remplis la grille avec 9 essais, puis compare ton score avec ton ami.</p>
+            <p>Remplis la grille avec 9 essais, ou trouve le personnage mystère en 8 essais. Puis compare ton score avec ton ami.</p>
           </div>
-          <div className="solo-buttons">
-            <button className="primary" onClick={() => setMode('solo-daily')}>Grille du jour</button>
-            <button onClick={() => setMode('solo-random')}>Grille au hasard</button>
+          <div className="solo-group">
+            <p className="label">Grille</p>
+            <div className="solo-buttons">
+              <button className="primary" onClick={() => setMode('solo-daily')}>Grille du jour</button>
+              <button onClick={() => setMode('solo-random')}>Au hasard</button>
+            </div>
+            <p className="label">Devine le personnage</p>
+            <div className="solo-buttons">
+              <button className="primary" onClick={() => setMode('devine-daily')}>Perso du jour</button>
+              <button onClick={() => setMode('devine-random')}>Au hasard</button>
+            </div>
           </div>
         </section>
       )}
@@ -307,14 +371,15 @@ export default function App() {
           <details className="local">
             <summary>Ou jouer à deux sur le même écran</summary>
             <form
-              className="join"
+              className="join local-form"
               onSubmit={(e) => {
                 e.preventDefault()
-                startLocal()
+                startLocal('morpion')
               }}
             >
               <input value={name2} maxLength={20} placeholder="Pseudo du joueur 2" aria-label="Pseudo du joueur 2" onChange={(e) => setName2(e.target.value)} />
-              <button className="primary">Jouer au morpion</button>
+              <button className="primary">Morpion</button>
+              <button type="button" onClick={() => startLocal('devine')}>Devine le perso</button>
             </form>
           </details>
         </section>
@@ -348,7 +413,10 @@ export default function App() {
           {status === 'connected' && (
             <div className="start">
               {room.role === 'host' ? (
-                <button className="primary big" onClick={startOnline}>Lancer le morpion</button>
+                <div className="solo-buttons">
+                  <button className="primary big" onClick={() => startOnline('morpion')}>Lancer le morpion</button>
+                  <button className="big" onClick={() => startOnline('devine')}>Lancer Devine le perso</button>
+                </div>
               ) : (
                 <p className="muted">{friend || "L'hôte"} va lancer la partie…</p>
               )}

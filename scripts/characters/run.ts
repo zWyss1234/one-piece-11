@@ -10,13 +10,14 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { manualCharacters, normalize, type Tag } from '../../src/data/characters'
-import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, IGNORED_WIKI_TAGS, LEVELS, MIN_PER_SAGA, PREFILTER, RACES, SAGAS, TARGET, WIKI_TITLES } from './config'
+import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, IGNORED_WIKI_TAGS, LEVELS, MIN_PER_SAGA, MIN_PER_TAG, PREFILTER, RACES, SAGAS, TAG_POOLS, TARGET, WIKI_TITLES } from './config'
 import { options, stats } from './http'
 import { clean, dedupe, nativeKey, parseAge, parseBounty, parseFirstChapter, parseFruits, parseHeight, parseNicknames, parseOrigin, parseParams, splitList } from './parse'
 import { fetchAniList, type AniCharacter } from './sources/anilist'
-import { fetchCharacterList, fetchChapterArcs, fetchPages, pageUrl, resolveTitles, type WikiData } from './sources/wiki'
+import { fetchCategoryMembers, fetchCharacterList, fetchChapterArcs, fetchPages, pageUrl, resolveTitles, type WikiData } from './sources/wiki'
 import { fetchWorldTop100 } from './sources/wt100'
 import type { GameEntry, GeneratedCharacter, Level } from './types'
+import { hintsOf } from '../../src/data/characterInfo'
 
 const args = process.argv.slice(2)
 const APPLY = args.includes('--apply')
@@ -139,7 +140,10 @@ const pre = [...lenOf.keys()]
   .filter((t) => !EXCLUDE[t])
   .map((title) => ({ title, s: 0.5 * popularity(title) + 0.5 * pLen(title) }))
   .sort((a, b) => b.s - a.s)
-const toFetch = dedupe([...pre.slice(0, PREFILTER).map((p) => p.title), ...manualByTitle.keys()])
+// Membres des groupes trop peu fournis dans le jeu (équipage de Kid, Germa…) : voir TAG_POOLS.
+const poolTitles: string[] = []
+for (const cats of Object.values(TAG_POOLS)) for (const cat of cats ?? []) poolTitles.push(...(await fetchCategoryMembers(cat)))
+const toFetch = dedupe([...pre.slice(0, PREFILTER).map((p) => p.title), ...manualByTitle.keys(), ...poolTitles.filter((t) => !EXCLUDE[t])])
 log(`Wiki : ${toFetch.length} fiches complètes…`)
 const pages = await fetchPages(toFetch)
 
@@ -249,6 +253,32 @@ function frenchName(fr: string | null): string | null {
 
 const latin = (s: string) => /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}'’-]+$/u.test(s)
 
+/** Tags de grille déduits du wiki : catégories, affiliations, fruit, origine, prime. */
+function deriveTags(c: Candidate): Tag[] {
+  const p = c.params
+  const manual = manualByTitle.get(c.title)
+  const aff = splitList(p.get('affiliation'))
+  const fruits = parseFruits(p)
+  const origin = parseOrigin(p.get('origin'))
+  const tags: Tag[] = []
+  for (const cat of c.wiki.categories) for (const [re, tag] of CATEGORY_TAGS) if (re.test(cat)) tags.push(tag)
+  for (const item of [...aff.current, ...aff.former]) {
+    for (const [prefix, tag] of AFFILIATION_TAGS) if (item.toLowerCase().startsWith(prefix.toLowerCase())) tags.push(tag)
+  }
+  for (const f of fruits) {
+    if (f.type === 'Paramecia') tags.push('paramecia')
+    else if (f.type === 'Logia') tags.push('logia')
+    else if (f.type?.startsWith('Zoan')) tags.push('zoan')
+  }
+  if (origin.sea === 'East Blue') tags.push('east-blue')
+  if (/wano/i.test(origin.place ?? '')) tags.push('wano')
+  if ((c.bounty ?? 0) >= 1_000_000_000) tags.push('prime-1md')
+  // « Sans fruit » n'est jamais déduit : l'absence de fruit dans l'infobox ne prouve rien.
+  if (manual?.tags.includes('sans-fruit') && fruits.length === 0) tags.push('sans-fruit')
+
+  return dedupe(tags)
+}
+
 function build(c: Candidate): GeneratedCharacter {
   const p = c.params
   const ani = aniByTitle.get(c.title)
@@ -281,21 +311,7 @@ function build(c: Candidate): GeneratedCharacter {
   const origin = parseOrigin(p.get('origin'))
   const arc = arcs.get(c.firstChapter!)
 
-  const tags: Tag[] = []
-  for (const cat of c.wiki.categories) for (const [re, tag] of CATEGORY_TAGS) if (re.test(cat)) tags.push(tag)
-  for (const item of [...aff.current, ...aff.former]) {
-    for (const [prefix, tag] of AFFILIATION_TAGS) if (item.toLowerCase().startsWith(prefix.toLowerCase())) tags.push(tag)
-  }
-  for (const f of fruits) {
-    if (f.type === 'Paramecia') tags.push('paramecia')
-    else if (f.type === 'Logia') tags.push('logia')
-    else if (f.type?.startsWith('Zoan')) tags.push('zoan')
-  }
-  if (origin.sea === 'East Blue') tags.push('east-blue')
-  if (/wano/i.test(origin.place ?? '')) tags.push('wano')
-  if ((c.bounty ?? 0) >= 1_000_000_000) tags.push('prime-1md')
-  // « Sans fruit » n'est jamais déduit : l'absence de fruit dans l'infobox ne prouve rien.
-  if (manual?.tags.includes('sans-fruit') && fruits.length === 0) tags.push('sans-fruit')
+  const tags = deriveTags(c)
 
   const sources = [pageUrl(c.title)]
   if (c.wiki.frTitle) sources.push(`https://onepiece.fandom.com/fr/wiki/${encodeURIComponent(c.wiki.frTitle.replace(/ /g, '_'))}`)
@@ -334,7 +350,7 @@ function build(c: Candidate): GeneratedCharacter {
       worldTop100Rank: wt?.rank ?? null,
       worldTop100Votes: wt?.votes ?? null,
     },
-    tags: dedupe(tags),
+    tags,
     image: c.wiki.image,
     sources,
     updatedAt: today,
@@ -342,6 +358,26 @@ function build(c: Candidate): GeneratedCharacter {
 }
 
 const result = selected.map(build)
+
+// Critères trop rares : on complète avec les membres canon les mieux classés (hors des 300).
+const extras: string[] = []
+{
+  const count = (tag: Tag) =>
+    manualCharacters.filter((m) => m.tags.includes(tag)).length + result.filter((r) => !manualByTitle.has(r.wikiTitle) && r.tags.includes(tag)).length
+  const inGame = new Set([...result.map((r) => r.wikiTitle), ...manualByTitle.keys()])
+  for (const tag of Object.keys(TAG_POOLS) as Tag[]) {
+    const pool = ranked.filter((c) => !inGame.has(c.title) && c.wiki.image && deriveTags(c).includes(tag))
+    for (const c of pool) {
+      if (count(tag) >= MIN_PER_TAG) break
+      const minRecog = (l: Level) => Math.min(...selected.filter((s) => levelOf.get(s.title) === l).map((s) => recog(s.title)))
+      levelOf.set(c.title, LEVELS.map(([l]) => l).find((l) => recog(c.title) >= minRecog(l)) ?? 'expert')
+      result.push(build(c))
+      inGame.add(c.title)
+      extras.push(`${c.title} (${tag})`)
+    }
+    if (count(tag) < MIN_PER_TAG) warn(`Critère « ${tag} » : seulement ${count(tag)} personnages, pas assez de candidats canon`)
+  }
+}
 
 // Un alias qui est le nom d'un autre personnage (Yamato s'est fait appeler « Kozuki Oden ») sèmerait
 // la confusion dans la recherche : on le retire.
@@ -431,6 +467,9 @@ const md: string[] = [
   '|---|---|---|---|---|---|---|---|---|',
   ...result.map((r, i) => `| ${i + 1} | ${r.name}${manualByTitle.has(r.wikiTitle) ? '' : ' 🆕'} | ${r.difficulty} | ${r.popularity.score} | ${r.popularity.anilistFavourites ?? '—'} | ${r.popularity.worldTop100Rank ?? '—'} | ch. ${r.firstAppearance.chapter} (${r.firstAppearance.arc ?? '?'}) | ${r.devilFruit.fruits.map((f) => f.type ?? '?').join(', ') || r.devilFruit.status} | ${r.bounty.amount?.toLocaleString('fr-FR') ?? '—'} |`),
   '',
+  `## Ajoutés pour compléter des critères rares (${extras.length}, hors des ${target})`,
+  extras.join(', ') || '—',
+  '',
   `## Changements depuis le dernier fichier (${previous.length} personnages)`,
   `- ajoutés (${addedSincePrevious.length}) : ${addedSincePrevious.join(', ') || '—'}`,
   `- retirés (${removedSincePrevious.length}) : ${removedSincePrevious.join(', ') || '—'}`,
@@ -462,7 +501,7 @@ writeFileSync(new URL('personnages-simulation.json', REPORT_DIR), JSON.stringify
 if (APPLY) {
   mkdirSync(new URL('.', OUT_JSON), { recursive: true })
   writeFileSync(OUT_JSON, JSON.stringify(result, null, 1) + '\n')
-  const game: GameEntry[] = result.map((r) => ({ id: r.id, name: r.name, aliases: r.aliases, tags: r.tags, image: r.image, difficulty: r.difficulty }))
+  const game: GameEntry[] = result.map((r) => ({ id: r.id, name: r.name, aliases: r.aliases, tags: r.tags, image: r.image, difficulty: r.difficulty, hints: hintsOf(r) }))
   writeFileSync(OUT_GAME, JSON.stringify(game) + '\n')
 }
 

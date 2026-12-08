@@ -5,7 +5,7 @@
 
 import images from './images.json'
 import generated from './generated/characters.json'
-import type { GameEntry, Level } from './characterInfo'
+import type { GameEntry, Hints, Level } from './characterInfo'
 
 export type Tag =
   // Équipages et organisations
@@ -28,6 +28,7 @@ export interface Character {
   tags: Tag[]
   image?: string
   difficulty?: Level // facilité à reconnaître le personnage (fiche complète : data/personnages.json)
+  hints?: Hints // indices du mode « Devine le personnage »
 }
 
 // Personnages saisis à la main : leurs tags ont été vérifiés un par un et restent prioritaires.
@@ -444,12 +445,13 @@ export const characters: Character[] = manualCharacters.map((c) => ({ ...c }))
     if (c) {
       // Personnage déjà saisi : on garde son nom et ses tags, on ajoute le niveau et les autres orthographes.
       c.difficulty = g.difficulty
+      c.hints = g.hints
       const known = new Set([c.name, ...(c.aliases ?? [])].map(normalize))
       const extra = [...new Set([g.name, ...g.aliases])].filter((a) => !known.has(normalize(a)))
       if (extra.length) c.aliases = [...(c.aliases ?? []), ...extra]
       c.image ??= g.image ?? undefined
     } else {
-      characters.push({ id: g.id, name: g.name, aliases: g.aliases, tags: g.tags, image: g.image ?? undefined, difficulty: g.difficulty })
+      characters.push({ id: g.id, name: g.name, aliases: g.aliases, tags: g.tags, image: g.image ?? undefined, difficulty: g.difficulty, hints: g.hints })
     }
   }
 }

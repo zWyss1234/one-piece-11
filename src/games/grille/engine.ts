@@ -3,7 +3,7 @@
 
 import type { Tag } from '../../data/characters'
 import { characterById } from '../../data/characters'
-import { generateGrid, matches, seededRandom } from '../morpion/engine'
+import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
 
 export const GUESSES = 9
 
@@ -16,6 +16,7 @@ export interface GrilleState {
   wrong: number[] // cases où une mauvaise réponse a été donnée (pour le partage)
   last: { ok: boolean; cell: number; characterId: string } | null
   daily: string | null // date de la grille du jour (AAAA-MM-JJ), ou null pour une grille au hasard
+  level?: GridLevel // grille au hasard : son niveau (la grille du jour est toujours « normal »)
 }
 
 /** Date locale du jour, au format AAAA-MM-JJ. */
@@ -25,9 +26,9 @@ export function todayKey(now = new Date()): string {
   return `${now.getFullYear()}-${m}-${d}`
 }
 
-export function newGrille(daily: string | null): GrilleState {
-  const { rows, cols } = generateGrid(daily ? seededRandom(`one-piece-11:${daily}`) : Math.random)
-  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily }
+export function newGrille(daily: string | null, level: GridLevel = 'normal'): GrilleState {
+  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level)
+  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level }
 }
 
 export function isOver(s: GrilleState): boolean {

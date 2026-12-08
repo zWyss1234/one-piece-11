@@ -1,6 +1,19 @@
 # One Piece 11
 
-Jeu de quiz de fans sur l'univers de One Piece, à deux en ligne. Non officiel, sans but commercial.
+Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non officiel, sans but commercial.
+
+## Modes de jeu
+
+- **Grille solo** (`src/games/grille/`) : 9 cases à remplir en 9 essais. Il y a une grille du jour, la même pour tout le monde, et des grilles au hasard.
+- **Morpion à critères** (`src/games/morpion/`) : à deux, en ligne ou sur le même écran, avec 45 s par tour.
+- **Devine le personnage** (`src/games/devine/`) : un personnage mystère à trouver.
+  - Chaque proposition donne des indices : genre, groupe, fruit, Haki, prime, taille, mer d'origine et arc d'apparition.
+  - Chaque indice est vert (identique), orange (proche), rouge (différent) ou gris (inconnu). Une flèche indique si le mystère est au-dessus ou en dessous.
+  - En solo, on a 8 essais, avec un perso du jour ou au hasard. À deux, on joue chacun son tour : le premier qui trouve gagne, et après 20 propositions c'est match nul.
+- **Niveau** (Facile, Normal ou Expert), choisi dans le menu. Il vaut pour les parties au hasard et à deux ; le jour reste toujours en Normal.
+  - **Grilles en Facile** : chaque case a au moins 2 réponses parmi les persos connus.
+  - **Grilles en Expert** : chaque case a au plus 4 réponses.
+  - **Devine le personnage** : le mystère est un perso connu en Facile et un perso pointu en Expert.
 
 ## Infrastructure (gratuite)
 
@@ -53,6 +66,8 @@ cd server && npm install && npx wrangler dev   # le relais, sur le port 8787
 - **Dans le jeu** (`src/data/characters.ts`) :
   - Les 283 personnages saisis à la main gardent leur nom et leurs tags vérifiés ; ils reçoivent en plus le niveau et les autres orthographes.
   - Les nouveaux reçoivent des tags déduits des catégories et affiliations du wiki.
+  - Un critère qui a moins de 10 personnages est complété par les membres canon du groupe (`TAG_POOLS`), en plus des 300.
+  - La version allégée contient aussi les indices de « Devine le personnage ».
   - Les réglages sont dans `scripts/characters/config.ts`.
 
 ## Tester l'écran de jeu avec des données extrêmes

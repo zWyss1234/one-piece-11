@@ -107,6 +107,12 @@ export async function fetchCharacterList(): Promise<CharacterEntry[]> {
   return [...out.values()]
 }
 
+/** Pages d'une catégorie (espace principal seulement). */
+export async function fetchCategoryMembers(category: string): Promise<string[]> {
+  const r = await query({ generator: 'categorymembers', gcmtitle: `Category:${category}`, gcmnamespace: '0', gcmlimit: '500', prop: 'info' })
+  return r.pages.filter((p) => !p.missing).map((p) => p.title)
+}
+
 /** Suit les redirections : « Bon Kurei » → « Bentham ». Les titres inexistants sont absents du résultat. */
 export async function resolveTitles(titles: string[]): Promise<Map<string, { title: string; length: number }>> {
   const pages = await batched(titles, async (batch) => byRequestedTitle(batch, await query({ titles: batch.join('|'), redirects: '1', prop: 'info' })))

@@ -48,5 +48,34 @@ export interface GeneratedCharacter {
   updatedAt: string
 }
 
+/** Indices du mode « Devine le personnage ». null = inconnu. */
+export interface Hints {
+  gender: 'homme' | 'femme' | null
+  height: number | null
+  bounty: number | null
+  fruit: string | null // type de fruit, « Aucun », ou null si inconnu
+  haki: ('observation' | 'armement' | 'rois')[] | null // null : aucun Haki connu
+  sea: string | null
+  chapter: number | null
+  arc: string | null
+  saga: string | null
+}
+
 /** Ce que le site charge (src/data/generated/characters.json) : le strict nécessaire pour jouer. */
-export type GameEntry = Pick<GeneratedCharacter, 'id' | 'name' | 'aliases' | 'tags' | 'image' | 'difficulty'>
+export type GameEntry = Pick<GeneratedCharacter, 'id' | 'name' | 'aliases' | 'tags' | 'image' | 'difficulty'> & { hints: Hints }
+
+export function hintsOf(g: GeneratedCharacter): Hints {
+  const fruit =
+    g.devilFruit.status === 'oui' ? (g.devilFruit.fruits[0]?.type ?? 'Type inconnu') : g.devilFruit.status === 'aucun' ? 'Aucun' : null
+  return {
+    gender: g.gender,
+    height: g.height,
+    bounty: g.bounty.amount,
+    fruit,
+    haki: g.haki.status === 'oui' ? g.haki.types : null,
+    sea: g.origin.sea,
+    chapter: g.firstAppearance.chapter,
+    arc: g.firstAppearance.arc,
+    saga: g.firstAppearance.saga,
+  }
+}

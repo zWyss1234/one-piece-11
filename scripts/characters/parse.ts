@@ -78,8 +78,14 @@ export const dedupe = <T>(xs: T[]) => [...new Set(xs)]
 /** Valeur actuelle d'un champ à plusieurs lignes (âge, taille) : après l'ellipse si précisé, sinon la dernière. */
 function latestLine(value: string | undefined): string | null {
   if (!value) return null
-  const lines = clean(value).split(/\n|;/).map((l) => l.trim()).filter((l) => /\d/.test(l))
+  const all = clean(value).split(/\n|;/).map((l) => l.replace(/^[*#:\s]+/, '').trim()).filter((l) => /\d/.test(l))
+  // Les valeurs d'enfance ou de flashback ne sont pas l'âge ou la taille actuels.
+  const adult = all.filter((l) => !/child|young|kid\b|teen|flashback|years? ago|past|baby|infant|birth/i.test(l))
+  const lines = adult.length ? adult : all
   if (lines.length === 0) return null
+  // « 199 cm (age 39) / 132 cm (age 13) » : on prend la valeur au plus grand âge.
+  const aged = lines.filter((l) => /\(age \d+\)/.test(l))
+  if (aged.length) return aged.reduce((best, l) => (Number(l.match(/\(age (\d+)\)/)![1]) > Number(best.match(/\(age (\d+)\)/)![1]) ? l : best))
   return lines.find((l) => /post-timeskip|after timeskip|after the timeskip/i.test(l)) ?? lines[lines.length - 1]
 }
 

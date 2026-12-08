@@ -203,3 +203,24 @@ export const AFFILIATION_TAGS: [string, Tag][] = [
  * pas l'équipage du Chapeau de paille lui-même.
  */
 export const IGNORED_WIKI_TAGS: Record<string, Tag[]> = { vivi: ['chapeau'] }
+
+/**
+ * Un critère de grille doit avoir au moins MIN_PER_TAG personnages, sinon il ne sort presque jamais.
+ * Pour les critères en dessous, on ajoute (hors des 300) les membres canon les mieux classés de ces catégories.
+ */
+export const MIN_PER_TAG = 10
+export const TAG_POOLS: Partial<Record<Tag, string[]>> = {
+  kid: ['Kid Pirates'],
+  heart: ['Heart Pirates'],
+  vinsmoke: ['Germa 66', 'Vinsmoke Family'],
+  geant: ['Giants', 'Giant Warrior Pirates', 'New Giant Warrior Pirates'],
+  'cross-guild': ['Cross Guild'],
+  soleil: ['Sun Pirates'],
+  roux: ['Red Hair Pirates', 'Red Hair Pirates Senior Officers'],
+  mink: ['Mink Tribe'],
+  rocks: ['Rocks Pirates'],
+  cp9: ['CP9'],
+  yonko: ['Four Emperors'],
+  'grande-flotte': ['Straw Hat Grand Fleet'],
+  corsaire: ['Seven Warlords of the Sea'],
+}

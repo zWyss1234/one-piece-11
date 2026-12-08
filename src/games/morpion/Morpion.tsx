@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useCountdown } from '../../components/useCountdown'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, type Action, type MorpionState, type Seat } from './engine'
 import Photo from '../../components/Photo'
@@ -156,15 +157,4 @@ function LastEventText({ state, who }: { state: MorpionState; who: (s: Seat) => 
     case 'timeout':
       return <p className="last muted">Temps écoulé pour {name}.</p>
   }
-}
-
-function useCountdown(deadline: number | null): number | null {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (deadline === null) return
-    const t = window.setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(t)
-  }, [deadline])
-  if (deadline === null) return null
-  return Math.max(0, Math.ceil((deadline - now) / 1000))
 }

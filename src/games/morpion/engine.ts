@@ -45,6 +45,22 @@ const FRUIT_TAGS: Tag[] = ['paramecia', 'zoan', 'logia', 'sans-fruit']
 const BROAD_TAGS: Tag[] = ['haki-rois', 'prime-1md', 'paramecia', 'sans-fruit']
 const MAX_HARD_CELLS = 2 // cases n'ayant qu'une seule bonne réponse
 
+/**
+ * Niveau d'une grille.
+ * - facile : chaque case a au moins 2 réponses parmi les personnages connus (niveaux facile et moyen).
+ * - normal : la grille habituelle.
+ * - expert : chaque case a au plus 4 réponses, et peu parmi les personnages connus.
+ * Toute bonne réponse reste acceptée, quel que soit son niveau.
+ */
+export type GridLevel = 'facile' | 'normal' | 'expert'
+export const GRID_LEVELS: { id: GridLevel; label: string }[] = [
+  { id: 'facile', label: 'Facile' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'expert', label: 'Expert' },
+]
+const known = characters.filter((c) => c.difficulty === 'facile' || c.difficulty === 'moyen')
+const countIn = (pool: typeof characters, row: Tag, col: Tag) => pool.filter((c) => c.tags.includes(row) && c.tags.includes(col)).length
+
 export type Seat = 'X' | 'O'
 export const other = (s: Seat): Seat => (s === 'X' ? 'O' : 'X')
 
@@ -59,6 +75,7 @@ export type LastEvent =
   | { kind: 'pass' | 'timeout'; by: Seat }
 
 export interface MorpionState {
+  level?: GridLevel
   rows: Tag[]
   cols: Tag[]
   cells: Cell[]
@@ -116,14 +133,22 @@ function shuffle<T>(list: T[], rand: Rand): T[] {
 }
 
 /** Tire 3 critères en ligne et 3 en colonne : chaque case a au moins une bonne réponse, et au plus MAX_HARD_CELLS n'en ont qu'une. */
-export function generateGrid(rand: Rand = Math.random): { rows: Tag[]; cols: Tag[] } {
+export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal'): { rows: Tag[]; cols: Tag[] } {
+  // Ce qu'une case doit respecter pour ce niveau.
+  const cellOk = (r: Tag, c: Tag) => {
+    const n = answersFor(r, c)
+    if (n < 1) return false
+    if (level === 'facile') return countIn(known, r, c) >= 2
+    if (level === 'expert') return n <= 4 && countIn(known, r, c) <= 2
+    return true
+  }
   const all = Object.keys(CRITERIA) as Tag[]
   const count = (list: Tag[], among: Tag[]) => list.filter((t) => among.includes(t)).length
   for (let attempt = 0; attempt < 5000; attempt++) {
     // On tire 3 critères, puis on cherche ceux qui croisent bien les trois.
     const rows = shuffle(all, rand).slice(0, 3)
     if (count(rows, FRUIT_TAGS) > 1 || count(rows, BROAD_TAGS) > 1) continue
-    const candidates = shuffle(all.filter((t) => !rows.includes(t) && rows.every((r) => answersFor(r, t) >= 1)), rand)
+    const candidates = shuffle(all.filter((t) => !rows.includes(t) && rows.every((r) => cellOk(r, t))), rand)
     const cols: Tag[] = []
     for (const t of candidates) {
       const grid = [...rows, ...cols]
@@ -135,7 +160,7 @@ export function generateGrid(rand: Rand = Math.random): { rows: Tag[]; cols: Tag
     }
     if (cols.length < 3) continue
     const hard = rows.flatMap((r) => cols.map((c) => answersFor(r, c))).filter((n) => n === 1).length
-    if (hard > MAX_HARD_CELLS) continue
+    if (level !== 'expert' && hard > MAX_HARD_CELLS) continue
     // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
     return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }
@@ -156,9 +181,10 @@ function findWinner(cells: Cell[]): { winner: Seat; line: number[] } | null {
   return null
 }
 
-export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }): MorpionState {
-  const { rows, cols } = generateGrid()
+export function newGame(names: Record<Seat, string>, starter: Seat, score: Record<Seat, number> = { X: 0, O: 0 }, level: GridLevel = 'normal'): MorpionState {
+  const { rows, cols } = generateGrid(Math.random, level)
   return {
+    level,
     rows,
     cols,
     cells: Array.from({ length: 9 }, () => ({ owner: null })),
@@ -176,7 +202,7 @@ export function newGame(names: Record<Seat, string>, starter: Seat, score: Recor
 
 /** Partie suivante : nouvelle grille, l'autre joueur commence, le score est conservé. */
 export function rematch(state: MorpionState): MorpionState {
-  return newGame(state.names, other(state.starter), state.score)
+  return newGame(state.names, other(state.starter), state.score, state.level ?? 'normal')
 }
 
 /** Applique l'action d'un joueur. Renvoie l'état inchangé si l'action n'est pas permise. */

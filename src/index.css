@@ -273,3 +273,46 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .pip.on { background: var(--accent); }
 .cell.owned.solo-found { box-shadow: inset 0 0 0 2px var(--green); }
 .center { text-align: center; }
+
+/* --- Devine le personnage ---------------------------------------------- */
+.devine { max-width: 640px; margin: 0 auto; }
+.devine-search { border-color: var(--line); margin-bottom: 12px; }
+.guess-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.guess { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; animation: rise-in 220ms var(--ease-out); }
+.guess-found { border-color: var(--green); }
+.guess-who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0; }
+.guess-photo { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; font-size: 13px; }
+.guess-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; flex: 1; }
+.guess-by { font-weight: 800; flex-shrink: 0; }
+.guess-by.seat-X { color: var(--red); }
+.guess-by.seat-O { color: var(--blue); }
+.guess-win { margin: 0; color: var(--green); font-weight: 700; }
+.clues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.clue { border-radius: 8px; padding: 6px 8px; border: 1px solid transparent; min-width: 0; }
+.clue-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.clue-value { display: block; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.clue-arrow { font-size: 15px; }
+.clue-ok { background: rgba(70, 180, 110, .22); border-color: rgba(70, 180, 110, .6); }
+.clue-near { background: rgba(232, 168, 56, .2); border-color: rgba(232, 168, 56, .6); }
+.clue-no { background: rgba(224, 83, 61, .16); border-color: rgba(224, 83, 61, .45); }
+.clue-unknown { background: var(--bg-2); border-color: var(--line); color: var(--muted); }
+.legend { font-size: 12px; text-align: center; margin: 10px 0 0; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; border: 1px solid transparent; }
+.reveal { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 12px; animation: rise-in 260ms var(--ease-out); }
+.reveal-photo { width: 64px; height: 64px; border-radius: 12px; flex-shrink: 0; font-size: 20px; }
+.reveal-name { margin: 2px 0 0; font-size: 20px; font-weight: 800; }
+@media (max-width: 420px) {
+  .clues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guess, .reveal { animation: fade-in 200ms ease-out both; }
+}
+
+/* Choix du niveau (menu) */
+.level-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 0 16px; }
+.level-picker .label { margin: 0; }
+.segmented { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.segmented button { border: none; background: transparent; border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+.segmented button[aria-pressed='true'] { background: var(--accent); color: #10161f; font-weight: 700; }
+.solo-group { display: flex; flex-direction: column; gap: 6px; }
+.solo-group .label { margin: 0; }
