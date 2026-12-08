@@ -10,7 +10,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { manualCharacters, normalize, type Tag } from '../../src/data/characters'
-import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, LEVELS, MIN_PER_SAGA, PREFILTER, RACES, SAGAS, TARGET, WIKI_TITLES } from './config'
+import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, IGNORED_WIKI_TAGS, LEVELS, MIN_PER_SAGA, PREFILTER, RACES, SAGAS, TARGET, WIKI_TITLES } from './config'
 import { options, stats } from './http'
 import { clean, dedupe, nativeKey, parseAge, parseBounty, parseFirstChapter, parseFruits, parseHeight, parseNicknames, parseOrigin, parseParams, splitList } from './parse'
 import { fetchAniList, type AniCharacter } from './sources/anilist'
@@ -388,7 +388,9 @@ for (const r of result) {
   const manual = manualByTitle.get(r.wikiTitle)
   if (!manual) continue
   const onlyManual = manual.tags.filter((t) => DERIVABLE.has(t) && !r.tags.includes(t))
-  const onlyWiki = r.tags.filter((t) => !manual.tags.includes(t))
+  const onlyWiki = r.tags.filter(
+    (t) => !manual.tags.includes(t) && !IGNORED_WIKI_TAGS[manual.id]?.includes(t) && !(t === 'grande-flotte' && manual.tags.includes('chapeau')),
+  )
   if (onlyManual.length || onlyWiki.length) {
     tagConflicts.push(`${manual.id.padEnd(16)} saisi seulement : ${onlyManual.join(', ') || '—'} · wiki seulement : ${onlyWiki.join(', ') || '—'}`)
   }
@@ -439,7 +441,7 @@ const md: string[] = [
   `## Contrôles de cohérence (${checks.length})`,
   ...checks.map((c) => `- ${c}`),
   '',
-  `## Tags saisis à la main ≠ wiki (${tagConflicts.length}) — à vérifier, le jeu garde les tags saisis`,
+  `## Tags saisis à la main ≠ wiki (${tagConflicts.length}) — « saisi seulement » : non confirmé par le wiki, gardé ; « wiki seulement » : à vérifier`,
   '```',
   ...tagConflicts,
   '```',

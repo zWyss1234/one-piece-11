@@ -196,3 +196,10 @@ export const AFFILIATION_TAGS: [string, Tag][] = [
   ['Seven Warlords of the Sea', 'corsaire'],
   ['Four Emperors', 'yonko'],
 ]
+
+/**
+ * Écarts volontaires entre les tags saisis et ceux du wiki (non signalés dans le rapport) :
+ * Vivi n'a jamais rejoint l'équipage, et le critère « Grande flotte » vise les équipages alliés,
+ * pas l'équipage du Chapeau de paille lui-même.
+ */
+export const IGNORED_WIKI_TAGS: Record<string, Tag[]> = { vivi: ['chapeau'] }
