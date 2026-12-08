@@ -4,7 +4,7 @@ import Toasts from './app/Toasts'
 import { navigate, useRoute } from './app/router'
 import { useProfile } from './app/useProfile'
 import { isBingo, isDevine, readJoinCode, useMultiplayer } from './app/useMultiplayer'
-import { updateProfile } from './core/profile'
+import { rivalKey, updateProfile } from './core/profile'
 import type { GridLevel } from './games/morpion/engine'
 import { Icon } from './components/icons'
 import Home from './pages/Home'
@@ -75,11 +75,13 @@ export default function App() {
   const game = mp.game
   if (game && (mp.mode === 'local' || mp.mode === 'ai' || mp.status === 'connected' || mp.status === 'reconnecting')) {
     const props = { mySeats: mp.mySeats, deadline: mp.deadline, onAction: mp.act, onRematch: mp.rematch, onQuit: mp.quitGame }
+    const opp = game.names[mp.mySeats[0] === 'X' ? 'O' : 'X']
+    const rival = mp.mode === 'online' ? profile.rivals?.[rivalKey('online', opp)] : null
     const loser = game.resigned ? (mp.mode !== 'local' && mp.mySeats.includes(game.resigned) ? 'Tu as' : `${game.names[game.resigned]} a`) : ''
     return (
       <Shell game>
         <div className="duo-bar">
-          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}</p>}
+          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
           {!game.winner && <ResignButton onResign={mp.resign} who={mp.mode === 'local' ? game.names[game.turn] : null} />}
         </div>
         {mp.status === 'reconnecting' && <p className="duo-alert" role="status">Connexion perdue, reconnexion en cours… La partie reprendra où elle en était.</p>}

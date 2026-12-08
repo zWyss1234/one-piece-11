@@ -5,6 +5,31 @@ import { STEALS, type GridLevel } from '../games/morpion/engine'
 import type { ChatLine, Multiplayer } from '../app/useMultiplayer'
 import { toast } from '../app/toast'
 import { LevelPicker } from './Modes'
+import { useProfile } from '../app/useProfile'
+import type { Rival } from '../core/profile'
+
+const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
+/** « 3 victoires · 1 défaite · 1 nul » */
+const rivalSummary = (r: Rival) =>
+  [plural(r.win, 'victoire'), plural(r.loss, 'défaite'), r.draw ? plural(r.draw, 'nul') : ''].filter(Boolean).join(' · ')
+
+/** Bilan contre chaque ami et contre l'ordinateur, du plus récent au plus ancien. */
+function Rivals() {
+  const rivals = Object.values(useProfile().rivals ?? {}).sort((a, b) => b.last - a.last).slice(0, 10)
+  if (!rivals.length) return null
+  return (
+    <Section title="Tes confrontations">
+      <ul className="card rivals">
+        {rivals.map((r) => (
+          <li key={r.name + r.last}>
+            <span className="rival-name" title={r.name}>{r.name}</span>
+            <span className="rival-score">{rivalSummary(r)}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
 
 const STATUS_TEXT: Record<Status, string> = {
   idle: '',
@@ -176,6 +201,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
           <p className="muted small">Morpion conquête : tu peux prendre une case de l’adversaire en citant un autre personnage qui convient ({STEALS} prises par partie ; une case prise ne peut plus être reprise). Les parties sur le même écran comptent dans tes statistiques, sans prime de victoire.</p>
         </div>
       </Section>
+      <Rivals />
     </>
   )
 }

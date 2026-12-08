@@ -716,3 +716,8 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .resign { font-size: 13px; padding: 6px 12px; }
 .duo-alert { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); font-size: 14px; }
 .duo-alert.resigned { background: var(--card); border-color: var(--line); text-align: center; }
+.rivals { list-style: none; margin: 0; padding: 4px 16px; }
+.rivals li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rivals li:last-child { border-bottom: 0; }
+.rival-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-score { color: var(--muted); font-size: 14px; flex-shrink: 0; font-variant-numeric: tabular-nums; }

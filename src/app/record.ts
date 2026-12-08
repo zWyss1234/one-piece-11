@@ -1,5 +1,5 @@
 // Traduit la fin d'une partie de chaque mode en résultat pour le profil (prime, stats, collection).
-import { recordGame, type GameResult } from '../core/profile'
+import { addRivalResult, loadProfile, recordGame, rivalKey, updateProfile, type GameResult } from '../core/profile'
 import type { GrilleState } from '../games/grille/engine'
 import { GUESSES } from '../games/grille/engine'
 import type { BingoState } from '../games/bingo/engine'
@@ -62,6 +62,14 @@ export function recordDuo(g: DuoState, mySeats: Seat[], kind: 'local' | 'online'
     const mine = g.cells.filter((c) => c.owner && mySeats.includes(c.owner)).map((c) => c.characterId!)
     r = { mode: 'morpion', daily: null, level: g.level ?? 'normal', correct: mine.length, wrong: mySeats.reduce((n, s) => n + (g.wrongs?.[s] ?? 0), 0), characters: mine }
   }
-  recordGame({ ...r, id: `${r.mode}:${round}`, outcome, multiplayer: kind })
+  const id = `${r.mode}:${round}`
+  const counted = loadProfile().recorded.includes(id)
+  recordGame({ ...r, id, outcome, multiplayer: kind })
   sound(outcome)
+  // Bilan des confrontations (pas sur le même écran : les deux joueurs partagent l'appareil).
+  if (!counted && kind !== 'local') {
+    const opp = g.names[seat === 'X' ? 'O' : 'X']
+    const key = kind === 'ai' ? rivalKey('ai', g.level ?? 'normal') : rivalKey('online', opp)
+    updateProfile((p) => addRivalResult(p, key, kind === 'ai' ? `Ordinateur (${g.level ?? 'normal'})` : opp, outcome))
+  }
 }

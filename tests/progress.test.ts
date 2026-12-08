@@ -119,3 +119,23 @@ describe('migration', () => {
     expect(m.settings.theme).toBe('system')
   })
 })
+
+describe('confrontations', () => {
+  it('cumule le bilan par adversaire, pseudo sans majuscules', async () => {
+    const { addRivalResult, newProfile, rivalKey } = await import('../src/core/profile')
+    let p = newProfile()
+    p = addRivalResult(p, rivalKey('online', 'Zoro '), 'Zoro', 'win', 1)
+    p = addRivalResult(p, rivalKey('online', 'zoro'), 'zoro', 'loss', 2)
+    p = addRivalResult(p, rivalKey('ai', 'expert'), 'Ordinateur (expert)', 'draw', 3)
+    expect(p.rivals?.['online:zoro']).toMatchObject({ win: 1, loss: 1, draw: 0, last: 2 })
+    expect(Object.keys(p.rivals ?? {})).toHaveLength(2)
+  })
+  it('garde au plus 50 adversaires, les plus récents', async () => {
+    const { addRivalResult, newProfile, rivalKey } = await import('../src/core/profile')
+    let p = newProfile()
+    for (let i = 0; i < 60; i++) p = addRivalResult(p, rivalKey('online', `ami${i}`), `ami${i}`, 'win', i)
+    expect(Object.keys(p.rivals ?? {})).toHaveLength(50)
+    expect(p.rivals?.['online:ami0']).toBeUndefined()
+    expect(p.rivals?.['online:ami59']).toBeDefined()
+  })
+})

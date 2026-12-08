@@ -68,8 +68,32 @@ export interface Profile {
   onlineWins: number
   /** Records personnels (meilleure série de Plus ou moins par catégorie…). */
   records: Record<string, number>
+  /** Bilan contre chaque adversaire (ami en ligne par pseudo, ordinateur par niveau). */
+  rivals?: Record<string, Rival>
   settings: Settings
 }
+
+export interface Rival {
+  name: string
+  win: number
+  loss: number
+  draw: number
+  last: number
+}
+
+const MAX_RIVALS = 50
+
+/** Ajoute le résultat d'une manche au bilan contre cet adversaire. */
+export function addRivalResult(p: Profile, key: string, name: string, outcome: 'win' | 'loss' | 'draw', now = Date.now()): Profile {
+  const prev = p.rivals?.[key] ?? { name, win: 0, loss: 0, draw: 0, last: 0 }
+  const rivals = { ...(p.rivals ?? {}), [key]: { ...prev, name, [outcome]: prev[outcome] + 1, last: now } }
+  const keys = Object.keys(rivals).sort((a, b) => rivals[b].last - rivals[a].last)
+  for (const k of keys.slice(MAX_RIVALS)) delete rivals[k]
+  return { ...p, rivals }
+}
+
+/** Clé d'un adversaire : les pseudos sont comparés sans majuscules ni espaces en trop. */
+export const rivalKey = (kind: 'online' | 'ai', name: string) => `${kind}:${name.trim().toLowerCase().replace(/\s+/g, ' ')}`
 
 /** Résultat d'une partie terminée, envoyé par chaque mode. */
 export interface GameResult {
