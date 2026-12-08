@@ -1,0 +1,64 @@
+// Mode solo : remplir les 9 cases d'une grille avec un nombre d'essais limité.
+// Chaque réponse, juste ou fausse, coûte un essai. La grille du jour est la même pour tout le monde.
+
+import type { Tag } from '../../data/characters'
+import { characterById } from '../../data/characters'
+import { generateGrid, matches, seededRandom } from '../morpion/engine'
+
+export const GUESSES = 9
+
+export interface GrilleState {
+  rows: Tag[]
+  cols: Tag[]
+  cells: (string | null)[] // identifiant du personnage posé, ou null
+  guessesLeft: number
+  used: string[]
+  wrong: number[] // cases où une mauvaise réponse a été donnée (pour le partage)
+  last: { ok: boolean; cell: number; characterId: string } | null
+  daily: string | null // date de la grille du jour (AAAA-MM-JJ), ou null pour une grille au hasard
+}
+
+/** Date locale du jour, au format AAAA-MM-JJ. */
+export function todayKey(now = new Date()): string {
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${m}-${d}`
+}
+
+export function newGrille(daily: string | null): GrilleState {
+  const { rows, cols } = generateGrid(daily ? seededRandom(`one-piece-11:${daily}`) : Math.random)
+  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily }
+}
+
+export function isOver(s: GrilleState): boolean {
+  return s.guessesLeft === 0 || s.cells.every((c) => c !== null)
+}
+
+export function score(s: GrilleState): number {
+  return s.cells.filter((c) => c !== null).length
+}
+
+export function guess(s: GrilleState, cell: number, characterId: string): GrilleState {
+  if (isOver(s) || s.cells[cell] !== null || s.used.includes(characterId) || !characterById.has(characterId)) return s
+  const ok = matches(characterId, s.rows[Math.floor(cell / 3)], s.cols[cell % 3])
+  return {
+    ...s,
+    guessesLeft: s.guessesLeft - 1,
+    cells: ok ? s.cells.map((c, i) => (i === cell ? characterId : c)) : s.cells,
+    used: ok ? [...s.used, characterId] : s.used,
+    wrong: ok || s.wrong.includes(cell) ? s.wrong : [...s.wrong, cell],
+    last: { ok, cell, characterId },
+  }
+}
+
+/** Texte à partager avec un ami : le score et une mini-grille d'emojis, sans dévoiler les réponses. */
+export function shareText(s: GrilleState): string {
+  const title = s.daily ? `Grille du ${s.daily.split('-').reverse().join('/')}` : 'Grille au hasard'
+  const lines = [0, 1, 2].map((r) =>
+    [0, 1, 2].map((c) => {
+      const i = r * 3 + c
+      return s.cells[i] ? '🟩' : s.wrong.includes(i) ? '🟥' : '⬛'
+    }).join(''),
+  )
+  return `One Piece 11 · ${title} · ${score(s)}/9\n${lines.join('\n')}\n${location.origin}${location.pathname}`
+}

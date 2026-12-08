@@ -37,6 +37,9 @@ const WIKI_TITLES: Record<string, string> = {
   hatchan: 'Hatchan',
   kiku: 'Kikunojo',
   ryuma: 'Shimotsuki Ryuma',
+  't-bone': 'T Bone',
+  shirley: 'Shirley',
+  'little-oars': 'Little Oars Jr.',
 }
 
 interface Page {

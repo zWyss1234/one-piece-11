@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, type Message, type Status } from './net/room'
 import Morpion, { TURN_SECONDS } from './games/morpion/Morpion'
+import Grille from './games/grille/Grille'
 import { apply, newGame, rematch, type Action, type MorpionState, type Seat } from './games/morpion/engine'
 
 const MODES = [
+  { title: 'Grille solo', text: 'Remplis les 9 cases avec 9 essais. Une nouvelle grille du jour chaque jour, la même pour tout le monde.', ready: true },
   { title: 'Morpion à critères', text: 'Une grille 3×3, un critère par ligne et par colonne. Pose ton pion en citant le bon pirate.', ready: true },
   { title: 'Devine le personnage', text: 'Un personnage mystère, des indices à chaque essai. Le premier qui trouve gagne.', ready: false },
   { title: 'Bingo', text: 'Remplis ta grille de critères plus vite que ton ami.', ready: false },
@@ -25,7 +27,7 @@ type GamePayload =
   | { kind: 'rematch' }
   | { kind: 'end' }
 
-type Mode = 'menu' | 'online' | 'local'
+type Mode = 'menu' | 'online' | 'local' | 'solo-daily' | 'solo-random'
 
 function readJoinCode(): string {
   return normalizeCode(new URLSearchParams(location.search).get('join') ?? '')
@@ -207,6 +209,18 @@ export default function App() {
 
   // --- Affichage --------------------------------------------------------------------
 
+  if (mode === 'solo-daily' || mode === 'solo-random') {
+    return (
+      <main className="page page-game">
+        <header className="hero hero-small">
+          <h1>One Piece 11</h1>
+          <p className="sub">Partie solo</p>
+        </header>
+        <Grille key={mode} daily={mode === 'solo-daily'} onQuit={() => setMode('menu')} onRandom={() => setMode('solo-random')} />
+      </main>
+    )
+  }
+
   if (game && (mode === 'local' || status === 'connected')) {
     return (
       <main className="page page-game">
@@ -232,11 +246,25 @@ export default function App() {
       <header className="hero">
         <p className="kicker">Le quiz des pirates</p>
         <h1>One Piece 11</h1>
-        <p className="sub">Affronte ton ami sur ta connaissance de l'univers de One Piece.</p>
+        <p className="sub">Joue seul ou affronte ton ami sur ta connaissance de l'univers de One Piece.</p>
       </header>
 
       {mode === 'menu' && (
+        <section className="card solo-card">
+          <div>
+            <h2>Jouer seul</h2>
+            <p>Remplis la grille avec 9 essais, puis compare ton score avec ton ami.</p>
+          </div>
+          <div className="solo-buttons">
+            <button className="primary" onClick={() => setMode('solo-daily')}>Grille du jour</button>
+            <button onClick={() => setMode('solo-random')}>Grille au hasard</button>
+          </div>
+        </section>
+      )}
+
+      {mode === 'menu' && (
         <section className="card">
+          <h2 className="card-title">Jouer à deux</h2>
           <label className="field">
             <span>Ton pseudo</span>
             <input value={name} maxLength={20} placeholder="Ex. Chapeau de paille" autoComplete="nickname" enterKeyHint="done" onChange={(e) => setName(e.target.value)} />

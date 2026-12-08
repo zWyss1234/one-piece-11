@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { characterById, searchCharacters, shortName } from '../../data/characters'
+import { useEffect, useState } from 'react'
+import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, type Action, type MorpionState, type Seat } from './engine'
 import Photo from '../../components/Photo'
+import CharacterPicker from '../../components/CharacterPicker'
+import Solutions from '../../components/Solutions'
 
 export const TURN_SECONDS = 45
 
@@ -24,17 +26,9 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
   const query = current?.query ?? ''
   const setSelected = (cell: number | null) => setPickState(cell === null ? null : { turnId: state.turnId, cell, query: '' })
   const setQuery = (q: string) => current && setPickState({ ...current, query: q })
-  const inputRef = useRef<HTMLInputElement>(null)
   const myTurn = !state.winner && mySeats.includes(state.turn)
   const local = mySeats.length === 2
   const remaining = useCountdown(deadline)
-
-  useEffect(() => {
-    if (selected !== null) inputRef.current?.focus()
-  }, [selected])
-
-  const used = useMemo(() => new Set(state.used), [state.used])
-  const results = useMemo(() => searchCharacters(query, used), [query, used])
 
   function pick(characterId: string) {
     if (selected === null) return
@@ -102,44 +96,15 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
       </div>
 
       {myTurn && selected !== null && (
-        <div className="picker">
-          <p className="picker-title">
-            <strong>{CRITERIA[state.rows[Math.floor(selected / 3)]]}</strong> et{' '}
-            <strong>{CRITERIA[state.cols[selected % 3]]}</strong>
-          </p>
-          <input
-            ref={inputRef}
-            value={query}
-            placeholder="Nom du personnage…"
-            aria-label="Nom du personnage"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="go"
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && results[0]) pick(results[0].id)
-              if (e.key === 'Escape') setSelected(null)
-            }}
-          />
-          {results.length > 0 && (
-            <ul className="results">
-              {results.map((c) => (
-                <li key={c.id}>
-                  <button onClick={() => pick(c.id)}>
-                    <Photo character={c} className="result-photo" lazy />
-                    <span className="result-text">
-                      {c.name}
-                      {c.aliases?.[0] && !c.name.includes(c.aliases[0]) ? <span className="alias"> · {c.aliases[0]}</span> : null}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {query.trim().length >= 2 && results.length === 0 && <p className="muted">Aucun personnage trouvé (ou déjà utilisé).</p>}
-        </div>
+        <CharacterPicker
+          row={state.rows[Math.floor(selected / 3)]}
+          col={state.cols[selected % 3]}
+          query={query}
+          onQuery={setQuery}
+          used={state.used}
+          onPick={pick}
+          onClose={() => setSelected(null)}
+        />
       )}
 
       <div className="game-actions">
@@ -148,7 +113,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
         <button className="ghost" onClick={onQuit}>Quitter</button>
       </div>
 
-      {state.winner && <Solutions state={state} />}
+      {state.winner && <Solutions rows={state.rows} cols={state.cols} filled={state.cells.map((c) => !!c.owner)} />}
     </section>
   )
 }
@@ -191,33 +156,6 @@ function LastEventText({ state, who }: { state: MorpionState; who: (s: Seat) => 
     case 'timeout':
       return <p className="last muted">Temps écoulé pour {name}.</p>
   }
-}
-
-/** En fin de partie : les bonnes réponses possibles pour chaque case libre. */
-function Solutions({ state }: { state: MorpionState }) {
-  const [open, setOpen] = useState(false)
-  const all = useMemo(() => {
-    return state.cells.map((cell, i) => {
-      if (cell.owner) return null
-      const r = state.rows[Math.floor(i / 3)]
-      const c = state.cols[i % 3]
-      const names = [...characterById.values()].filter((ch) => ch.tags.includes(r) && ch.tags.includes(c)).map((ch) => ch.name)
-      return { label: `${CRITERIA[r]} × ${CRITERIA[c]}`, names }
-    }).filter((x) => x !== null)
-  }, [state])
-  if (all.length === 0) return null
-  return (
-    <div className="solutions">
-      <button className="ghost" onClick={() => setOpen(!open)}>{open ? 'Masquer' : 'Voir'} les réponses des cases libres</button>
-      {open && (
-        <ul>
-          {all.map((s) => (
-            <li key={s.label}><strong>{s.label}</strong> : {s.names.join(', ')}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
 }
 
 function useCountdown(deadline: number | null): number | null {

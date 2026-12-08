@@ -9,7 +9,7 @@ export type Tag =
   // Équipages et organisations
   | 'chapeau' | 'roger' | 'barbe-blanche' | 'big-mom' | 'kaido' | 'barbe-noire' | 'roux'
   | 'heart' | 'kid' | 'donquixote' | 'baroque' | 'cp9' | 'marine' | 'revo' | 'cross-guild'
-  | 'rocks' | 'vinsmoke' | 'soleil'
+  | 'rocks' | 'vinsmoke' | 'soleil' | 'grande-flotte'
   // Titres
   | 'corsaire' | 'yonko' | 'pire-generation'
   // Origines et peuples
@@ -300,7 +300,7 @@ export const characters: Character[] = [
   // Géants
   { id: 'dorry', name: 'Dorry', tags: ['geant', 'sans-fruit', 'epeiste'] },
   { id: 'brogy', name: 'Brogy', tags: ['geant', 'sans-fruit'] },
-  { id: 'hajrudin', name: 'Hajrudin', tags: ['geant', 'sans-fruit'] },
+  { id: 'hajrudin', name: 'Hajrudin', tags: ['grande-flotte', 'geant', 'sans-fruit'] },
   { id: 'oimo', name: 'Oimo', tags: ['geant'] },
   { id: 'kashii', name: 'Kashii', tags: ['geant'] },
 
@@ -309,8 +309,8 @@ export const characters: Character[] = [
   { id: 'krieg', name: 'Don Krieg', aliases: ['Krieg'], tags: ['sans-fruit'] },
   { id: 'pell', name: 'Pell', tags: ['zoan'] },
   { id: 'chaka', name: 'Chaka', tags: ['zoan'] },
-  { id: 'bartolomeo', name: 'Bartolomeo', tags: ['paramecia'] },
-  { id: 'cavendish', name: 'Cavendish', tags: ['epeiste', 'sans-fruit'] },
+  { id: 'bartolomeo', name: 'Bartolomeo', tags: ['grande-flotte', 'paramecia'] },
+  { id: 'cavendish', name: 'Cavendish', tags: ['grande-flotte', 'epeiste', 'sans-fruit'] },
   { id: 'kyros', name: 'Kyros', tags: ['epeiste', 'sans-fruit'] },
   { id: 'rebecca', name: 'Rebecca', tags: ['epeiste', 'sans-fruit'] },
   { id: 'absalom', name: 'Absalom', tags: ['paramecia'] },
@@ -380,12 +380,54 @@ export const characters: Character[] = [
 
   // Dressrosa
   { id: 'viola', name: 'Viola', aliases: ['Violet'], tags: ['paramecia'] },
-  { id: 'leo', name: 'Leo', tags: ['paramecia'] },
+  { id: 'leo', name: 'Leo', tags: ['grande-flotte', 'paramecia'] },
 
   // Impel Down, Egghead et autres
   { id: 'magellan', name: 'Magellan', tags: ['paramecia'] },
   { id: 'hannyabal', name: 'Hannyabal', tags: [] },
   { id: 'vegapunk', name: 'Vegapunk', aliases: ['Dr Vegapunk'], tags: ['paramecia'] },
+
+  // --- Ajouts (4e vague) ---
+
+  // Marine
+  { id: 'gion', name: 'Gion', aliases: ['Momousagi'], tags: ['marine', 'epeiste'] },
+  { id: 'tokikake', name: 'Tokikake', aliases: ['Chaton'], tags: ['marine'] },
+  { id: 'yamakaji', name: 'Yamakaji', tags: ['marine'] },
+  { id: 'onigumo', name: 'Onigumo', tags: ['marine'] },
+  { id: 'kujaku', name: 'Kujaku', tags: ['marine'] },
+  { id: 'jango', name: 'Jango', tags: ['marine', 'sans-fruit'] },
+  { id: 'fullbody', name: 'Fullbody', tags: ['marine', 'sans-fruit'] },
+  { id: 't-bone', name: 'T-Bone', tags: ['marine', 'epeiste'] },
+  { id: 'shu', name: 'Shu', tags: ['marine', 'paramecia'] },
+
+  // Équipage de Big Mom
+  { id: 'snack', name: 'Charlotte Snack', aliases: ['Snack'], tags: ['big-mom'] },
+  { id: 'compote', name: 'Charlotte Compote', aliases: ['Compote'], tags: ['big-mom'] },
+
+  // Wano
+  { id: 'yasuie', name: 'Shimotsuki Yasuie', aliases: ['Yasuie'], tags: ['wano', 'sans-fruit'] },
+  { id: 'toko', name: 'Toko', tags: ['wano'] },
+  { id: 'fukurokuju', name: 'Fukurokuju', tags: ['wano'] },
+
+  // Grande flotte du Chapeau de paille
+  { id: 'sai', name: 'Sai', tags: ['grande-flotte', 'sans-fruit'] },
+  { id: 'ideo', name: 'Ideo', tags: ['grande-flotte', 'sans-fruit'] },
+  { id: 'orlumbus', name: 'Orlumbus', tags: ['grande-flotte', 'sans-fruit'] },
+
+  // Hommes-poissons et sirènes
+  { id: 'fukaboshi', name: 'Fukaboshi', tags: ['homme-poisson'] },
+  { id: 'ryuboshi', name: 'Ryuboshi', tags: ['homme-poisson'] },
+  { id: 'manboshi', name: 'Manboshi', tags: ['homme-poisson'] },
+  { id: 'otohime', name: 'Otohime', aliases: ['Reine Otohime'], tags: ['homme-poisson'] },
+  { id: 'shirley', name: 'Madame Shirley', aliases: ['Shirley'], tags: ['homme-poisson'] },
+
+  // Géants
+  { id: 'little-oars', name: 'Little Oars Jr.', aliases: ['Oars Jr.'], tags: ['geant'] },
+
+  // Autres
+  { id: 'zeff', name: 'Zeff', aliases: ['Zeff aux pieds rouges'], tags: ['sans-fruit'] },
+  { id: 'dalton', name: 'Dalton', tags: ['zoan'] },
+  { id: 'kureha', name: 'Kureha', aliases: ['Dr Kureha'], tags: [] },
 ]
 
 // Photos : adresses des images du wiki One Piece, générées par scripts/fetch-images.ts.

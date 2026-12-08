@@ -22,6 +22,7 @@ export const CRITERIA: Record<Tag, string> = {
   rocks: 'Pirates de Rocks',
   vinsmoke: 'Famille Vinsmoke',
   soleil: 'Pirates du Soleil',
+  'grande-flotte': 'Grande flotte du Chapeau de paille',
   corsaire: 'Grand Corsaire (ancien ou actuel)',
   yonko: 'Empereur (ancien ou actuel)',
   'pire-generation': 'Pire Génération',
@@ -86,24 +87,43 @@ export function answersFor(row: Tag, col: Tag): number {
   return characters.filter((c) => c.tags.includes(row) && c.tags.includes(col)).length
 }
 
-function shuffle<T>(list: T[]): T[] {
+export type Rand = () => number
+
+/** Hasard reproductible : la même graine donne toujours la même suite (grille du jour). */
+export function seededRandom(seed: string): Rand {
+  let h = 1779033703 ^ seed.length
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353)
+    h = (h << 13) | (h >>> 19)
+  }
+  let a = h >>> 0
+  return () => {
+    // mulberry32
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function shuffle<T>(list: T[], rand: Rand): T[] {
   const a = [...list]
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
+    const j = Math.floor(rand() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
 }
 
 /** Tire 3 critères en ligne et 3 en colonne : chaque case a au moins une bonne réponse, et au plus MAX_HARD_CELLS n'en ont qu'une. */
-export function generateGrid(): { rows: Tag[]; cols: Tag[] } {
+export function generateGrid(rand: Rand = Math.random): { rows: Tag[]; cols: Tag[] } {
   const all = Object.keys(CRITERIA) as Tag[]
   const count = (list: Tag[], among: Tag[]) => list.filter((t) => among.includes(t)).length
   for (let attempt = 0; attempt < 5000; attempt++) {
     // On tire 3 critères, puis on cherche ceux qui croisent bien les trois.
-    const rows = shuffle(all).slice(0, 3)
+    const rows = shuffle(all, rand).slice(0, 3)
     if (count(rows, FRUIT_TAGS) > 1 || count(rows, BROAD_TAGS) > 1) continue
-    const candidates = shuffle(all.filter((t) => !rows.includes(t) && rows.every((r) => answersFor(r, t) >= 1)))
+    const candidates = shuffle(all.filter((t) => !rows.includes(t) && rows.every((r) => answersFor(r, t) >= 1)), rand)
     const cols: Tag[] = []
     for (const t of candidates) {
       const grid = [...rows, ...cols]
@@ -117,7 +137,7 @@ export function generateGrid(): { rows: Tag[]; cols: Tag[] } {
     const hard = rows.flatMap((r) => cols.map((c) => answersFor(r, c))).filter((n) => n === 1).length
     if (hard > MAX_HARD_CELLS) continue
     // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
-    return Math.random() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
+    return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }
   throw new Error('Impossible de générer une grille : la base de personnages est trop petite.')
 }
