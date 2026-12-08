@@ -1,7 +1,8 @@
-import { Icon } from '../components/icons'
 import { GRID_LEVELS, type GridLevel } from '../games/morpion/engine'
 import { MODES } from '../app/modes'
 import { navigate } from '../app/router'
+import ModeCover from '../components/ModeCover'
+import PageHero from '../components/PageHero'
 
 export function LevelPicker({ level, setLevel }: { level: GridLevel; setLevel: (l: GridLevel) => void }) {
   return (
@@ -19,14 +20,13 @@ export function LevelPicker({ level, setLevel }: { level: GridLevel; setLevel: (
 export default function Modes({ level, setLevel }: { level: GridLevel; setLevel: (l: GridLevel) => void }) {
   return (
     <>
-      <h1 className="page-title">Modes de jeu</h1>
+      <PageHero title="Modes de jeu" text="Dix façons de tester ta connaissance de One Piece, seul, à deux ou contre l’ordinateur." faces={['franky', 'sanji', 'usopp', 'chopper']} />
       <LevelPicker level={level} setLevel={setLevel} />
       <div className="mode-list">
         {MODES.map((m) => {
-          const I = Icon[m.icon]
           return (
             <article key={m.id} className={`mode-row mode-${m.id}`}>
-              <span className={`mode-glyph glyph-${m.id} big`}><I /></span>
+              <ModeCover mode={m} size="sm" />
               <div className="mode-row-text">
                 <h2>{m.name}</h2>
                 <p className="muted">{m.text}</p>

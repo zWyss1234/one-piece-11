@@ -3,12 +3,47 @@ import { BountyProgress, Section, Stat } from '../components/ui'
 import { dayKey, formatCountdown } from '../core/day'
 import { useCountdownToNextDay } from '../app/hooks'
 import { DAILY_MODES, MODE_NAMES } from '../core/profile'
-import { characters } from '../data/characters'
+import { characterById, characters } from '../data/characters'
 import { MODES } from '../app/modes'
 import { NEWS } from '../app/news'
 import { navigate } from '../app/router'
 import { useProfile } from '../app/useProfile'
 import { totals } from '../core/stats'
+import Photo from '../components/Photo'
+import ModeCover from '../components/ModeCover'
+import Waves from '../components/Waves'
+
+/** Les affiches du bandeau d'accueil (photos du wiki, comme partout sur le site). */
+const POSTERS = ['zoro', 'nami', 'luffy', 'law', 'shanks']
+
+function HomeHero({ doneToday }: { doneToday: number }) {
+  return (
+    <section className="home-hero">
+      <div className="home-hero-text">
+        <p className="kicker">Quiz et mini-jeux One Piece</p>
+        <h1>Prouve que tu connais <span>tout l’équipage.</span></h1>
+        <p className="home-hero-sub">Grilles, devinettes, bingo, duels en ligne : {characters.length} personnages du manga, de nouveaux défis chaque jour.</p>
+        <div className="row-actions">
+          <button className="primary big" onClick={() => navigate('/jouer/grille/jour')}>{doneToday ? 'Continuer les défis' : 'Grille du jour'}</button>
+          <button className="big" onClick={() => navigate('/modes')}>Tous les modes</button>
+        </div>
+      </div>
+      <div className="home-hero-posters" aria-hidden="true">
+        {POSTERS.map((id, i) => {
+          const c = characterById.get(id)
+          return c ? (
+            <figure key={id} className={`hero-poster hero-poster-${i}`}>
+              <span className="hero-poster-wanted">WANTED</span>
+              <Photo character={c} className="hero-poster-photo" />
+              <figcaption>{c.aliases?.[0] && c.aliases[0].length < c.name.length ? c.aliases[0] : c.name}</figcaption>
+            </figure>
+          ) : null
+        })}
+      </div>
+      <Waves />
+    </section>
+  )
+}
 
 export function DailyList() {
   const p = useProfile()
@@ -20,13 +55,11 @@ export function DailyList() {
         const I = Icon[m]
         return (
           <li key={m} className={done ? 'done' : ''}>
-            <span className={`mode-glyph glyph-${m}`}><I /></span>
-            <span className="daily-name">{MODE_NAMES[m]} du jour</span>
-            {done ? (
-              <span className="daily-state">✓ Terminé</span>
-            ) : (
-              <button className="primary small-btn" onClick={() => navigate(`/jouer/${m}/jour`)}>Jouer</button>
-            )}
+            <button className="daily-tile" onClick={() => navigate(`/jouer/${m}/jour`)}>
+              <span className={`mode-glyph glyph-${m}`}><I /></span>
+              <span className="daily-name">{MODE_NAMES[m]}</span>
+              <span className={done ? 'daily-state' : 'daily-go'}>{done ? '✓ Fait' : 'Jouer'}</span>
+            </button>
           </li>
         )
       })}
@@ -42,11 +75,12 @@ export default function Home({ onOnline }: { onOnline: () => void }) {
   const doneToday = DAILY_MODES.filter((m) => p.daily.done[m] === dayKey()).length
   return (
     <>
+      <HomeHero doneToday={doneToday} />
       <section className="hero-daily parchment">
         <div className="hero-daily-head">
           <div>
-            <p className="kicker">Défis du jour</p>
-            <h1>{doneToday === DAILY_MODES.length ? 'Tous les défis sont faits !' : 'Les défis du jour t’attendent'}</h1>
+            <p className="kicker">Défis du jour · {doneToday}/{DAILY_MODES.length} faits</p>
+            <h2>{doneToday === DAILY_MODES.length ? 'Tous les défis sont faits !' : 'Les défis du jour t’attendent'}</h2>
             <p className="muted">Les mêmes pour tous les joueurs. Prochains défis dans <strong className="countdown">{formatCountdown(ms)}</strong></p>
           </div>
           <div className="streak" aria-label={`Série : ${p.daily.streak} jours`}>
@@ -54,6 +88,9 @@ export default function Home({ onOnline }: { onOnline: () => void }) {
             <strong>{p.daily.streak}</strong>
             <span>jour{p.daily.streak > 1 ? 's' : ''} de série</span>
           </div>
+        </div>
+        <div className="daily-progress" role="progressbar" aria-label="Défis du jour faits" aria-valuemin={0} aria-valuemax={DAILY_MODES.length} aria-valuenow={doneToday}>
+          <span style={{ transform: `scaleX(${doneToday / DAILY_MODES.length})` }} />
         </div>
         <DailyList />
       </section>
@@ -65,10 +102,9 @@ export default function Home({ onOnline }: { onOnline: () => void }) {
       <Section title="Modes de jeu" action={<a href="#/modes" className="link">Tous les modes</a>}>
         <div className="mode-cards">
           {MODES.map((m) => {
-            const I = Icon[m.icon]
             return (
               <article key={m.id} className={`mode-card mode-${m.id}`}>
-                <span className={`mode-glyph glyph-${m.id}`}><I /></span>
+                <ModeCover mode={m} />
                 <h3>{m.name}</h3>
                 <p className="muted">{m.tagline}</p>
                 <div className="mode-card-actions">

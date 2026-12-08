@@ -3,13 +3,14 @@ import { Section, Stat } from '../components/ui'
 import { MODE_NAMES, type ModeId } from '../core/profile'
 import { formatBerry, rankOf } from '../core/rewards'
 import { useProfile } from '../app/useProfile'
+import PageHero from '../components/PageHero'
 
 export default function Ranking() {
   const p = useProfile()
   const devineBest = p.history.filter((h) => h.mode === 'devine' && h.outcome === 'win').reduce<number | null>((b, h) => (b === null ? h.correct + h.wrong : Math.min(b, h.correct + h.wrong)), null)
   return (
     <>
-      <h1 className="page-title">Classements</h1>
+      <PageHero title="Classements" text="Tes meilleurs scores et tes meilleurs temps, mode par mode." faces={['whitebeard', 'kaido', 'big-mom']} tone="red" />
       <div className="notice">
         <strong>Classements en ligne : pas encore ouverts.</strong>
         <p>Ils arriveront avec les comptes. Seules les parties vérifiées par le serveur y compteront, pour qu’aucun score ne puisse être truqué. En attendant, voici tes records sur cet appareil.</p>

@@ -7,6 +7,7 @@ import { toast } from '../app/toast'
 import { LevelPicker } from './Modes'
 import { useProfile } from '../app/useProfile'
 import type { Rival } from '../core/profile'
+import PageHero from '../components/PageHero'
 
 const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
 /** « 3 victoires · 1 défaite · 1 nul » */
@@ -148,7 +149,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
 
   return (
     <>
-      <h1 className="page-title">Multijoueur</h1>
+      <PageHero title="Multijoueur" text="Défie un ami en ligne avec un code, jouez sur le même écran ou affronte l’ordinateur." faces={['luffy', 'kid', 'law']} tone="green" />
       <section className="card">
         <label className="field">
           <span>Ton pseudo</span>

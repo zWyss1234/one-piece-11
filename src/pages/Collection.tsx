@@ -4,6 +4,7 @@ import { Section } from '../components/ui'
 import { CRITERIA } from '../core/criteria'
 import { characters, type Character, type Tag } from '../data/characters'
 import { useProfile } from '../app/useProfile'
+import PageHero from '../components/PageHero'
 
 type GroupBy = 'saga' | 'equipage' | 'categorie'
 const CREWS: Tag[] = ['chapeau', 'roger', 'barbe-blanche', 'big-mom', 'kaido', 'barbe-noire', 'roux', 'heart', 'kid', 'donquixote', 'baroque', 'cp9', 'marine', 'revo', 'cross-guild', 'rocks', 'vinsmoke', 'soleil', 'grande-flotte']
@@ -31,7 +32,7 @@ export default function Collection() {
 
   return (
     <>
-      <h1 className="page-title">Collection</h1>
+      <PageHero title="Collection" text="Chaque personnage trouvé dans une partie rejoint ta collection." faces={['brook', 'jinbe', 'yamato']} tone="gold" />
       <div className="collection-head card">
         <p className="collection-count"><strong>{total}</strong> / {characters.length} personnages découverts ({Math.round((total / characters.length) * 100)} %)</p>
         <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={characters.length} aria-valuenow={total} aria-label="Collection">

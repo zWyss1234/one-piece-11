@@ -12,6 +12,7 @@ import { weeklyTheme } from '../games/grille/engine'
 import { GRID_THEMES } from '../core/criteria'
 import { navigate } from '../app/router'
 import { toast } from '../app/toast'
+import PageHero from '../components/PageHero'
 
 function claim(id: string) {
   const before = loadProfile()
@@ -63,7 +64,7 @@ export default function Daily() {
   const last = p.daily.days.slice(-28)
   return (
     <>
-      <h1 className="page-title">Défis du jour</h1>
+      <PageHero title="Défis du jour" text="Huit défis par jour et une grille par semaine, les mêmes pour tous les joueurs." faces={['nami', 'robin', 'vivi']} tone="red" />
       <section className="hero-daily parchment">
         <p className="muted">Les mêmes défis pour tout le monde, renouvelés à minuit UTC. Prochains dans <strong className="countdown">{formatCountdown(ms)}</strong>.</p>
         <DailyList />

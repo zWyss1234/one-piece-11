@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 2026-12-08 (nuit) — Nouvelle interface illustrée
+- **Accueil** : grand bandeau avec cinq avis de recherche (Zoro, Nami, Luffy, Law, Shanks), accès direct à la grille du jour.
+- **Défis du jour** en tuiles, avec la barre d'avancement de la journée.
+- **Modes de jeu** : chaque mode a sa couverture illustrée (sa couleur, son icône et trois personnages).
+- **Pages Jouer, Défis, Multijoueur, Collection et Classements** : en-tête illustré.
+- Les images sont les photos du wiki déjà utilisées dans les jeux ; les vagues et le décor sont dessinés pour le site.
+
 ## 2026-12-08 (soir) — Multijoueur, nouveaux indices, défis de la semaine
 
 ### Jeu à deux
