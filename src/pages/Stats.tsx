@@ -57,7 +57,7 @@ export default function Stats() {
             {[...p.history].reverse().slice(0, 30).map((h, i) => (
               <li key={i}>
                 <span className={`outcome outcome-${h.outcome}`}>{OUTCOME[h.outcome]}</span>
-                <span>{MODE_NAMES[h.mode]}{h.daily ? ' du jour' : ''}{h.multiplayer === 'online' ? ' · en ligne' : h.multiplayer === 'local' ? ' · même écran' : ''}</span>
+                <span>{MODE_NAMES[h.mode]}{h.daily ? ' du jour' : ''}{h.multiplayer === 'online' ? ' · en ligne' : h.multiplayer === 'local' ? ' · même écran' : h.multiplayer === 'ai' ? ' · contre l’ordinateur' : ''}</span>
                 <span className="muted">{h.correct} ✓ · {h.wrong} ✗</span>
                 <span className="gain">+ {formatBerry(h.gained)}</span>
               </li>

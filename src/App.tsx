@@ -9,6 +9,7 @@ import Morpion from './games/morpion/Morpion'
 import Grille from './games/grille/Grille'
 import { DevineDuo, DevineSolo } from './games/devine/Devine'
 import { BingoDuo, BingoSolo } from './games/bingo/Bingo'
+import Hol from './games/hol/Hol'
 import type { GridLevel } from './games/morpion/engine'
 import Home from './pages/Home'
 import Modes from './pages/Modes'
@@ -55,7 +56,7 @@ export default function App() {
 
   // Une partie à deux en cours prend tout l'écran.
   const game = mp.game
-  if (game && (mp.mode === 'local' || mp.status === 'connected')) {
+  if (game && (mp.mode === 'local' || mp.mode === 'ai' || mp.status === 'connected')) {
     const props = { mySeats: mp.mySeats, deadline: mp.deadline, onAction: mp.act, onRematch: mp.rematch, onQuit: mp.quitGame }
     return (
       <Shell game>
@@ -68,7 +69,7 @@ export default function App() {
   }
 
   // Parties solo : #/jouer/<mode>/<jour|hasard>
-  const play = route.match(/^\/jouer\/(grille|devine|bingo)\/(jour|hasard)$/)
+  const play = route.match(/^\/jouer\/(grille|devine|bingo|hol)\/(jour|hasard)$/)
   if (play) {
     const [, m, v] = play
     const daily = v === 'jour'
@@ -79,6 +80,7 @@ export default function App() {
         {m === 'grille' && <Grille key={route} {...props} />}
         {m === 'devine' && <DevineSolo key={route} {...props} />}
         {m === 'bingo' && <BingoSolo key={route} {...props} />}
+        {m === 'hol' && <Hol key={route} {...props} />}
         <Toasts />
       </Shell>
     )

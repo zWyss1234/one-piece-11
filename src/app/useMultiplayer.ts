@@ -8,6 +8,7 @@ import { apply, newGame, rematch, type Action, type GridLevel, type MorpionState
 import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from '../games/devine/engine'
 import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState } from '../games/bingo/engine'
 import { recordDuo } from './record'
+import { aiAction } from '../games/morpion/ai'
 
 export type DuoState = MorpionState | DevineState | BingoState
 export type DuoAction = Action | DevineAction | BingoAction
@@ -43,7 +44,7 @@ export function readJoinCode(): string {
 }
 
 export function useMultiplayer(myName: string, level: GridLevel) {
-  const [mode, setMode] = useState<'none' | 'online' | 'local'>('none')
+  const [mode, setMode] = useState<'none' | 'online' | 'local' | 'ai'>('none')
   const [room, setRoom] = useState<Room | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
@@ -57,8 +58,8 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   const deadlineRef = useRef<number | null>(null)
   useEffect(() => () => roomRef.current?.leave(), [])
 
-  const isHost = mode === 'local' || room?.role === 'host'
-  const mySeats: Seat[] = mode === 'local' ? ['X', 'O'] : isHost ? ['X'] : ['O']
+  const isHost = mode === 'local' || mode === 'ai' || room?.role === 'host'
+  const mySeats: Seat[] = mode === 'local' ? ['X', 'O'] : mode === 'ai' ? ['X'] : isHost ? ['X'] : ['O']
 
   /** L'hôte remplace l'état, relance le chrono si le tour a changé, et l'envoie à son ami. */
   const commit = useCallback((next: DuoState | null) => {
@@ -97,9 +98,16 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     return () => clearTimeout(t)
   }, [isHost, game, deadline, hostAct])
 
+  // Contre l'ordinateur : il joue les ◯ après un court temps de réflexion.
+  useEffect(() => {
+    if (mode !== 'ai' || !game || game.winner || game.turn !== 'O' || isDevine(game) || isBingo(game)) return
+    const t = window.setTimeout(() => hostAct(aiAction(game, 'O', game.level ?? 'normal'), 'O'), 900 + Math.random() * 900)
+    return () => clearTimeout(t)
+  }, [mode, game, hostAct])
+
   // Fin de manche : la partie compte dans le profil de ce navigateur.
   useEffect(() => {
-    if (game?.winner && mode !== 'none') recordDuo(game, mySeats, mode === 'local' ? 'local' : 'online')
+    if (game?.winner && mode !== 'none') recordDuo(game, mySeats, mode)
     // mySeats dépend seulement de mode et du rôle
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game?.winner, mode])
@@ -179,6 +187,10 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       const starter = Math.random() < 0.5 ? 'X' : 'O'
       commit(newDuo(kind, { X: myName, O: name2.trim() || 'Joueur 2' }, starter, level))
     },
+    startAI(aiLevel: GridLevel) {
+      setMode('ai')
+      commit(newGame({ X: myName, O: `Ordinateur (${aiLevel})` }, Math.random() < 0.5 ? 'X' : 'O', undefined, aiLevel))
+    },
     act(action: DuoAction) {
       const cur = gameRef.current
       if (!cur) return
@@ -191,7 +203,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       } else room?.send({ type: 'game', payload: { kind: 'rematch' } satisfies GamePayload })
     },
     quitGame() {
-      if (mode === 'local') return leave()
+      if (mode === 'local' || mode === 'ai') return leave()
       if (isHost) commit(null)
       else leave()
     },

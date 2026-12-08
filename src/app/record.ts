@@ -45,7 +45,7 @@ export function recordBingoSolo(s: BingoState) {
 }
 
 /** Fin d'une manche à deux. Sur le même écran, la partie compte sans prime de victoire. */
-export function recordDuo(g: DuoState, mySeats: Seat[], kind: 'local' | 'online') {
+export function recordDuo(g: DuoState, mySeats: Seat[], kind: 'local' | 'online' | 'ai') {
   if (!g.winner) return
   const seat = mySeats[0]
   const outcome: GameResult['outcome'] = kind === 'local' || g.winner === 'draw' ? 'draw' : g.winner === seat ? 'win' : 'loss'

@@ -144,6 +144,17 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
         </div>
       </section>
 
+      <Section title="Contre l’ordinateur">
+        <div className="card">
+          <p>Un morpion contre l’ordinateur. Il respecte les mêmes règles que toi : il ne propose que des personnages valides, et plus il est fort, plus il en connaît.</p>
+          <div className="row-actions">
+            <button onClick={() => mp.startAI('facile')}>Facile</button>
+            <button className="primary" onClick={() => mp.startAI('normal')}>Normal</button>
+            <button onClick={() => mp.startAI('expert')}>Expert</button>
+          </div>
+        </div>
+      </Section>
+
       <Section title="Sur le même écran">
         <div className="card">
           <LevelPicker level={level} setLevel={setLevel} />

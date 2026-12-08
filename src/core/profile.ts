@@ -6,9 +6,9 @@ import { ACHIEVEMENTS, achievementById } from './achievements'
 import { dayKey, daysBetween } from './day'
 import { REWARDS, rankOf, type Rank } from './rewards'
 
-export type ModeId = 'grille' | 'morpion' | 'devine' | 'bingo'
-export const MODE_NAMES: Record<ModeId, string> = { grille: 'Grille', morpion: 'Morpion', devine: 'Devine le perso', bingo: 'Bingo' }
-export const DAILY_MODES: ModeId[] = ['grille', 'devine', 'bingo']
+export type ModeId = 'grille' | 'morpion' | 'devine' | 'bingo' | 'hol'
+export const MODE_NAMES: Record<ModeId, string> = { grille: 'Grille', morpion: 'Morpion', devine: 'Devine le perso', bingo: 'Bingo', hol: 'Plus ou moins' }
+export const DAILY_MODES: ModeId[] = ['grille', 'devine', 'bingo', 'hol']
 
 export interface ModeStats {
   played: number
@@ -44,7 +44,7 @@ export interface HistoryEntry {
   correct: number
   wrong: number
   gained: number
-  multiplayer?: 'local' | 'online'
+  multiplayer?: 'local' | 'online' | 'ai'
 }
 
 export interface Profile {
@@ -64,6 +64,8 @@ export interface Profile {
   recorded: string[] // identifiants des parties déjà comptées (contre les doubles récompenses)
   rewardedToday: { day: string; count: number }
   onlineWins: number
+  /** Records personnels (meilleure série de Plus ou moins par catégorie…). */
+  records: Record<string, number>
   settings: Settings
 }
 
@@ -78,9 +80,12 @@ export interface GameResult {
   wrong: number
   /** Temps de chaque réponse, en ms, si le mode est chronométré. */
   answerMs?: number[]
-  multiplayer?: 'local' | 'online'
+  multiplayer?: 'local' | 'online' | 'ai'
   /** Personnages trouvés ou utilisés correctement : ils entrent dans la collection. */
   characters: string[]
+  /** Mode à score : le score de la partie et la clé de son record personnel. */
+  score?: number
+  recordKey?: string
 }
 
 export interface RecordSummary {
@@ -111,6 +116,7 @@ export function newProfile(now = Date.now()): Profile {
     recorded: [],
     rewardedToday: { day: '', count: 0 },
     onlineWins: 0,
+    records: {},
     settings: { theme: 'system', motion: 'system', sound: false },
   }
 }
@@ -260,6 +266,7 @@ export function applyResult(p: Profile, r: GameResult, now = Date.now()): { prof
     recorded: [...p.recorded, r.id].slice(-300),
     rewardedToday: { day: today, count },
     onlineWins: p.onlineWins + (r.multiplayer === 'online' && r.outcome === 'win' ? 1 : 0),
+    records: r.recordKey && r.score !== undefined ? { ...p.records, [r.recordKey]: Math.max(p.records?.[r.recordKey] ?? 0, r.score) } : p.records ?? {},
   }
 
   // Succès (après les statistiques, pour qu'ils voient cette partie).

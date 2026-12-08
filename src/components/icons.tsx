@@ -15,6 +15,7 @@ export const Icon = {
   morpion: () => <svg {...base}><path d="m4 4 6 6M10 4 4 10" /><circle cx="17" cy="17" r="3.5" /><path d="M14 4h6M4 17h6" /></svg>,
   devine: () => <svg {...base}><circle cx="11" cy="11" r="7" /><path d="m21 21-5-5" /><path d="M9.5 9a1.7 1.7 0 1 1 2.4 1.6c-.6.3-.9.8-.9 1.4" /><path d="M11 15h.01" /></svg>,
   bingo: () => <svg {...base}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2" /></svg>,
+  hol: () => <svg {...base}><path d="M7 20V4M3 8l4-4 4 4" /><path d="M17 4v16M13 16l4 4 4-4" /></svg>,
   back: () => <svg {...base}><path d="m15 18-6-6 6-6" /></svg>,
   share: () => <svg {...base}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>,
   flame: () => <svg {...base}><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z" /></svg>,
