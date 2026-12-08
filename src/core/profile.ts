@@ -112,6 +112,8 @@ export interface GameResult {
   /** Mode à score : le score de la partie et la clé de son record personnel. */
   score?: number
   recordKey?: string
+  /** Record où le plus petit score gagne (meilleur temps). */
+  recordMin?: boolean
 }
 
 export interface RecordSummary {
@@ -292,7 +294,7 @@ export function applyResult(p: Profile, r: GameResult, now = Date.now()): { prof
     recorded: [...p.recorded, r.id].slice(-300),
     rewardedToday: { day: today, count },
     onlineWins: p.onlineWins + (r.multiplayer === 'online' && r.outcome === 'win' ? 1 : 0),
-    records: r.recordKey && r.score !== undefined ? { ...p.records, [r.recordKey]: Math.max(p.records?.[r.recordKey] ?? 0, r.score) } : p.records ?? {},
+    records: r.recordKey && r.score !== undefined ? { ...p.records, [r.recordKey]: bestOf(p.records?.[r.recordKey], r.score, !!r.recordMin) } : p.records ?? {},
   }
 
   // Succès (après les statistiques, pour qu'ils voient cette partie).
@@ -321,6 +323,11 @@ export function applyResult(p: Profile, r: GameResult, now = Date.now()): { prof
 }
 
 /** Enregistre une partie dans le profil de l'appareil et prévient l'interface. */
+function bestOf(prev: number | undefined, score: number, min: boolean): number {
+  if (prev === undefined) return min ? score : Math.max(0, score)
+  return min ? Math.min(prev, score) : Math.max(prev, score)
+}
+
 export function recordGame(r: GameResult): RecordSummary {
   const { profile, summary } = applyResult(loadProfile(), r)
   if (profile !== loadProfile()) saveProfile(profile)

@@ -13,7 +13,10 @@ export function recordGrille(s: GrilleState) {
   const correct = s.cells.filter(Boolean).length
   const hints = Object.keys(s.hints ?? {}).length
   const outcome = correct === 9 ? 'win' : 'loss'
+  // Chrono : le meilleur temps d'une grille parfaite.
+  const time = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 1000) : null
   recordGame({
+    ...(time !== null && correct === 9 ? { recordKey: 'grille-chrono', score: time, recordMin: true } : {}),
     id: s.gid ?? `grille:${s.daily ?? s.rows.join() + s.cols.join()}`,
     mode: 'grille', daily: s.daily, level: s.level ?? 'normal', outcome, correct,
     wrong: Math.max(0, GUESSES - s.guessesLeft - hints) + hints, // un indice compte comme une erreur pour le « sans faute »

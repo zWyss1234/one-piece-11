@@ -3,7 +3,10 @@ import { recordGrille } from '../../app/record'
 import { play } from '../../app/sound'
 import { characterById, shortName } from '../../data/characters'
 import { CRITERIA, GRID_LEVELS, type GridLevel } from '../morpion/engine'
-import { GUESSES, buyHint, guess, isOver, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
+import { GUESSES, archiveGrille, buyHint, elapsed, guess, isOver, mmss, newGrille, score, shareText, todayKey, type GrilleState } from './engine'
+import { GRID_THEMES, type GridTheme } from '../../core/criteria'
+import { previousDay } from '../../core/day'
+import { navigate } from '../../app/router'
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
@@ -29,17 +32,54 @@ function loadDaily(): GrilleState {
   return newGrille(key)
 }
 
+/** Grille d'un jour passé : celle jouée ce jour-là si elle existe, sinon une partie rejouée (sauvegardée aussi). */
+function loadArchive(day: string): GrilleState {
+  for (const key of [STORAGE_PREFIX + day, STORAGE_PREFIX + 'archive-' + day]) {
+    try {
+      const s = JSON.parse(localStorage.getItem(key) ?? 'null') as GrilleState | null
+      if (s && s.cells.every((c) => c === null || characterById.has(c))) return s
+    } catch {
+      /* sauvegarde abîmée : on l'ignore */
+    }
+  }
+  return archiveGrille(day)
+}
+
 function saveDaily(s: GrilleState) {
-  if (!s.daily) return
+  const key = s.daily ?? (s.archive ? 'archive-' + s.archive : null)
+  if (!key) return
   try {
-    localStorage.setItem(STORAGE_PREFIX + s.daily, JSON.stringify(s))
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(s))
   } catch {
     /* pas grave : la partie continue sans sauvegarde */
   }
 }
 
-export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { daily: boolean; level?: GridLevel; onQuit: () => void; onRandom: () => void }) {
-  const [state, setState] = useState<GrilleState>(() => (daily ? loadDaily() : newGrille(null, level)))
+const pref = (k: string) => {
+  try {
+    return localStorage.getItem(k)
+  } catch {
+    return null
+  }
+}
+const setPref = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v)
+  } catch {
+    /* préférence non gardée */
+  }
+}
+const savedTheme = (): GridTheme => {
+  const t = pref('op11-grille-theme')
+  return t && t in GRID_THEMES ? (t as GridTheme) : 'tous'
+}
+
+export default function Grille({ daily, archive, level = 'normal', onQuit, onRandom }: { daily: boolean; archive?: string; level?: GridLevel; onQuit: () => void; onRandom: () => void }) {
+  const [theme, setTheme] = useState<GridTheme>(savedTheme)
+  const [timed, setTimed] = useState(() => pref('op11-grille-chrono') === '1')
+  const [state, setState] = useState<GrilleState>(() =>
+    archive ? loadArchive(archive) : daily ? loadDaily() : newGrille(null, level, { theme: savedTheme(), timed: pref('op11-grille-chrono') === '1' }))
+  const fresh = !state.daily && !state.archive && state.used.length === 0 && state.wrong.length === 0 && !state.hints
   const [pick, setPick] = useState<{ cell: number; query: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const over = isOver(state)
@@ -51,6 +91,7 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
   }, [over, state.gid])
 
   function update(next: GrilleState) {
+    if (next.startedAt && !next.endedAt && isOver(next)) next = { ...next, endedAt: Date.now() }
     if (next.last && next.last !== state.last && !isOver(next)) play(next.last.ok ? 'ok' : 'wrong')
     setState(next)
     saveDaily(next)
@@ -72,16 +113,25 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
     }
   }
 
+  /** Nouvelle grille au hasard avec ces réglages (thème, chrono). */
+  function restart(t = theme, c = timed) {
+    setState(newGrille(null, state.level ?? 'normal', { theme: t, timed: c }))
+    setPick(null)
+  }
+
   const last = state.last
   const lastChar = last ? characterById.get(last.characterId) : null
+  const title = state.daily ? 'Grille du jour' : state.archive ? `Grille du ${frDay(state.archive)}`
+    : `Grille au hasard · ${GRID_LEVELS.find((l) => l.id === (state.level ?? 'normal'))?.label}${state.theme ? ` · ${GRID_THEMES[state.theme].label}` : ''}`
 
   return (
     <section className="morpion grille-solo">
       <div className="solo-head">
         <div>
-          <p className="label">{state.daily ? 'Grille du jour' : `Grille au hasard · ${GRID_LEVELS.find((l) => l.id === (state.level ?? 'normal'))?.label}`}</p>
+          <p className="label">{title}</p>
           <p className="solo-score">{score(state)}<span>/9</span></p>
         </div>
+        {state.startedAt && <Stopwatch state={state} />}
         <div className="guesses" aria-label={`${state.guessesLeft} essais restants sur ${GUESSES}`}>
           <p className="label">Essais</p>
           <div className="pips">
@@ -91,6 +141,21 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
           </div>
         </div>
       </div>
+
+      {fresh && (
+        <div className="grille-options">
+          <label className="field compact">
+            <span>Thème</span>
+            <select value={theme} onChange={(e) => { const t = e.target.value as GridTheme; setTheme(t); setPref('op11-grille-theme', t); restart(t) }}>
+              {(Object.keys(GRID_THEMES) as GridTheme[]).map((t) => <option key={t} value={t}>{GRID_THEMES[t].label}</option>)}
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={timed} onChange={(e) => { setTimed(e.target.checked); setPref('op11-grille-chrono', e.target.checked ? '1' : '0'); restart(theme, e.target.checked) }} />
+            <span>Chrono</span>
+          </label>
+        </div>
+      )}
 
       <div className="turn">
         {last && lastChar ? (
@@ -165,13 +230,70 @@ export default function Grille({ daily, level = 'normal', onQuit, onRandom }: { 
 
       <div className="game-actions">
         {over && <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>}
-        {over && !state.daily && <button onClick={() => { setState(newGrille(null, state.level ?? 'normal')); setPick(null) }}>Nouvelle grille</button>}
+        {over && !state.daily && !state.archive && <button onClick={() => restart()}>Nouvelle grille</button>}
         {over && state.daily && <button onClick={onRandom}>Grille au hasard</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
       </div>
 
       {over && state.daily && <p className="muted center">Nouvelle grille du jour demain. Envoie ton résultat à ton ami pour comparer !</p>}
       {over && <Solutions rows={state.rows} cols={state.cols} filled={state.cells.map((c) => c !== null)} />}
+      {over && (state.daily || state.archive) && <Archive current={state.daily ?? state.archive!} />}
+    </section>
+  )
+}
+
+const frDay = (d: string) => d.split('-').reverse().join('/')
+
+/** Temps écoulé, mis à jour chaque seconde tant que la partie dure. */
+function Stopwatch({ state }: { state: GrilleState }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (state.endedAt) return
+    const t = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [state.endedAt])
+  const sec = elapsed(state, now) ?? 0
+  return (
+    <div className="stopwatch" aria-label={`Temps : ${mmss(sec)}`}>
+      <p className="label">Chrono</p>
+      <p className="stopwatch-time">{mmss(sec)}</p>
+    </div>
+  )
+}
+
+const ARCHIVE_DAYS = 14
+
+/** Les grilles des jours précédents, à rejouer (elles ne comptent pas comme défi du jour). */
+function Archive({ current }: { current: string }) {
+  const days: string[] = []
+  for (let d = previousDay(todayKey()); days.length < ARCHIVE_DAYS; d = previousDay(d)) days.push(d)
+  const result = (d: string) => {
+    for (const key of [STORAGE_PREFIX + d, STORAGE_PREFIX + 'archive-' + d]) {
+      try {
+        const s = JSON.parse(localStorage.getItem(key) ?? 'null') as GrilleState | null
+        if (s) return isOver(s) ? `${score(s)}/9` : 'en cours'
+      } catch {
+        /* ignorée */
+      }
+    }
+    return null
+  }
+  return (
+    <section className="grille-archive">
+      <h2>Grilles précédentes</h2>
+      <ul>
+        {days.filter((d) => d !== current).map((d) => {
+          const r = result(d)
+          return (
+            <li key={d}>
+              <button className="ghost" onClick={() => navigate(`/jouer/grille/archive/${d}`)}>
+                <span>{frDay(d)}</span>
+                <span className="muted">{r ?? 'à jouer'}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }

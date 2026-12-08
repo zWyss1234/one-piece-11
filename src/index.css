@@ -728,4 +728,14 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
 .bonus-hints .label { display: block; font-size: 11px; }
 .bonus-hints strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
 .bonus-hints li:not(.open) strong { font-weight: 500; font-size: 12px; }
+/* Grille : options (thème, chrono), chrono, grilles précédentes */
+.grille-options { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; margin: 4px 0 8px; }
+.grille-options .field { margin: 0; flex: 1 1 180px; }
+.grille-options select { width: 100%; font-size: 16px; }
+.stopwatch { text-align: right; }
+.stopwatch-time { margin: 0; font: 700 22px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.grille-archive { margin-top: 20px; }
+.grille-archive h2 { font-size: 16px; margin: 0 0 8px; }
+.grille-archive ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.grille-archive button { width: 100%; display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 

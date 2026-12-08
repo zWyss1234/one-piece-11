@@ -1,3 +1,4 @@
+import { mmss } from '../games/grille/engine'
 import { Section, Stat } from '../components/ui'
 import { MODE_NAMES, type ModeId } from '../core/profile'
 import { formatBerry, rankOf } from '../core/rewards'
@@ -25,6 +26,7 @@ export default function Ranking() {
           <Stat label="Survie" value={p.records?.survie ?? 0} />
           <Stat label="Draft" value={`${p.records?.draft ?? 0} %`} />
           <Stat label="Qui se cache ?" value={`${p.records?.silhouette ?? 0}/20`} />
+          <Stat label="Grille parfaite chronométrée" value={p.records?.['grille-chrono'] !== undefined ? mmss(p.records['grille-chrono']) : '—'} />
         </div>
       </Section>
       <Section title="Victoires par mode">

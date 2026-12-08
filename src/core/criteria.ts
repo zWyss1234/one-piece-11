@@ -59,6 +59,16 @@ export const BROAD_TAGS: Tag[] = ['haki-rois', 'prime-1md', 'paramecia', 'sans-f
 
 export const ALL_TAGS = Object.keys(CRITERIA) as Tag[]
 
+/** Grilles à thème : les trois critères des lignes viennent tous du thème. */
+export const GRID_THEMES = {
+  tous: { label: 'Tous les critères', tags: [] as Tag[] },
+  equipages: { label: 'Équipages', tags: ['chapeau', 'roger', 'barbe-blanche', 'big-mom', 'kaido', 'barbe-noire', 'roux', 'heart', 'kid', 'donquixote', 'baroque', 'cp9', 'marine', 'revo', 'cross-guild', 'rocks', 'soleil', 'grande-flotte'] as Tag[] },
+  pouvoirs: { label: 'Pouvoirs', tags: ['paramecia', 'zoan', 'logia', 'sans-fruit', 'epeiste', 'haki-rois', 'haki-armement', 'haki-observation'] as Tag[] },
+  origines: { label: 'Origines', tags: ['wano', 'east-blue', 'north-blue', 'south-blue', 'west-blue', 'homme-poisson', 'geant', 'mink'] as Tag[] },
+  titres: { label: 'Titres et primes', tags: ['corsaire', 'yonko', 'pire-generation', 'prime-1md', 'prime-500m', 'femme', 'decede', 'apres-ellipse'] as Tag[] },
+} as const
+export type GridTheme = keyof typeof GRID_THEMES
+
 export const hasTag = (c: Character | undefined, t: Tag) => !!c && c.tags.includes(t)
 
 /** Vrai si le personnage remplit tous les critères. */

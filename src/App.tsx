@@ -98,6 +98,21 @@ export default function App() {
     )
   }
 
+  // Grille d'un jour passé : #/jouer/grille/archive/AAAA-MM-JJ
+  const past = route.match(/^\/jouer\/grille\/archive\/(\d{4}-\d{2}-\d{2})$/)
+  if (past) {
+    const onQuit = () => (history.length > 1 ? history.back() : navigate('/'))
+    return (
+      <Shell game>
+        <button className="ghost back" onClick={onQuit}><Icon.back /> Retour</button>
+        <Suspense fallback={<Loading />}>
+          <Grille key={route} daily={false} archive={past[1]} level="normal" onQuit={onQuit} onRandom={() => navigate('/jouer/grille/hasard')} />
+        </Suspense>
+        <Toasts />
+      </Shell>
+    )
+  }
+
   // Parties solo : #/jouer/<mode>/<jour|hasard>
   const play = route.match(/^\/jouer\/(grille|devine|bingo|hol|fruits|chrono|survie|silhouette|draft)\/(jour|hasard)$/)
   if (play) {

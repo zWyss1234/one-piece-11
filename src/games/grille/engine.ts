@@ -2,6 +2,7 @@
 // Seule une mauvaise réponse coûte un essai : on a droit à 9 erreurs. La grille du jour est la même pour tout le monde.
 
 import type { Tag } from '../../data/characters'
+import { GRID_THEMES, type GridTheme } from '../../core/criteria'
 import { characterById, characters } from '../../data/characters'
 import { generateGrid, matches, seededRandom, type GridLevel } from '../morpion/engine'
 import { dayKey } from '../../core/day'
@@ -21,6 +22,10 @@ export interface GrilleState {
   freeHits?: boolean // règle actuelle : les bonnes réponses ne coûtent pas d'essai (absent dans les anciennes sauvegardes)
   level?: GridLevel // grille au hasard : son niveau (la grille du jour est toujours « normal »)
   gid?: string // identifiant unique de la partie (pour ne la compter qu'une fois dans le profil)
+  theme?: GridTheme // grille au hasard à thème
+  archive?: string // grille d'un jour passé, rejouée (ne compte pas comme défi du jour)
+  startedAt?: number // chrono (facultatif, grilles au hasard) : début et fin de la partie
+  endedAt?: number
 }
 
 /**
@@ -29,10 +34,25 @@ export interface GrilleState {
  */
 export const todayKey = (now = new Date()) => dayKey(now.getTime())
 
-export function newGrille(daily: string | null, level: GridLevel = 'normal'): GrilleState {
-  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level, true)
-  return { rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true, gid: daily ? `grille:jour:${daily}` : `grille:${crypto.randomUUID()}` }
+export function newGrille(daily: string | null, level: GridLevel = 'normal', opts: { theme?: GridTheme; timed?: boolean; now?: number } = {}): GrilleState {
+  const theme = !daily && opts.theme && opts.theme !== 'tous' ? opts.theme : undefined
+  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level, true, false, theme ? GRID_THEMES[theme].tags : [])
+  return {
+    rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true,
+    gid: daily ? `grille:jour:${daily}` : `grille:${crypto.randomUUID()}`,
+    ...(theme ? { theme } : {}),
+    ...(!daily && opts.timed ? { startedAt: opts.now ?? Date.now() } : {}),
+  }
 }
+
+/** Grille d'un jour passé : la même que ce jour-là, rejouée comme une grille libre. */
+export function archiveGrille(day: string): GrilleState {
+  return { ...newGrille(day), daily: null, archive: day, gid: `grille:archive:${day}` }
+}
+
+/** Temps de la partie chronométrée, en secondes. */
+export const elapsed = (s: GrilleState, now = Date.now()) => (s.startedAt ? Math.max(0, Math.floor(((s.endedAt ?? now) - s.startedAt) / 1000)) : null)
+export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
 
 export function isOver(s: GrilleState): boolean {
   return s.guessesLeft === 0 || s.cells.every((c) => c !== null)
@@ -57,14 +77,16 @@ export function guess(s: GrilleState, cell: number, characterId: string): Grille
 
 /** Texte à partager avec un ami : le score et une mini-grille d'emojis, sans dévoiler les réponses. */
 export function shareText(s: GrilleState): string {
-  const title = s.daily ? `Grille du ${s.daily.split('-').reverse().join('/')}` : 'Grille au hasard'
+  const day = s.daily ?? s.archive
+  const title = day ? `Grille du ${day.split('-').reverse().join('/')}` : `Grille au hasard${s.theme ? ` · ${GRID_THEMES[s.theme].label}` : ''}`
+  const time = elapsed(s)
   const lines = [0, 1, 2].map((r) =>
     [0, 1, 2].map((c) => {
       const i = r * 3 + c
       return s.cells[i] ? '🟩' : s.wrong.includes(i) ? '🟥' : '⬛'
     }).join(''),
   )
-  return `One Piece 11 · ${title} · ${score(s)}/9\n${lines.join('\n')}\n${location.origin}${location.pathname}`
+  return `One Piece 11 · ${title} · ${score(s)}/9${time !== null && s.endedAt ? ` en ${mmss(time)}` : ''}\n${lines.join('\n')}\n${location.origin}${location.pathname}`
 }
 
 const KNOWN_FIRST = { facile: 0, moyen: 1, difficile: 2, expert: 3 } as const

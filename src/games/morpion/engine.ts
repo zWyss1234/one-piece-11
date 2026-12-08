@@ -91,7 +91,8 @@ export function answersFor(row: Tag, col: Tag): number {
  * MAX_HARD_CELLS n'en ont qu'une, et la grille entière se remplit avec 9 personnages différents.
  */
 /** `spoilers` : la grille doit pouvoir se remplir sans personnage apparu après le dernier chapitre lu. */
-export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal', spoilers = false, relaxed = false): { rows: Tag[]; cols: Tag[] } {
+/** theme : critères imposés pour les trois lignes (grille à thème), sinon tous les critères. */
+export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'normal', spoilers = false, relaxed = false, theme: readonly Tag[] = []): { rows: Tag[]; cols: Tag[] } {
   const pool = withoutSpoilers(characters, spoilers)
   // Ce qu'une case doit respecter pour ce niveau.
   // Avec l'anti-spoiler, on ne compte que les personnages autorisés.
@@ -107,7 +108,7 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
   const count = (list: Tag[], among: Tag[]) => list.filter((t) => among.includes(t)).length
   for (let attempt = 0; attempt < 5000; attempt++) {
     // On tire 3 critères, puis on cherche ceux qui croisent bien les trois.
-    const rows = shuffle(all, rand).slice(0, 3)
+    const rows = shuffle(theme.length ? all.filter((t) => theme.includes(t)) : all, rand).slice(0, 3)
     if (count(rows, FRUIT_TAGS) > 1 || count(rows, BROAD_TAGS) > 1) continue
     const candidates = shuffle(all.filter((t) => !rows.includes(t) && rows.every((r) => cellOk(r, t))), rand)
     const cols: Tag[] = []
@@ -124,11 +125,12 @@ export function generateGrid(rand: Rand = Math.random, level: GridLevel = 'norma
     if (!relaxed && level !== 'expert' && hard > MAX_HARD_CELLS) continue
     // Chaque case a une réponse, mais il faut aussi pouvoir tout remplir avec 9 personnages différents.
     if (!gridSolution(rows, cols, pool)) continue
-    // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne.
+    // Les critères d'équipage tombent tantôt en ligne, tantôt en colonne (le thème reste en ligne).
+    if (theme.length) return { rows, cols }
     return rand() < 0.5 ? { rows, cols } : { rows: cols, cols: rows }
   }
   // Tout début de l'histoire (anti-spoiler très tôt) : on assouplit le niveau avant de renoncer.
-  if (spoilers && !relaxed) return generateGrid(rand, level, spoilers, true)
+  if (spoilers && !relaxed) return generateGrid(rand, level, spoilers, true, theme)
   throw new Error('Impossible de générer une grille : la base de personnages est trop petite.')
 }
 
