@@ -10,7 +10,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { manualCharacters, normalize, type Tag } from '../../src/data/characters'
-import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, IGNORED_WIKI_TAGS, LEVELS, MIN_PER_SAGA, MIN_PER_TAG, PREFILTER, RACES, SAGAS, TAG_POOLS, TARGET, WIKI_TITLES } from './config'
+import { AFFILIATION_TAGS, ARCS, CATEGORY_TAGS, EXCLUDE, HAKI, IGNORED_WIKI_TAGS, LEVELS, MIN_PER_SAGA, MIN_PER_TAG, PREFILTER, RACE_FIXES, RACES, SAGAS, TAG_POOLS, TARGET, WIKI_TITLES } from './config'
 import { options, stats } from './http'
 import { clean, dedupe, nativeKey, parseAge, parseBounty, parseFirstChapter, parseFruits, parseHeight, parseNicknames, parseOrigin, parseParams, splitList } from './parse'
 import { fetchAniList, type AniCharacter } from './sources/anilist'
@@ -311,7 +311,9 @@ function build(c: Candidate): GeneratedCharacter {
   const origin = parseOrigin(p.get('origin'))
   const arc = arcs.get(c.firstChapter!)
 
+  const race = RACE_FIXES[id] ?? (races.length ? races.join(' / ') : null)
   const tags = deriveTags(c)
+  if (race?.includes('Géant') && !tags.includes('geant')) tags.push('geant')
 
   const sources = [pageUrl(c.title)]
   if (c.wiki.frTitle) sources.push(`https://onepiece.fandom.com/fr/wiki/${encodeURIComponent(c.wiki.frTitle.replace(/ /g, '_'))}`)
@@ -330,7 +332,7 @@ function build(c: Candidate): GeneratedCharacter {
     gender: canonByTitle.get(c.title)?.gender ?? null,
     age: parseAge(p.get('age')),
     height: parseHeight(p.get('height')),
-    race: races.length ? races.join(' / ') : null,
+    race,
     affiliations: aff.current,
     formerAffiliations: aff.former,
     occupations: dedupe([...occ.current, ...occ.former.map((o) => `${o} (ancien)`)]),

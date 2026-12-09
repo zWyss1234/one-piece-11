@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { GRID_THEMES, type GridTheme } from '../src/core/criteria'
 import { generateGrid, answersFor } from '../src/games/morpion/engine'
-import { archiveGrille, elapsed, mmss, newGrille, shareText } from '../src/games/grille/engine'
+import { archiveGrille, elapsed, guess, mmss, newGrille, shareText } from '../src/games/grille/engine'
+import { characterById } from '../src/data/characters'
 import { applyResult, newProfile } from '../src/core/profile'
 
 describe('grilles à thème', () => {
@@ -47,5 +48,23 @@ describe('chrono de la grille', () => {
     expect(p.records['grille-chrono']).toBe(125)
     p = applyResult(p, { ...base, id: 'c', score: 90 }).profile
     expect(p.records['grille-chrono']).toBe(90)
+  })
+})
+
+describe('géants d’Elbaph (Loki, Harald)', () => {
+  it('comptent comme géants apparus après l’ellipse', () => {
+    for (const id of ['loki', 'harald']) {
+      const tags = characterById.get(id)!.tags
+      expect(tags).toContain('geant')
+      expect(tags).toContain('apres-ellipse')
+    }
+  })
+
+  it('la grille publiée du 9 décembre 2026 reste la même et les accepte', () => {
+    let s = newGrille('2026-12-09')
+    expect(s.rows).toEqual(['epeiste', 'marine', 'apres-ellipse'])
+    expect(s.cols).toEqual(['femme', 'zoan', 'geant'])
+    s = guess(s, 8, 'harald') // Apparu après l'ellipse × Géant
+    expect(s.cells[8]).toBe('harald')
   })
 })

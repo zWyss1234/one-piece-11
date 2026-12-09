@@ -1292,7 +1292,7 @@
   "gender": "homme",
   "age": 63,
   "height": null,
-  "race": null,
+  "race": "Géant",
   "affiliations": [
    "Elbaph Royal Family"
   ],
@@ -1341,7 +1341,8 @@
   "tags": [
    "haki-rois",
    "zoan",
-   "prime-1md"
+   "prime-1md",
+   "geant"
   ],
   "image": "https://static.wikia.nocookie.net/onepiece/images/e/e9/Loki_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20260728232529",
   "sources": [
@@ -15824,7 +15825,7 @@
   "gender": "homme",
   "age": null,
   "height": null,
-  "race": null,
+  "race": "Géant",
   "affiliations": [
    "Elbaph Royal Family",
    "Knights of God"
@@ -15868,7 +15869,8 @@
   },
   "tags": [
    "haki-rois",
-   "epeiste"
+   "epeiste",
+   "geant"
   ],
   "image": "https://static.wikia.nocookie.net/onepiece/images/e/ee/Harald_Anime_Infobox.png/revision/latest/scale-to-width-down/400?cb=20260830163121",
   "sources": [

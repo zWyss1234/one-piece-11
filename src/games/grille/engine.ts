@@ -40,9 +40,21 @@ export type GrilleMove = [number, string] | [number]
  */
 export const todayKey = (now = new Date()) => dayKey(now.getTime())
 
+/**
+ * Grilles du jour déjà publiées, figées : une correction de la base (un tag ajouté) peut changer
+ * le tirage d'un jour. Les jours déjà joués gardent la grille que les joueurs ont eue.
+ */
+const PUBLISHED: Record<string, { rows: Tag[]; cols: Tag[] }> = {
+  // Loki et Harald reconnus comme géants le 9 décembre 2026 : grilles des jours concernés figées.
+  '2026-11-29': { rows: ['donquixote', 'geant', 'kaido'], cols: ['femme', 'haki-observation', 'north-blue'] },
+  '2026-11-30': { rows: ['femme', 'prime-1md', 'epeiste'], cols: ['rocks', 'logia', 'barbe-blanche'] },
+  '2026-12-02': { rows: ['kaido', 'logia', 'epeiste'], cols: ['prime-500m', 'marine', 'femme'] },
+  '2026-12-09': { rows: ['epeiste', 'marine', 'apres-ellipse'], cols: ['femme', 'zoan', 'geant'] },
+}
+
 export function newGrille(daily: string | null, level: GridLevel = 'normal', opts: { theme?: GridTheme; timed?: boolean; now?: number } = {}): GrilleState {
   const theme = !daily && opts.theme && opts.theme !== 'tous' ? opts.theme : undefined
-  const { rows, cols } = daily ? generateGrid(seededRandom(`one-piece-11:${daily}`)) : generateGrid(Math.random, level, true, false, theme ? GRID_THEMES[theme].tags : [])
+  const { rows, cols } = daily ? (PUBLISHED[daily] ?? generateGrid(seededRandom(`one-piece-11:${daily}`))) : generateGrid(Math.random, level, true, false, theme ? GRID_THEMES[theme].tags : [])
   return {
     rows, cols, cells: Array(9).fill(null), guessesLeft: GUESSES, used: [], wrong: [], last: null, daily, level: daily ? 'normal' : level, freeHits: true,
     gid: daily ? `grille:jour:${daily}` : `grille:${crypto.randomUUID()}`,

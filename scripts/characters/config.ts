@@ -205,6 +205,12 @@ export const AFFILIATION_TAGS: [string, Tag][] = [
 export const IGNORED_WIKI_TAGS: Record<string, Tag[]> = { vivi: ['chapeau'] }
 
 /**
+ * Peuple manquant sur le wiki : certaines fiches récentes n'ont pas encore la catégorie du peuple
+ * (ex. « Giants » absente des pages de Loki et Harald, géants d'Elbaph). Vérifié à la main.
+ */
+export const RACE_FIXES: Record<string, string> = { loki: 'Géant', harald: 'Géant' }
+
+/**
  * Un critère de grille doit avoir au moins MIN_PER_TAG personnages, sinon il ne sort presque jamais.
  * Pour les critères en dessous, on ajoute (hors des 300) les membres canon les mieux classés de ces catégories.
  */

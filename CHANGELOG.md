@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 2026-12-09 — Correctif : Loki et Harald sont des géants
+- Le wiki ne range pas encore Loki et Harald dans la catégorie des géants : ils ne comptaient donc pas pour le critère « Géant ». Corrigé dans la base (et dans la collecte, `RACE_FIXES` dans `scripts/characters/config.ts`).
+- Les grilles du jour déjà publiées (aujourd'hui et quelques jours rejouables dans l'historique) sont figées, pour que la correction ne les change pas.
+
 ## 2026-12-09 — Comptes et classements en ligne
 - **Compte** (page Profil) : pseudo unique et mot de passe, sans e-mail. La progression (prime, collection, statistiques) est sauvegardée en ligne et retrouvée sur un autre appareil ; si les deux ont déjà une progression, tu choisis laquelle garder. Suppression du compte à tout moment.
 - **Classements** : les 8 défis du jour, par mode (aujourd'hui et hier), et le classement de la semaine (jusqu'à 100 points par défi). Un défi fini sans compte est envoyé si tu crées ton compte dans la journée.
