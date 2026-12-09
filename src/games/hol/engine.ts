@@ -3,7 +3,7 @@
 // Seules les valeurs connues sont utilisées (pas d'âge : la base ne le connaît pas de façon fiable).
 // Égalités : deux personnages à valeur égale ne sont jamais opposés, il y a toujours une bonne réponse.
 
-import { characters, type Character } from '../../data/characters'
+import { characters, hintsOn, type Character } from '../../data/characters'
 import { seededRandom, type Rand } from '../../core/random'
 import { dailySeed } from '../../core/day'
 import type { GridLevel } from '../morpion/engine'
@@ -20,8 +20,9 @@ export const CATEGORIES: { id: HolCategory; label: string; more: string; less: s
 /** Catégories du défi du jour : l'âge n'en fait pas partie, pour garder la rotation d'origine. */
 const DAILY_CATEGORIES: HolCategory[] = ['prime', 'taille', 'apparition']
 
-export function valueOf(c: Character, cat: HolCategory): number | null {
-  const h = c.hints
+/** Valeur d'un personnage ; `day` : défi du jour (les jours déjà publiés gardent les valeurs d'alors). */
+export function valueOf(c: Character, cat: HolCategory, day: string | null = null): number | null {
+  const h = hintsOn(c, day)
   if (!h) return null
   if (cat === 'prime') return h.bounty && h.bounty > 0 ? h.bounty : null
   if (cat === 'taille') return h.height && h.height > 0 ? h.height : null
@@ -42,8 +43,8 @@ const LEVEL_DIFF: Record<GridLevel, { pool: string[]; minRatio: number }> = {
   expert: { pool: ['facile', 'moyen', 'difficile', 'expert'], minRatio: 0 },
 }
 
-export function holPool(cat: HolCategory, level: GridLevel, spoilers = true): Character[] {
-  return withoutSpoilers(characters, spoilers).filter((c) => c.image && c.difficulty && LEVEL_DIFF[level].pool.includes(c.difficulty) && valueOf(c, cat) !== null)
+export function holPool(cat: HolCategory, level: GridLevel, spoilers = true, day: string | null = null): Character[] {
+  return withoutSpoilers(characters, spoilers).filter((c) => c.image && c.difficulty && LEVEL_DIFF[level].pool.includes(c.difficulty) && valueOf(c, cat, day) !== null)
 }
 
 /** Deux valeurs assez différentes pour le niveau (jamais égales). */
@@ -69,10 +70,10 @@ export interface HolState {
 }
 
 /** Le personnage suivant : pas encore vu, et assez différent du courant. */
-function draw(rand: Rand, cat: HolCategory, level: GridLevel, current: string | null, used: string[], spoilers: boolean): string | null {
-  const pool = holPool(cat, level, spoilers).filter((c) => !used.includes(c.id))
-  const cv = current ? valueOf(characters.find((c) => c.id === current)!, cat)! : null
-  const ok = cv === null ? pool : pool.filter((c) => fairPair(cv, valueOf(c, cat)!, level))
+function draw(rand: Rand, cat: HolCategory, level: GridLevel, current: string | null, used: string[], spoilers: boolean, day: string | null): string | null {
+  const pool = holPool(cat, level, spoilers, day).filter((c) => !used.includes(c.id))
+  const cv = current ? valueOf(characters.find((c) => c.id === current)!, cat, day)! : null
+  const ok = cv === null ? pool : pool.filter((c) => fairPair(cv, valueOf(c, cat, day)!, level))
   return ok.length ? ok[Math.floor(rand() * ok.length)].id : null
 }
 
@@ -83,8 +84,8 @@ const randAt = (seed: string, step: number) => seededRandom(`${seed}:${step}`)
 export function newHol(cat: HolCategory, level: GridLevel, daily: string | null = null): HolState {
   const seed = daily ? dailySeed(`hol-${cat}`, daily) : crypto.randomUUID()
   const lvl = daily ? 'normal' : level
-  const current = draw(randAt(seed, 0), cat, lvl, null, [], !daily)!
-  const next = draw(randAt(seed, 1), cat, lvl, current, [current], !daily)!
+  const current = draw(randAt(seed, 0), cat, lvl, null, [], !daily, daily)!
+  const next = draw(randAt(seed, 1), cat, lvl, current, [current], !daily, daily)!
   return { gid: daily ? `hol:jour:${daily}:${cat}` : `hol:${seed}`, cat, level: lvl, daily, seed, current, next, used: [current, next], score: 0, over: false, last: null }
 }
 
@@ -97,12 +98,12 @@ export function dailyCategory(day: string): HolCategory {
 export function answer(s: HolState, choice: 'more' | 'less'): HolState {
   if (s.over) return s
   const byId = (id: string) => characters.find((c) => c.id === id)!
-  const a = valueOf(byId(s.current), s.cat)!
-  const b = valueOf(byId(s.next), s.cat)!
+  const a = valueOf(byId(s.current), s.cat, s.daily)!
+  const b = valueOf(byId(s.next), s.cat, s.daily)!
   const ok = choice === 'more' ? b > a : b < a
   const log = [...(s.log ?? []), choice]
   if (!ok) return { ...s, over: true, last: { ok: false, id: s.next }, log }
-  const following = draw(randAt(s.seed, s.used.length), s.cat, s.level, s.next, s.used, !s.daily)
+  const following = draw(randAt(s.seed, s.used.length), s.cat, s.level, s.next, s.used, !s.daily, s.daily)
   if (!following) return { ...s, score: s.score + 1, over: true, last: { ok: true, id: s.next }, log } // plus personne : partie gagnée
   return { ...s, score: s.score + 1, current: s.next, next: following, used: [...s.used, following], last: { ok: true, id: s.next }, log }
 }

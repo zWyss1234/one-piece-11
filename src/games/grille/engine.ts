@@ -45,6 +45,11 @@ export const todayKey = (now = new Date()) => dayKey(now.getTime())
  * le tirage d'un jour. Les jours déjà joués gardent la grille que les joueurs ont eue.
  */
 const PUBLISHED: Record<string, { rows: Tag[]; cols: Tag[] }> = {
+  // Audit de la base du 9 décembre 2026 (src/data/fixes.ts) : grilles des jours concernés figées.
+  '2026-11-24': { rows: ['marine', 'epeiste', 'north-blue'], cols: ['haki-observation', 'donquixote', 'logia'] },
+  '2026-11-25': { rows: ['decede', 'barbe-blanche', 'femme'], cols: ['prime-500m', 'roger', 'mink'] },
+  '2026-11-28': { rows: ['chapeau', 'cp9', 'rocks'], cols: ['paramecia', 'zoan', 'femme'] },
+  '2026-12-05': { rows: ['big-mom', 'grande-flotte', 'haki-rois'], cols: ['west-blue', 'epeiste', 'femme'] },
   // Loki et Harald reconnus comme géants le 9 décembre 2026 : grilles des jours concernés figées.
   '2026-11-29': { rows: ['donquixote', 'geant', 'kaido'], cols: ['femme', 'haki-observation', 'north-blue'] },
   '2026-11-30': { rows: ['femme', 'prime-1md', 'epeiste'], cols: ['rocks', 'logia', 'barbe-blanche'] },

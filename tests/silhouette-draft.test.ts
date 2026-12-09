@@ -44,7 +44,7 @@ describe('Draft de primes', () => {
       expect(s.rounds).toHaveLength(D.PICKS)
       expect(new Set(s.rounds.flat()).size).toBe(D.PICKS * D.CHOICES)
       for (const r of s.rounds) {
-        const b = r.map(D.bountyOf)
+        const b = r.map((id) => D.bountyOf(id, s.daily))
         b.forEach((x) => expect(x).toBeGreaterThan(0))
         expect(new Set(b).size).toBe(D.CHOICES)
       }

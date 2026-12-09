@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 2026-12-09 — Audit complet de la base de personnages
+- Chaque personnage (381) et chaque critère (43) croisés entre le wiki anglais et le wiki français (fiches et catégories). Les corrections sont dans `src/data/fixes.ts`, avec leur justification ; elles restent appliquées si la base est régénérée.
+- **Sans fruit du démon** : 161 personnages qu'aucun des deux wikis ne dote d'un fruit comptent maintenant (ex. Garp, Crocus, Kaya, Makino). Écartés : Dragon, Rocks D. Xebec, Scopper Gaban, Figarland Shamrock (pouvoirs encore inconnus).
+- **Épéistes** ajoutés : Orochi, Ryuboshi, Manboshi, Kuroobi, Chaka, Lola, Holdem et 9 autres.
+- **Équipages** : Orochi et Fukurokuju (anciens Cent Bêtes), Streusen (Rocks) ; Stussy retirée de Rocks (c'est un clone de l'originale).
+- **Fruits** : Blamenco, Wolf, Vasco Shot, Captain John, S-Snake (Paramecia, plus Zoan), Luffy accepté aussi en Paramecia, Tamago et Onigumo en Zoan.
+- **Haki** : Yasopp, Speed, Loki, Aphelandra (armement) ; Beckman, Lucky Roux, Helmeppo, Kyros (observation) ; Douglas Bullet.
+- **Primes** : Garp et les amiraux Akainu, Kizaru, Fujitora, Ryokugyu (≥ 1 milliard) ; Jango (9 M).
+- **Autres** : Ryuma apparaît au chapitre 448 (pas après l'ellipse) ; Captain John, Victoria Cindry, Oars, Kumacy et Shaka sont morts ; Ain et Isuka sont des personnages féminins ; Charlotte Praline et Chimney comptent comme sirènes.
+- Les défis du jour déjà publiés ne changent pas : grilles passées figées, et le Draft et Plus ou moins d'aujourd'hui gardent les anciennes primes. Les corrections d'indices comptent à partir du défi du 10 décembre.
+
 ## 2026-12-09 — Correctif : Loki et Harald sont des géants
 - Le wiki ne range pas encore Loki et Harald dans la catégorie des géants : ils ne comptaient donc pas pour le critère « Géant ». Corrigé dans la base (et dans la collecte, `RACE_FIXES` dans `scripts/characters/config.ts`).
 - Les grilles du jour déjà publiées (aujourd'hui et quelques jours rejouables dans l'historique) sont figées, pour que la correction ne les change pas.

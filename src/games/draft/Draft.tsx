@@ -78,18 +78,18 @@ export default function Draft({ daily, level, onQuit, onRandom }: { daily: boole
           </div>
         </div>
         <p role="status" className="turn-text over">
-          Ton équipage : {formatBerry(total(state.picks))} sur {formatBerry(bestTotal(state))} possibles.
+          Ton équipage : {formatBerry(total(state.picks, state.daily))} sur {formatBerry(bestTotal(state))} possibles.
         </p>
         {crew}
         <ol className="quiz-recap">
           {state.rounds.map((round, i) => {
             const mine = state.picks[i]
-            const best = bestOf(round)
+            const best = bestOf(round, state.daily)
             return (
               <li key={i} className={mine === best ? 'ok' : 'wrong'}>
                 {round.map((id) => (
                   <span key={id} className={`draft-recap ${id === mine ? 'mine' : ''}`}>
-                    {characterById.get(id)?.name} <span className="muted">{formatBerry(bountyOf(id)!)}</span>{id === best ? ' 👑' : ''}
+                    {characterById.get(id)?.name} <span className="muted">{formatBerry(bountyOf(id, state.daily)!)}</span>{id === best ? ' 👑' : ''}
                   </span>
                 ))}
               </li>

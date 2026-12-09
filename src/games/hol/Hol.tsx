@@ -111,7 +111,7 @@ export default function Hol({ daily, level, onQuit, onRandom }: { daily: boolean
     }
   }
 
-  const value = (c: Character) => formatValue(valueOf(c, state.cat)!, state.cat)
+  const value = (c: Character) => formatValue(valueOf(c, state.cat, state.daily)!, state.cat)
   return (
     <section className="hol">
       <div className="solo-head">

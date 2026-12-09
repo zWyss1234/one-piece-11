@@ -4,6 +4,7 @@
 // puis ajoute image: 'images/personnages/luffy.webp'. Une URL complète marche aussi.
 
 import images from './images.json'
+import { HINT_FIXES, HINT_FIXES_FROM, NO_FRUIT, TAG_FIXES } from './fixes'
 import generated from './generated/characters.json'
 import type { GameEntry, Hints, Level } from './characterInfo'
 
@@ -459,6 +460,28 @@ export const characters: Character[] = manualCharacters.map((c) => ({ ...c }))
   }
 }
 
+// Corrections vérifiées (src/data/fixes.ts) : indices d'abord, car les critères déduits en dépendent.
+// Les défis du jour déjà publiés gardent les anciens indices (voir hintsOn) : même partie pour tout le monde.
+const hintsBefore = new Map<string, Hints>()
+for (const c of characters) {
+  const fix = HINT_FIXES[c.id]
+  if (fix && c.hints) {
+    hintsBefore.set(c.id, c.hints)
+    c.hints = { ...c.hints, ...fix }
+  }
+}
+
+/** Indices utilisés pour un défi du jour : ceux d'avant les corrections pour les jours déjà publiés. */
+export function hintsOn(c: Character, day: string | null): Hints | undefined {
+  return day && day < HINT_FIXES_FROM ? (hintsBefore.get(c.id) ?? c.hints) : c.hints
+}
+const noFruit = new Set(NO_FRUIT)
+for (const c of characters) {
+  if (!noFruit.has(c.id)) continue
+  if (!c.tags.includes('sans-fruit')) c.tags.push('sans-fruit')
+  if (c.hints && !c.hints.fruit) c.hints = { ...c.hints, fruit: 'Aucun' }
+}
+
 // Critères déduits des fiches du wiki (indices), pour tous les personnages qui en ont une.
 // Ils ne disent jamais « non » à tort sur un fait connu : sans information, le tag est simplement absent.
 const SEA_TAGS: Record<string, Tag> = { 'North Blue': 'north-blue', 'South Blue': 'south-blue', 'West Blue': 'west-blue' }
@@ -474,9 +497,17 @@ for (const c of characters) {
   add('haki-armement', !!h.haki?.includes('armement'))
   add('haki-observation', !!h.haki?.includes('observation'))
   add('prime-500m', (h.bounty ?? 0) >= 500_000_000)
+  add('prime-1md', (h.bounty ?? 0) >= 1_000_000_000)
   add(h.sea ? SEA_TAGS[h.sea] : undefined)
   add('east-blue', h.sea === 'East Blue')
   add('apres-ellipse', (h.chapter ?? 0) >= 598) // chapitre 598 : retour à Sabaody, deux ans plus tard
+}
+
+for (const c of characters) {
+  const fix = TAG_FIXES[c.id]
+  if (!fix) continue
+  for (const t of fix.add ?? []) if (!c.tags.includes(t)) c.tags.push(t)
+  if (fix.remove) c.tags = c.tags.filter((t) => !fix.remove!.includes(t))
 }
 
 // Photos : adresses des images du wiki One Piece, générées par scripts/fetch-images.ts.

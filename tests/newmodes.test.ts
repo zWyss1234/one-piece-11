@@ -133,9 +133,11 @@ describe('Devine : nouveaux indices', () => {
   it('les données de race et d’âge du site suivent la base', async () => {
     const base = (await import('../data/personnages.json')).default as { id: string; race: string | null; age: number | null }[]
     const { characterById } = await import('../src/data/characters')
+    const { HINT_FIXES } = await import('../src/data/fixes') // corrections vérifiées, prioritaires sur la base
     for (const b of base) {
       const h = characterById.get(b.id)?.hints
-      if (h) expect([h.race, h.age]).toEqual([b.race, b.age])
+      const fix = HINT_FIXES[b.id] ?? {}
+      if (h) expect([h.race, h.age]).toEqual([fix.race !== undefined ? fix.race : b.race, fix.age !== undefined ? fix.age : b.age])
     }
   })
 })
