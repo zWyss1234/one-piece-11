@@ -64,6 +64,8 @@ export interface HolState {
   score: number
   over: boolean
   last: { ok: boolean; id: string } | null
+  /** Réponses données, dans l'ordre (rejouées par le serveur pour vérifier un score du jour). */
+  log?: ('more' | 'less')[]
 }
 
 /** Le personnage suivant : pas encore vu, et assez différent du courant. */
@@ -98,8 +100,9 @@ export function answer(s: HolState, choice: 'more' | 'less'): HolState {
   const a = valueOf(byId(s.current), s.cat)!
   const b = valueOf(byId(s.next), s.cat)!
   const ok = choice === 'more' ? b > a : b < a
-  if (!ok) return { ...s, over: true, last: { ok: false, id: s.next } }
+  const log = [...(s.log ?? []), choice]
+  if (!ok) return { ...s, over: true, last: { ok: false, id: s.next }, log }
   const following = draw(randAt(s.seed, s.used.length), s.cat, s.level, s.next, s.used, !s.daily)
-  if (!following) return { ...s, score: s.score + 1, over: true, last: { ok: true, id: s.next } } // plus personne : partie gagnée
-  return { ...s, score: s.score + 1, current: s.next, next: following, used: [...s.used, following], last: { ok: true, id: s.next } }
+  if (!following) return { ...s, score: s.score + 1, over: true, last: { ok: true, id: s.next }, log } // plus personne : partie gagnée
+  return { ...s, score: s.score + 1, current: s.next, next: following, used: [...s.used, following], last: { ok: true, id: s.next }, log }
 }

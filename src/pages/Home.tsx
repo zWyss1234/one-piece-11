@@ -149,7 +149,7 @@ export default function Home({ onOnline }: { onOnline: () => void }) {
         </Section>
         <Section title="Classements">
           <div className="card">
-            <p className="muted">Tes records personnels et, bientôt, les classements en ligne.</p>
+            <p className="muted">Les défis du jour de tous les joueurs, vérifiés par le serveur, et tes records.</p>
             <button onClick={() => navigate('/classements')}>Voir les classements</button>
           </div>
         </Section>

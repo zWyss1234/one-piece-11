@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { startSettings } from './app/settings'
+import { startAccount } from './app/account'
 
 startSettings() // thème et animations choisis par le joueur
+startAccount() // compte en ligne, s'il y en a un sur cet appareil
 
 // En développement, ?data=worst ou ?data=fin affiche l'écran de jeu avec des données extrêmes.
 // import.meta.env.DEV vaut false dans le site en ligne : ce code n'y est pas inclus.

@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import Photo from '../../components/Photo'
 import { characterById } from '../../data/characters'
@@ -30,6 +31,7 @@ export default function Draft({ daily, level, onQuit, onRandom }: { daily: boole
   useEffect(() => {
     if (!over || !state.rounds.length) return
     const good = bestPicks(state)
+    submitDaily('draft', state)
     recordGame({
       id: state.gid, mode: 'draft', daily: state.daily, level: state.level, outcome: pct >= WIN_AT ? 'win' : 'loss',
       correct: good, wrong: state.picks.length - good, characters: state.picks, score: pct, recordKey: 'draft',

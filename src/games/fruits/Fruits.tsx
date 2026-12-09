@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import Photo from '../../components/Photo'
 import { characterById } from '../../data/characters'
@@ -31,6 +32,7 @@ export default function Fruits({ daily, level, onQuit, onRandom }: { daily: bool
 
   useEffect(() => {
     if (!over) return
+    submitDaily('fruits', state)
     recordGame({
       id: state.gid, mode: 'fruits', daily: state.daily, level: state.level, outcome: score >= WIN_AT ? 'win' : 'loss',
       correct: score, wrong: QUESTIONS - score,

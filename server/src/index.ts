@@ -11,9 +11,13 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import { admit, KEY_RE, MAX_MESSAGE, newBucket, originAllowed, sanitize, take, type Bucket } from './validate'
+import { Accounts } from './accounts'
+
+export { Accounts }
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>
+  ACCOUNTS: DurableObjectNamespace<Accounts>
   /** Sites autorisés en plus du site GitHub Pages, séparés par des virgules (ex. futur nom de domaine). */
   ALLOWED_ORIGINS?: string
 }
@@ -27,6 +31,7 @@ const ROOM_TTL = 2 * 60 * 60 * 1000 // une partie sans joueur connecté est oubl
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname.startsWith('/api/')) return api(request, env)
     const match = url.pathname.match(/^\/room\/([^/]+)$/)
     if (!match) return new Response('One Piece 11 – relais', { status: 200 })
 
@@ -45,6 +50,26 @@ export default {
     return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(request)
   },
 } satisfies ExportedHandler<Env>
+
+/** API des comptes et classements : seul le site du jeu peut l'appeler (CORS limité à ses adresses). */
+async function api(request: Request, env: Env): Promise<Response> {
+  const origin = request.headers.get('Origin')
+  if (!originAllowed(origin, env.ALLOWED_ORIGINS)) return new Response('Origine refusée', { status: 403 })
+  const cors = {
+    'Access-Control-Allow-Origin': origin!,
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  }
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  // Un seul objet pour tous les comptes : les pseudos restent uniques et les classements cohérents.
+  const res = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('global')).fetch(request)
+  const out = new Response(res.body, res)
+  for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
+  out.headers.set('Cache-Control', 'no-store')
+  return out
+}
 
 export class Room extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {

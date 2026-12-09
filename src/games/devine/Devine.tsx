@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { recordDevineSolo } from '../../app/record'
 import { play } from '../../app/sound'
@@ -179,6 +180,7 @@ export function DevineSolo({ daily, level, onQuit, onRandom }: { daily: boolean;
   // Partie finie : elle compte dans le profil (une seule fois).
   useEffect(() => {
     if (over) recordDevineSolo(state, startRef.current ? [Date.now() - startRef.current] : [])
+    if (over) submitDaily('devine', state)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over, state.gid])
 

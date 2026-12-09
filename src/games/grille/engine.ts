@@ -28,7 +28,11 @@ export interface GrilleState {
   weekly?: string // grille de la semaine (lundi AAAA-MM-JJ) : niveau expert, thème de la semaine
   startedAt?: number // chrono (facultatif, grilles au hasard) : début et fin de la partie
   endedAt?: number
+  /** Coups joués, dans l'ordre : [case, personnage] pour une réponse, [case] pour un indice. Le serveur les rejoue pour vérifier un score du jour. */
+  log?: GrilleMove[]
 }
+
+export type GrilleMove = [number, string] | [number]
 
 /**
  * Jour du défi (AAAA-MM-JJ), le même pour tout le monde : minuit UTC (voir src/core/day.ts).
@@ -87,10 +91,17 @@ export function guess(s: GrilleState, cell: number, characterId: string): Grille
     used: ok ? [...s.used, characterId] : s.used,
     wrong: ok || s.wrong.includes(cell) ? s.wrong : [...s.wrong, cell],
     last: { ok, cell, characterId },
+    log: [...(s.log ?? []), [cell, characterId]],
   }
 }
 
 /** Texte à partager avec un ami : le score et une mini-grille d'emojis, sans dévoiler les réponses. */
+/** Adresse du site (vide hors navigateur, par exemple sur le serveur qui vérifie les scores). */
+function siteUrl(): string {
+  const loc = (globalThis as { location?: { origin: string; pathname: string } }).location
+  return loc ? loc.origin + loc.pathname : ''
+}
+
 export function shareText(s: GrilleState): string {
   const day = s.daily ?? s.archive
   const title = s.weekly ? `Grille de la semaine du ${s.weekly.split('-').reverse().join('/')}` : day ? `Grille du ${day.split('-').reverse().join('/')}` : `Grille au hasard${s.theme ? ` · ${GRID_THEMES[s.theme].label}` : ''}`
@@ -101,7 +112,7 @@ export function shareText(s: GrilleState): string {
       return s.cells[i] ? '🟩' : s.wrong.includes(i) ? '🟥' : '⬛'
     }).join(''),
   )
-  return `One Piece 11 · ${title} · ${score(s)}/9${time !== null && s.endedAt ? ` en ${mmss(time)}` : ''}\n${lines.join('\n')}\n${location.origin}${location.pathname}`
+  return `One Piece 11 · ${title} · ${score(s)}/9${time !== null && s.endedAt ? ` en ${mmss(time)}` : ''}\n${lines.join('\n')}\n${siteUrl()}`
 }
 
 const KNOWN_FIRST = { facile: 0, moyen: 1, difficile: 2, expert: 3 } as const
@@ -116,5 +127,5 @@ export function buyHint(s: GrilleState, cell: number): GrilleState {
     .sort((a, b) => KNOWN_FIRST[a.difficulty ?? 'expert'] - KNOWN_FIRST[b.difficulty ?? 'expert'])[0]
   if (!answer) return s
   const letters = Array.from(answer.name).slice(0, 2).join('')
-  return { ...s, guessesLeft: s.guessesLeft - 1, hints: { ...s.hints, [cell]: letters } }
+  return { ...s, guessesLeft: s.guessesLeft - 1, hints: { ...s.hints, [cell]: letters }, log: [...(s.log ?? []), [cell]] }
 }

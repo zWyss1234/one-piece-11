@@ -24,16 +24,16 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 | Pages | Routeur maison par hash (`#/profil`…), sans dépendance. | GitHub Pages ne sait pas renvoyer `index.html` pour une adresse inconnue ; le hash marche partout. |
 | Logique commune | `src/core/` : critères, couplage, hasard, recherche, récompenses, progression, défis. | Un seul endroit par règle, réutilisable côté serveur. |
 | Données du joueur | Stockage local versionné (`op11-profile`), avec migrations et export / import. Mode invité par défaut. | Marche sans compte et hors ligne ; la synchronisation viendra par-dessus. |
-| Comptes, classements, statistiques de rareté | Routes `/api/*` dans le Worker existant (`server/`) + **Cloudflare D1** (offre gratuite : 5 Go, 5 M lectures / jour). | Un seul Worker à déployer ; D1 suffit largement à cette échelle. Pas de KV ni R2 : aucun besoin réel pour l'instant. |
+| Comptes, classements | Routes `/api/*` dans le Worker existant (`server/`), données dans un **Durable Object SQLite** (`Accounts`, offre gratuite, comme le relais). | Aucune ressource de plus à créer (pas de D1) : un seul `wrangler deploy`. Un seul objet garde les pseudos uniques et les classements cohérents ; largement assez à cette échelle. |
 | Authentification | Pseudo + mot de passe haché (PBKDF2-SHA256, 100 000 tours, sel aléatoire) dans le Worker ; jeton de session aléatoire, stocké haché en base, envoyé en en-tête `Authorization`. | Les cookies tiers (github.io → workers.dev) sont bloqués par Safari ; aucun secret dans le site. |
-| Classements | Seules les parties vérifiées par le serveur comptent. Les parties hors ligne ou entre amis donnent de la prime locale, jamais de place au classement. | Impossible de faire confiance à un score envoyé par le navigateur. |
+| Classements | Seuls les défis du jour comptent. Le client envoie les **coups joués** ; le serveur rejoue la partie du jour avec le même code (`src/core/verify.ts`) et calcule lui-même le score. Un essai par défi et par jour. | Impossible de faire confiance à un score envoyé par le navigateur. Limite : les réponses sont dans les données du jeu ; on bloque les scores impossibles, pas la recherche des réponses. |
 | Défis du jour | Date de référence commune : minuit UTC. Graine versionnée (`v1:mode:date`). | Même défi pour tout le monde au même moment, quel que soit le fuseau. |
 | Prime et rangs | Tables dans `src/core/rewards.ts` ; récompenses cosmétiques uniquement. | Facile à rééquilibrer ; aucun avantage en jeu. |
 
 ## Configuration externe nécessaire (🔒)
 
-1. Créer la base D1 (gratuit) : `cd server && npx wrangler d1 create op11` puis copier l'identifiant dans `server/wrangler.jsonc`.
-2. Appliquer le schéma : `npx wrangler d1 migrations apply op11 --remote`.
+1. ~~Base D1~~ : remplacée par un Durable Object SQLite (migration `v2` dans `server/wrangler.jsonc`), créé par `npx wrangler deploy`.
+2. Déployer le relais **avant** le site à chaque changement de l'API : `cd server && npx wrangler deploy`.
 3. ~~Déployer le Worker : `npx wrangler deploy`.~~ Relais sécurisé déployé le 8 décembre 2026 (sans D1 pour l'instant).
 4. ~~Mettre en ligne le site : fusionner `refonte` dans `main`.~~ Fait le 8 décembre 2026.
 
@@ -81,7 +81,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Statistiques par mode, série quotidienne | ✅ | jours de repos : un jour manqué rattrapé tous les 7 jours |
 | Défis quotidiens centralisés (UTC, versionnés, compte à rebours, historique) | ✅ | UTC, compte à rebours, série, page Défis ; défis de la semaine (grille expert à thème) et 4 missions hebdomadaires calculées sur les vraies parties |
 | Profil local, export / import | ✅ | `src/core/profile.ts`, migration des anciennes données |
-| Comptes (création, connexion, pseudo unique, suppression, synchronisation, reprise du profil invité) | ⬜ 🔒 | |
+| Comptes (création, connexion, pseudo unique, suppression, synchronisation, reprise du profil invité) | ✅ | pseudo + mot de passe (PBKDF2), sans e-mail ; profil sauvegardé et repris sur un autre appareil, choix en cas de conflit ; suppression avec mot de passe ; blocage après 8 essais ratés |
 
 ## Phase 4 — Modes existants
 
@@ -113,7 +113,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 |---|---|---|
 | Matchmaking public, salons publics | ⬜ 🔒 | |
 | Amis, demandes, invitations | ⬜ 🔒 | |
-| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ⬜ 🔒 | |
+| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | 🟡 | défis du jour par mode (aujourd'hui, hier) et semaine, scores vérifiés par le serveur ✅ ; amis, mois, saisons, Elo ⬜ |
 | Historique des confrontations | ✅ | bilan par ami (pseudo) et contre l'ordinateur par niveau, sur l'appareil |
 | Mode classé arbitré par le serveur | ⬜ 🔒 | |
 

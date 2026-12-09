@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import Photo from '../../components/Photo'
 import { characterById, type Character } from '../../data/characters'
@@ -46,6 +47,7 @@ export default function Hol({ daily, level, onQuit, onRandom }: { daily: boolean
   // Partie finie : elle compte dans le profil (une seule fois).
   useEffect(() => {
     if (!state?.over) return
+    submitDaily('hol', state)
     recordGame({
       id: state.gid, mode: 'hol', daily: state.daily, level: state.level, outcome: state.score >= 10 ? 'win' : 'loss',
       correct: state.score, wrong: state.last && !state.last.ok ? 1 : 0, characters: [],

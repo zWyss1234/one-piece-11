@@ -4,17 +4,18 @@ import { MODE_NAMES, type ModeId } from '../core/profile'
 import { formatBerry, rankOf } from '../core/rewards'
 import { useProfile } from '../app/useProfile'
 import PageHero from '../components/PageHero'
+import OnlineBoards from '../components/OnlineBoards'
 
 export default function Ranking() {
   const p = useProfile()
   const devineBest = p.history.filter((h) => h.mode === 'devine' && h.outcome === 'win').reduce<number | null>((b, h) => (b === null ? h.correct + h.wrong : Math.min(b, h.correct + h.wrong)), null)
   return (
     <>
-      <PageHero title="Classements" text="Tes meilleurs scores et tes meilleurs temps, mode par mode." faces={['whitebeard', 'kaido', 'big-mom']} tone="red" />
-      <div className="notice">
-        <strong>Classements en ligne : pas encore ouverts.</strong>
-        <p>Ils arriveront avec les comptes. Seules les parties vérifiées par le serveur y compteront, pour qu’aucun score ne puisse être truqué. En attendant, voici tes records sur cet appareil.</p>
-      </div>
+      <PageHero title="Classements" text="Les défis du jour de tous les joueurs, puis tes records personnels." faces={['whitebeard', 'kaido', 'big-mom']} tone="red" />
+      <Section title="En ligne">
+        <OnlineBoards />
+        <p className="muted small boards-note">Seuls les défis du jour comptent, une fois par jour. Le serveur rejoue chaque partie à partir des coups joués : un score impossible est refusé.</p>
+      </Section>
       <Section title="Tes records">
         <div className="stats-row">
           <Stat label="Prime" value={formatBerry(p.bounty)} hint={rankOf(p.bounty).name} />

@@ -9,6 +9,7 @@ import { characterById, searchCharacters, type Tag } from '../data/characters'
 import Photo from '../components/Photo'
 import { toast } from '../app/toast'
 import { useProfile } from '../app/useProfile'
+import AccountPanel from '../components/AccountPanel'
 
 const CREWS: Tag[] = ['chapeau', 'roger', 'barbe-blanche', 'big-mom', 'kaido', 'barbe-noire', 'roux', 'heart', 'kid', 'donquixote', 'baroque', 'cp9', 'marine', 'revo', 'cross-guild', 'rocks', 'soleil']
 
@@ -91,6 +92,9 @@ export default function Profile() {
   return (
     <>
       <h1 className="page-title">Profil</h1>
+      <Section title="Compte en ligne">
+        <AccountPanel />
+      </Section>
       <div className="profile-top">
         <div className="poster-col">
           <WantedPoster name={p.name} bounty={p.bounty} title={p.title} avatar={avatar} />

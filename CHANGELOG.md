@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 2026-12-09 — Comptes et classements en ligne
+- **Compte** (page Profil) : pseudo unique et mot de passe, sans e-mail. La progression (prime, collection, statistiques) est sauvegardée en ligne et retrouvée sur un autre appareil ; si les deux ont déjà une progression, tu choisis laquelle garder. Suppression du compte à tout moment.
+- **Classements** : les 8 défis du jour, par mode (aujourd'hui et hier), et le classement de la semaine (jusqu'à 100 points par défi). Un défi fini sans compte est envoyé si tu crées ton compte dans la journée.
+- **Scores vérifiés** : le jeu envoie les coups joués, pas le score. Le serveur rejoue la partie du jour avec les mêmes règles et calcule le score lui-même ; une partie impossible est refusée.
+- **Sécurité** : mots de passe jamais stockés (empreinte PBKDF2-SHA256 salée), jetons de session stockés hachés, seul le site du jeu peut appeler l'API, limites de débit et blocage après 8 essais ratés.
+- **Vie privée** : public = pseudo et scores des défis du jour. La prime, la collection et les statistiques restent privées.
+- Nouvelle icône et nouvelle image de partage aux couleurs du site.
+
 ## 2026-12-09 — QR code pour le jeu à deux
 - En créant une partie en ligne, un QR code s'affiche sous le lien d'invitation : l'ami le scanne avec l'appareil photo de son téléphone et rejoint la partie directement. Le code est dessiné sur l'appareil (bibliothèque `uqr`), rien n'est envoyé à un service extérieur.
 

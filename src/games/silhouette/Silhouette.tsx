@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import CharacterPicker from '../../components/CharacterPicker'
 import { characterById } from '../../data/characters'
@@ -31,6 +32,7 @@ export default function Silhouette({ daily, level, onQuit, onRandom }: { daily: 
 
   useEffect(() => {
     if (!over || !state.ids.length) return
+    submitDaily('silhouette', state)
     recordGame({
       id: state.gid, mode: 'silhouette', daily: state.daily, level: state.level, outcome: score >= WIN_AT ? 'win' : 'loss',
       correct: state.ids.filter((_, i) => roundPoints(state, i) > 0).length,

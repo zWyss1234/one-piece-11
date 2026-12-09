@@ -111,6 +111,8 @@ export interface BingoState {
   theme?: GridTheme
   startedAt?: number
   endedAt?: number
+  /** Solo : coups joués (case posée, ou -1 pour passer), rejoués par le serveur pour vérifier un score du jour. */
+  log?: number[]
 }
 
 export type BingoAction = { kind: 'place'; cell: number } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
@@ -159,6 +161,12 @@ function settle(s: BingoState, by: Seat): BingoState {
 }
 
 export function applyBingo(s: BingoState, action: BingoAction, by: Seat): BingoState {
+  const next = step(s, action, by)
+  if (next === s || !s.solo) return next
+  return { ...next, log: [...(s.log ?? []), action.kind === 'place' ? action.cell : -1] }
+}
+
+function step(s: BingoState, action: BingoAction, by: Seat): BingoState {
   const id = currentCard(s)
   if (s.winner || by !== s.turn || !id) return s
   const turnId = s.turnId + (s.solo ? 1 : 0) // en solo, turnId sert juste à rejouer l'animation de la carte

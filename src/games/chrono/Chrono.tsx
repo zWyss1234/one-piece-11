@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import Photo from '../../components/Photo'
 import { characterById } from '../../data/characters'
@@ -30,6 +31,7 @@ export default function Chrono({ daily, level, onQuit, onRandom }: { daily: bool
 
   useEffect(() => {
     if (!isOver(state)) return
+    submitDaily('chrono', state)
     recordGame({
       id: state.gid, mode: 'chrono', daily: state.daily, level: state.level, outcome: score >= WIN_AT ? 'win' : 'loss',
       correct: score, wrong: MAX_SCORE - score,

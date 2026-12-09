@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import { recordBingoSolo } from '../../app/record'
 import Stopwatch from '../../components/Stopwatch'
@@ -171,6 +172,7 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
   // Partie finie : elle compte dans le profil (une seule fois).
   useEffect(() => {
     if (over) recordBingoSolo(state)
+    if (over) submitDaily('bingo', state)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over, state.gid])
 

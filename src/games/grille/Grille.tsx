@@ -1,3 +1,4 @@
+import { submitDaily } from '../../app/account'
 import { useEffect, useState } from 'react'
 import { recordGrille } from '../../app/record'
 import { play } from '../../app/sound'
@@ -100,6 +101,7 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
   // Partie finie : elle compte dans le profil (une seule fois, même si on revient sur la page).
   useEffect(() => {
     if (over) recordGrille(state)
+    if (over) submitDaily('grille', state)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [over, state.gid])
 
