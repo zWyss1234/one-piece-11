@@ -927,3 +927,9 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
   .page-hero-face:nth-child(n+4) { display: none; }
   .page-hero-faces { margin-bottom: -30px; }
 }
+
+/* QR code d'invitation : fond blanc et marge blanche obligatoires pour qu'il soit lisible, même en thème sombre. */
+.invite-qr { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.invite-qr p { margin: 0; color: var(--muted); font-size: 14px; max-width: 22em; }
+.qr { width: 168px; height: 168px; flex-shrink: 0; border-radius: 6px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: #fff; }
+@media (max-width: 480px) { .invite-qr { flex-direction: column; text-align: center; } .qr { width: 200px; height: 200px; } }

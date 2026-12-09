@@ -8,6 +8,7 @@ import { LevelPicker } from './Modes'
 import { useProfile } from '../app/useProfile'
 import type { Rival } from '../core/profile'
 import PageHero from '../components/PageHero'
+import QrCode from '../components/QrCode'
 
 const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
 /** « 3 victoires · 1 défaite · 1 nul » */
@@ -116,6 +117,10 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
               <div className="invite-row">
                 <input readOnly value={inviteLink} onFocus={(e) => e.target.select()} aria-label="Lien d’invitation" />
                 <button onClick={shareLink}>{copied ? 'Copié !' : 'Partager'}</button>
+              </div>
+              <div className="invite-qr">
+                <QrCode value={inviteLink} label={`QR code pour rejoindre la partie ${room.code}`} />
+                <p>Ou fais scanner ce QR code avec l’appareil photo de son téléphone : il rejoint la partie directement.</p>
               </div>
             </div>
           )}

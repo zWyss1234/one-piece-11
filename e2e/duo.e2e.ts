@@ -12,6 +12,7 @@ test('partie en ligne : reconnexion après rechargement, puis abandon', async ({
   await host.getByRole('button', { name: 'Créer', exact: true }).click()
   const code = (await host.locator('.code').innerText()).trim()
   expect(code).toMatch(/^[A-Z0-9]{5}$/)
+  await expect(host.getByRole('img', { name: `QR code pour rejoindre la partie ${code}` })).toBeVisible()
 
   await guest.goto(`/?join=${code}`)
   await guest.getByRole('button', { name: 'Rejoindre', exact: true }).click()

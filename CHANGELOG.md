@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## 2026-12-09 — QR code pour le jeu à deux
+- En créant une partie en ligne, un QR code s'affiche sous le lien d'invitation : l'ami le scanne avec l'appareil photo de son téléphone et rejoint la partie directement. Le code est dessiné sur l'appareil (bibliothèque `uqr`), rien n'est envoyé à un service extérieur.
+
 ## 2026-12-08 (nuit) — Nouvelles couleurs
 - Fini le bleu marine à dégradés : le site prend les couleurs d'une page de manga imprimée. Fond encre chaude (ou papier en thème clair), trame de points, aplats de rouge et de jaune paille, bords et ombres d'encre, coins moins arrondis.
 - Bandeau d'accueil rouge, couvertures de modes et en-têtes de pages en aplats tramés.
