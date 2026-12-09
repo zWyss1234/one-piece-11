@@ -6,6 +6,7 @@ import { play } from '../../app/sound'
 import { useProfile } from '../../app/useProfile'
 import { siteUrl, useCopy } from '../../app/share'
 import { GRID_LEVELS, type GridLevel } from '../morpion/engine'
+import ReportButton from '../../components/ReportButton'
 import { examples, isOver, LIVES, newSurvie, respond, scoreOf, type SurvieState } from './engine'
 
 export default function Survie({ level, onQuit }: { daily: boolean; level: GridLevel; onQuit: () => void; onRandom: () => void }) {
@@ -58,6 +59,9 @@ export default function Survie({ level, onQuit }: { daily: boolean; level: GridL
             ? `✓ ${characterById.get(last.id!)?.name}`
             : `✗ ${last.id ? `${characterById.get(last.id)?.name} ne convient pas.` : 'Question passée.'} Il fallait par exemple : ${examples(last.tags, state.used).join(', ')}.`}
         </p>
+      )}
+      {last && !last.ok && last.id && (
+        <ReportButton key={`${state.used.length}:${last.id}:${state.lives}`} mode="survie" character={last.id} criteria={last.tags} />
       )}
 
       {over ? (

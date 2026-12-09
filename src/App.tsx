@@ -30,6 +30,7 @@ const Collection = lazy(() => import('./pages/Collection'))
 const Stats = lazy(() => import('./pages/Stats'))
 const Profile = lazy(() => import('./pages/Profile'))
 const Settings = lazy(() => import('./pages/Settings'))
+const Reports = lazy(() => import('./pages/Reports'))
 
 /** Pendant le chargement d'un écran : un squelette discret. */
 function Loading() {
@@ -81,7 +82,7 @@ export default function App() {
     return (
       <Shell game>
         <div className="duo-bar">
-          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || 'ton ami'}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
+          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || (mp.publicMatch ? 'ton adversaire' : 'ton ami')}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
           {!game.winner && <ResignButton onResign={mp.resign} who={mp.mode === 'local' ? game.names[game.turn] : null} />}
         </div>
         {mp.status === 'reconnecting' && <p className="duo-alert" role="status">Connexion perdue, reconnexion en cours… La partie reprendra où elle en était.</p>}
@@ -92,7 +93,7 @@ export default function App() {
         <Suspense fallback={<Loading />}>
           {isBingo(game) ? <BingoDuo state={game} {...props} /> : isDevine(game) ? <DevineDuo state={game} {...props} /> : <Morpion state={game} {...props} />}
         </Suspense>
-        {mp.mode === 'online' && <Chat chat={mp.chat} onSend={mp.sendChat} />}
+        {mp.mode === 'online' && !mp.publicMatch && <Chat chat={mp.chat} onSend={mp.sendChat} />}
         <Toasts />
       </Shell>
     )
@@ -148,6 +149,7 @@ export default function App() {
     case '/stats': page = <Stats />; break
     case '/profil': page = <Profile />; break
     case '/reglages': page = <Settings />; break
+    case '/signalements': page = <Reports />; break
     default: page = <Home onOnline={() => { navigate('/multi'); mp.host() }} />
   }
   return (

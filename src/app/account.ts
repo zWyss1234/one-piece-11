@@ -178,6 +178,13 @@ export function submitDaily(mode: string, state: { daily?: string | null } & obj
   void flushScores(true)
 }
 
+const sentListeners = new Set<(mode: string, day: string) => void>()
+/** Prévient quand un score du jour est enregistré par le serveur (ex. pour afficher la rareté de la grille). */
+export function onScoreSent(l: (mode: string, day: string) => void): () => void {
+  sentListeners.add(l)
+  return () => sentListeners.delete(l)
+}
+
 let flushing = false
 async function flushScores(announce = false) {
   const token = state.token
@@ -189,6 +196,7 @@ async function flushScores(announce = false) {
     for (const p of [...pending]) {
       try {
         const r = await api.submitScore(token, p.mode, p.day, p.moves)
+        sentListeners.forEach((l) => l(p.mode, p.day))
         if (announce && !r.already) toast('Score envoyé au classement', `${r.position === 1 ? '1er' : `${r.position}e`} du jour pour l’instant.`, 'gold')
         pending = pending.filter((x) => x !== p)
       } catch (e) {

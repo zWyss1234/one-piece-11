@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 2026-12-09 — Signalements, rareté de la grille, amis, partie rapide
+- **Signaler une erreur** : sous une réponse refusée (Grille, Morpion, Bingo, Survie), un lien permet de dire « ce personnage remplit pourtant ce critère », avec une précision facultative. Anonyme. Les signalements identiques sont regroupés et comptés. Liste privée : `#/signalements`, protégée par le jeton `ADMIN_TOKEN` (secret Cloudflare, jamais dans le site).
+- **Outil d'audit** : `npm run audit` refait la comparaison avec les wikis anglais et français et écrit `reports/audit-wikis.md` ; il échoue si les deux wikis contredisent le jeu.
+- **Rareté de la grille** : après la grille du jour (ou d'un jour passé), la part des joueurs classés qui ont donné la même réponse, case par case, et un score de rareté (plus il est bas, plus c'est original). Calculé à partir des scores vérifiés par le serveur ; pour le défi encore ouvert, visible seulement après l'avoir fini avec un compte.
+- **Amis** (page Profil) : ajout par pseudo, la personne doit accepter. Classement « Amis » pour les défis du jour et la semaine (page Classements). Supprimer son compte retire aussi ses amis.
+- **Partie rapide** (Multijoueur) : le serveur réunit deux joueurs qui cherchent en même temps. Pas de chat ni de lien d'invitation avec un inconnu.
+
 ## 2026-12-09 — Audit complet de la base de personnages
 - Chaque personnage (381) et chaque critère (43) croisés entre le wiki anglais et le wiki français (fiches et catégories). Les corrections sont dans `src/data/fixes.ts`, avec leur justification ; elles restent appliquées si la base est régénérée.
 - **Sans fruit du démon** : 161 personnages qu'aucun des deux wikis ne dote d'un fruit comptent maintenant (ex. Garp, Crocus, Kaya, Makino). Écartés : Dragon, Rocks D. Xebec, Scopper Gaban, Figarland Shamrock (pouvoirs encore inconnus).

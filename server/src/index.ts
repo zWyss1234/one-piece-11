@@ -20,6 +20,8 @@ export interface Env {
   ACCOUNTS: DurableObjectNamespace<Accounts>
   /** Sites autorisés en plus du site GitHub Pages, séparés par des virgules (ex. futur nom de domaine). */
   ALLOWED_ORIGINS?: string
+  /** Jeton de l'administrateur (secret Cloudflare, jamais dans le site) : liste des signalements. */
+  ADMIN_TOKEN?: string
 }
 
 type Role = 'host' | 'guest'
@@ -53,6 +55,21 @@ export default {
 
 /** API des comptes et classements : seul le site du jeu peut l'appeler (CORS limité à ses adresses). */
 async function api(request: Request, env: Env): Promise<Response> {
+  const path = new URL(request.url).pathname
+  // En-tête interne : jamais accepté tel quel depuis l'extérieur.
+  const forward = new Request(request)
+  forward.headers.delete('X-Op11-Admin')
+  if (path.startsWith('/api/admin/')) {
+    const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1] ?? ''
+    if (request.method === 'OPTIONS') return adminCors(request, env, new Response(null, { status: 204 }))
+    if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 32 || !(await sameSecret(token, env.ADMIN_TOKEN))) {
+      return adminCors(request, env, new Response(JSON.stringify({ error: 'Jeton administrateur refusé.' }), { status: 401, headers: { 'content-type': 'application/json' } }))
+    }
+    forward.headers.set('X-Op11-Admin', 'ok')
+    const res = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('global')).fetch(forward)
+    return adminCors(request, env, new Response(res.body, res))
+  }
+  request = forward
   const origin = request.headers.get('Origin')
   if (!originAllowed(origin, env.ALLOWED_ORIGINS)) return new Response('Origine refusée', { status: 403 })
   const cors = {
@@ -69,6 +86,29 @@ async function api(request: Request, env: Env): Promise<Response> {
   for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
   out.headers.set('Cache-Control', 'no-store')
   return out
+}
+
+/** Page d'administration ouverte depuis le site : mêmes origines autorisées. Sans origine (outil en ligne de commande) : pas de CORS. */
+function adminCors(request: Request, env: Env, res: Response): Response {
+  const origin = request.headers.get('Origin')
+  const out = new Response(res.body, res)
+  if (origin && originAllowed(origin, env.ALLOWED_ORIGINS)) {
+    out.headers.set('Access-Control-Allow-Origin', origin)
+    out.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    out.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+    out.headers.set('Vary', 'Origin')
+  }
+  out.headers.set('Cache-Control', 'no-store')
+  return out
+}
+
+/** Comparaison en temps constant (empreintes SHA-256). */
+async function sameSecret(a: string, b: string): Promise<boolean> {
+  const h = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
+  const [x, y] = await Promise.all([h(a), h(b)])
+  let diff = 0
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i]
+  return diff === 0
 }
 
 export class Room extends DurableObject<Env> {

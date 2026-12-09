@@ -101,3 +101,7 @@ En local seulement : ouvre `http://localhost:5173/?data=worst` (pseudos très lo
 ```bash
 cd server && npx wrangler deploy
 ```
+
+## Signalements d'erreurs
+
+Les joueurs signalent une réponse refusée à tort. La liste est sur `#/signalements`, avec le jeton administrateur (secret `ADMIN_TOKEN` du relais, créé par `npx wrangler secret put ADMIN_TOKEN` dans `server/`). Pour corriger : `src/data/fixes.ts`, puis `npm run audit` et `npm run check`.

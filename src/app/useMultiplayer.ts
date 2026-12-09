@@ -8,6 +8,7 @@ import { apply, newGame, rematch, type Action, type GridLevel, type MorpionState
 import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from '../games/devine/engine'
 import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState } from '../games/bingo/engine'
 import { recordDuo } from './record'
+import { api } from '../net/api'
 import { aiAction } from '../games/morpion/ai'
 
 /** resigned : le joueur qui a abandonné la manche. */
@@ -79,6 +80,13 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   const [friend, setFriend] = useState('')
   const [peer, setPeer] = useState<Peer>('none')
   const [chat, setChat] = useState<ChatLine[]>([])
+  /** Partie rapide contre un inconnu : pas de chat, pas de lien d'invitation. */
+  const [publicMatch, setPublicMatch] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const matchRef = useRef<{ ticket: string; keep: number | null; watch: number | null; tries: number } | null>(null)
+  const peerRef = useRef<Peer>('none')
+  const publicRef = useRef(false)
+  const setPublic = (v: boolean) => { publicRef.current = v; setPublicMatch(v) }
   // Page rechargée en pleine partie : on reprend la place (et, pour l'hôte, la partie).
   const [resume] = useState(() => {
     const saved = savedRoom()
@@ -193,6 +201,8 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       },
       onPeer: (p) => {
         setPeer(p)
+        peerRef.current = p
+        if (p === 'here') endSearch()
         if (p === 'here') {
           r.send({ type: 'hello', name: myName })
           // L'ami arrive (ou revient) en pleine partie : on lui renvoie l'état, avec un tour complet.
@@ -204,7 +214,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       },
       onMessage: (msg: Message) => {
         if (msg.type === 'hello') setFriend(cleanText(msg.name, 20))
-        if (msg.type === 'chat') {
+        if (msg.type === 'chat' && !publicRef.current) {
           const text = cleanText(msg.text, 200)
           if (text) setChat((c) => [...c.slice(-99), { name: cleanText(msg.name, 20) || 'Pirate', text }])
         }
@@ -223,7 +233,57 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Adversaire trouvé (ou recherche abandonnée) : on retire la demande du serveur. */
+  function endSearch() {
+    const m = matchRef.current
+    if (!m) return
+    if (m.keep) clearInterval(m.keep)
+    if (m.watch) clearTimeout(m.watch)
+    void api.matchCancel(m.ticket).catch(() => {})
+    matchRef.current = null
+    setSearching(false)
+  }
+
+  /** Partie rapide : le serveur associe deux joueurs qui cherchent en même temps. */
+  async function quick(tries = 0) {
+    endSearch()
+    setPublic(true)
+    setSearching(true)
+    setMode('online')
+    setStatus('connecting')
+    setError('')
+    const ticket = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+    let r: { code: string; role: 'host' | 'guest' }
+    try {
+      r = await api.match(ticket)
+    } catch (e) {
+      setSearching(false)
+      setStatus('error')
+      setError((e as Error).message)
+      return
+    }
+    const m = { ticket, keep: null as number | null, watch: null as number | null, tries }
+    matchRef.current = m
+    peerRef.current = 'none'
+    if (r.role === 'host') {
+      connect((ev) => Room.hostCode(r.code, ev))
+      // Tant qu'on attend, on confirme au serveur qu'on est toujours là.
+      m.keep = window.setInterval(() => void api.matchKeep(ticket).catch(() => {}), 5_000)
+    } else {
+      connect((ev) => Room.join(r.code, ev))
+      // L'hôte a pu partir juste avant : sans lui au bout de 12 s, on cherche un autre adversaire.
+      m.watch = window.setTimeout(() => {
+        if (peerRef.current === 'here' || matchRef.current !== m) return
+        roomRef.current?.leave()
+        if (tries < 2) void quick(tries + 1)
+        else { endSearch(); setStatus('error'); setError('Aucun adversaire trouvé. Réessaie dans un moment.') }
+      }, 12_000)
+    }
+  }
+
   function leave() {
+    endSearch()
+    setPublic(false)
     const r = roomRef.current
     if (r?.role === 'host') saveDuo(r.code, null)
     r?.leave()
@@ -240,9 +300,10 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   }
 
   return {
-    mode, room, status, error, friend, peer, chat, game, deadline, isHost, mySeats,
-    host: () => connect((ev) => Room.host(ev)),
-    join: (code: string) => connect((ev) => Room.join(code, ev)),
+    mode, room, status, error, friend, peer, chat, game, deadline, isHost, mySeats, publicMatch, searching,
+    host: () => { setPublic(false); connect((ev) => Room.host(ev)) },
+    join: (code: string) => { setPublic(false); connect((ev) => Room.join(code, ev)) },
+    quick: () => void quick(),
     startOnline(kind: DuoGame) {
       const starter = Math.random() < 0.5 ? 'X' : 'O'
       commit(newDuo(kind, { X: myName, O: friend || 'Ton ami' }, starter, level))
@@ -281,7 +342,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     },
     sendChat(text: string) {
       const t = text.trim()
-      if (!t || !room) return
+      if (!t || !room || publicMatch) return
       room.send({ type: 'chat', name: myName, text: t })
       setChat((c) => [...c, { name: myName, text: t }])
     },

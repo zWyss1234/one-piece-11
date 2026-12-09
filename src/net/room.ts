@@ -124,6 +124,13 @@ export class Room {
     return room
   }
 
+  /** Ouvre une partie avec un code donné par le serveur (partie rapide contre un inconnu). */
+  static hostCode(code: string, events: RoomEvents): Room {
+    const room = new Room('host', normalizeCode(code), events)
+    room.connect()
+    return room
+  }
+
   /** Rejoint la partie d'un ami à partir de son code. */
   static join(code: string, events: RoomEvents): Room {
     const c = normalizeCode(code)

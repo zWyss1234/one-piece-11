@@ -99,10 +99,27 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
     }
   }
 
-  if (mp.mode === 'online' && room) {
+  if (mp.mode === 'online' && mp.publicMatch && !room) {
     return (
       <>
-        <h1 className="page-title">Partie en ligne</h1>
+        <h1 className="page-title">Partie rapide</h1>
+        <section className="card">
+          <p className="status" role="status">{mp.error ? '' : 'Recherche d’un adversaire…'}</p>
+          {mp.error && <p className="error" role="alert">{mp.error}</p>}
+          <div className="row-actions">
+            {mp.error && <button className="primary" onClick={mp.quick}>Réessayer</button>}
+            <button className="ghost" onClick={mp.leave}>Annuler</button>
+          </div>
+        </section>
+      </>
+    )
+  }
+
+  if (mp.mode === 'online' && room) {
+    const waitingText = mp.publicMatch ? 'Recherche d’un adversaire… Garde cette page ouverte.' : STATUS_TEXT[mp.status]
+    return (
+      <>
+        <h1 className="page-title">{mp.publicMatch ? 'Partie rapide' : 'Partie en ligne'}</h1>
         <section className="card">
           <div className="lobby-head">
             <div>
@@ -111,7 +128,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
             </div>
             <button className="ghost" onClick={mp.leave}>Quitter</button>
           </div>
-          {room.role === 'host' && mp.status !== 'connected' && mp.status !== 'error' && (
+          {!mp.publicMatch && room.role === 'host' && mp.status !== 'connected' && mp.status !== 'error' && (
             <div className="invite">
               <p>Envoie ce lien à ton ami :</p>
               <div className="invite-row">
@@ -126,7 +143,9 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
           )}
           <p className={`status status-${mp.status}`} role="status">
             {mp.status === 'connected' && mp.peer === 'away' ? `${mp.friend || 'Ton ami'} s’est déconnecté. Il peut revenir avec le même lien.`
-              : mp.status === 'connected' && mp.friend ? `Connecté avec ${mp.friend} !` : STATUS_TEXT[mp.status]}
+              : mp.status === 'connected' && mp.friend ? mp.publicMatch ? `Adversaire trouvé : ${mp.friend} !` : `Connecté avec ${mp.friend} !`
+              : mp.status === 'waiting' || (mp.publicMatch && mp.status === 'connecting') ? waitingText
+              : mp.status === 'connected' && mp.publicMatch ? 'Adversaire trouvé !' : STATUS_TEXT[mp.status]}
           </p>
           {mp.error && <p className="error" role="alert">{mp.error}</p>}
           {mp.status === 'connected' && (
@@ -146,7 +165,8 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
               )}
             </div>
           )}
-          {mp.status === 'connected' && <Chat chat={mp.chat} onSend={mp.sendChat} />}
+          {mp.status === 'connected' && !mp.publicMatch && <Chat chat={mp.chat} onSend={mp.sendChat} />}
+          {mp.status === 'connected' && mp.publicMatch && <p className="muted small">Partie rapide contre un joueur inconnu : pas de chat, seul ton pseudo de jeu est visible.</p>}
         </section>
       </>
     )
@@ -154,13 +174,18 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
 
   return (
     <>
-      <PageHero title="Multijoueur" text="Défie un ami en ligne avec un code, jouez sur le même écran ou affronte l’ordinateur." faces={['luffy', 'kid', 'law']} tone="green" />
+      <PageHero title="Multijoueur" text="Affronte un joueur au hasard, défie un ami avec un code, jouez sur le même écran ou contre l’ordinateur." faces={['luffy', 'kid', 'law']} tone="green" />
       <section className="card">
         <label className="field">
           <span>Ton pseudo</span>
           <input value={name} maxLength={20} placeholder="Ex. Chapeau de paille" autoComplete="nickname" enterKeyHint="done" onChange={(e) => setName(e.target.value)} />
         </label>
         <div className="actions">
+          <div className="action">
+            <h2>Partie rapide</h2>
+            <p>Affronte un joueur au hasard qui cherche aussi une partie.</p>
+            <button className="primary" onClick={mp.quick}>Trouver un adversaire</button>
+          </div>
           <div className="action">
             <h2>Créer une partie</h2>
             <p>Tu obtiens un code et un lien à envoyer à ton ami.</p>

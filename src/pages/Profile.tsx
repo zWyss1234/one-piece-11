@@ -10,6 +10,8 @@ import Photo from '../components/Photo'
 import { toast } from '../app/toast'
 import { useProfile } from '../app/useProfile'
 import AccountPanel from '../components/AccountPanel'
+import FriendsPanel from '../components/FriendsPanel'
+import { useAccount } from '../app/account'
 
 const CREWS: Tag[] = ['chapeau', 'roger', 'barbe-blanche', 'big-mom', 'kaido', 'barbe-noire', 'roux', 'heart', 'kid', 'donquixote', 'baroque', 'cp9', 'marine', 'revo', 'cross-guild', 'rocks', 'soleil']
 
@@ -40,6 +42,7 @@ function FavoritePicker({ value, onPick }: { value: string | null; onPick: (id: 
 }
 
 export default function Profile() {
+  const account = useAccount()
   const p = useProfile()
   const fileRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(p.name)
@@ -95,6 +98,11 @@ export default function Profile() {
       <Section title="Compte en ligne">
         <AccountPanel />
       </Section>
+      {account.name && (
+        <Section title="Amis">
+          <div className="card"><FriendsPanel /></div>
+        </Section>
+      )}
       <div className="profile-top">
         <div className="poster-col">
           <WantedPoster name={p.name} bounty={p.bounty} title={p.title} avatar={avatar} />

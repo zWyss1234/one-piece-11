@@ -5,6 +5,7 @@ import { canSteal, CRITERIA, type Action, type MorpionState, type Seat } from '.
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
+import ReportButton from '../../components/ReportButton'
 
 
 interface Props {
@@ -159,7 +160,13 @@ function LastEventText({ state, who }: { state: MorpionState; who: (s: Seat) => 
     case 'ok':
       return <p className="last ok">{e.stole ? '⚔' : '✓'} {name} : {characterById.get(e.characterId)?.name}{e.stole ? ' prend la case !' : ''}</p>
     case 'wrong':
-      return <p className="last wrong">✗ {name} : {characterById.get(e.characterId)?.name} ne remplit pas les deux critères.{e.stole ? ' Prise ratée.' : ''}</p>
+      return (
+        <>
+          <p className="last wrong">✗ {name} : {characterById.get(e.characterId)?.name} ne remplit pas les deux critères.{e.stole ? ' Prise ratée.' : ''}</p>
+          <ReportButton key={`${e.cell}:${e.characterId}:${state.turnId}`} mode="morpion" character={e.characterId}
+            criteria={[state.rows[Math.floor(e.cell / 3)], state.cols[e.cell % 3]]} />
+        </>
+      )
     case 'pass':
       return <p className="last muted">{name} passe son tour.</p>
     case 'timeout':

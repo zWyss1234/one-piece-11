@@ -34,6 +34,15 @@ export interface Board { mode: RankedMode; day: string; total: number; entries: 
 export interface WeekEntry { position: number; name: string; points: number; games: number; me: boolean }
 export interface WeekBoard { week: string; total: number; modes: number; entries: WeekEntry[]; me: { position: number; points: number } | null }
 
+export interface GrilleStats { day: string; players: number; cells: Record<string, number>[] }
+export interface Friends { friends: string[]; incoming: string[]; outgoing: string[] }
+export interface Report {
+  id: number; mode: string; character: string; criteria: string[]; day: string | null
+  notes: string[]; count: number; first_at: number; last_at: number; status: 'open' | 'done'
+}
+export type ReportInput = { mode: 'grille' | 'morpion' | 'bingo' | 'survie'; character: string; criteria: string[]; day?: string | null; note?: string }
+export type Scope = 'all' | 'friends'
+
 export const api = {
   register: (name: string, password: string) => call<Session>('POST', '/register', null, { name, password }),
   login: (name: string, password: string) => call<Session>('POST', '/login', null, { name, password }),
@@ -44,6 +53,18 @@ export const api = {
   putProfile: (token: string, profile: unknown) => call<{ at: number }>('PUT', '/profile', token, { profile }),
   submitScore: (token: string, mode: RankedMode, day: string, moves: unknown[]) =>
     call<{ score: number; position: number; already?: boolean }>('POST', '/scores', token, { mode, day, moves }),
-  board: (mode: RankedMode, day: string, token: string | null) => call<Board>('GET', `/leaderboard?mode=${mode}&day=${day}`, token),
-  week: (week: string, token: string | null) => call<WeekBoard>('GET', `/leaderboard/week?week=${week}`, token),
+  board: (mode: RankedMode, day: string, token: string | null, scope: Scope = 'all') =>
+    call<Board>('GET', `/leaderboard?mode=${mode}&day=${day}${scope === 'friends' ? '&scope=friends' : ''}`, token),
+  week: (week: string, token: string | null, scope: Scope = 'all') =>
+    call<WeekBoard>('GET', `/leaderboard/week?week=${week}${scope === 'friends' ? '&scope=friends' : ''}`, token),
+  report: (r: ReportInput) => call<{ ok: true }>('POST', '/reports', null, r),
+  grilleStats: (day: string, token: string | null) => call<GrilleStats>('GET', `/grille/stats?day=${day}`, token),
+  friends: (token: string) => call<Friends>('GET', '/friends', token),
+  addFriend: (token: string, name: string) => call<{ status: 'pending' | 'friends'; name: string }>('POST', '/friends', token, { name }),
+  removeFriend: (token: string, name: string) => call<{ ok: true }>('DELETE', '/friends', token, { name }),
+  match: (ticket: string) => call<{ code: string; role: 'host' | 'guest' }>('POST', '/match', null, { ticket }),
+  matchKeep: (ticket: string) => call<{ waiting: boolean }>('POST', '/match/keep', null, { ticket }),
+  matchCancel: (ticket: string) => call<{ ok: true }>('DELETE', '/match', null, { ticket }),
+  adminReports: (token: string, status: 'open' | 'done' | 'all') => call<{ reports: Report[] }>('GET', `/admin/reports?status=${status}`, token),
+  adminSetReport: (token: string, id: number, status: 'open' | 'done') => call<{ ok: true }>('POST', `/admin/reports/${id}`, token, { status }),
 }

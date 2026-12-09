@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "persos": "tsx scripts/characters/run.ts",
+    "audit": "tsx scripts/characters/audit.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc -b && oxlint && vitest run",

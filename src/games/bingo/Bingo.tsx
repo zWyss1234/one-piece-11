@@ -10,6 +10,7 @@ import { todayKey } from '../grille/engine'
 import { useCountdown } from '../../components/useCountdown'
 import { CRITERIA, GRID_LEVELS, type Seat } from '../morpion/engine'
 import Photo from '../../components/Photo'
+import ReportButton from '../../components/ReportButton'
 import {
   applyBingo, cardsLeft, completeLines, currentCard, filled, newBingoSolo, sideOf, SIDES,
   type BingoAction, type BingoState,
@@ -75,6 +76,13 @@ function Board({ state, seat, canPlay, onPlace, small = false }: {
       })}
     </div>
   )
+}
+
+/** Réponse refusée : le joueur peut la signaler s'il pense que c'est une erreur de la base. */
+function BingoReport({ state }: { state: BingoState }) {
+  const l = state.last
+  if (!l || l.kind !== 'wrong') return null
+  return <ReportButton key={`${state.pos}:${l.characterId}`} mode="bingo" character={l.characterId} criteria={[state.criteria[l.cell]]} day={state.daily} />
 }
 
 function lastText(state: BingoState, who: (s: Seat) => string): { text: string; tone: '' | 'ok' | 'wrong' } | null {
@@ -220,6 +228,7 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
 
       <div className="turn" aria-live="polite">
         {last ? <p className={`last ${last.tone}`}>{last.text}</p> : <p className="last muted">Une erreur coûte la carte et la suivante. Tu peux passer une carte.</p>}
+        <BingoReport state={state} />
         <p className={`turn-text ${over ? 'over' : ''}`}>{over ? endText(n, total, state.pos) : 'Où poser ce personnage ?'}</p>
       </div>
 
@@ -302,6 +311,7 @@ export function BingoDuo({ state, mySeats, deadline, onAction, onRematch, onQuit
 
       <div className="turn" aria-live="polite">
         <p className={`last ${last?.tone ?? 'muted'}`}>{last?.text ?? `Premier à remplir sa carte · niveau ${GRID_LEVELS.find((l) => l.id === state.level)?.label} · ${state.deck.length} cartes`}</p>
+        <BingoReport state={state} />
         <p className={`turn-text ${state.winner ? 'over' : ''}`}>
           {text}
           {remaining !== null && !state.winner && <span className={`timer ${remaining <= 10 ? 'low' : ''}`} aria-hidden="true">{remaining} s</span>}

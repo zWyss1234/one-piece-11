@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type Board, type WeekBoard } from '../net/api'
+import { api, type Board, type Scope, type WeekBoard } from '../net/api'
 import { formatScore, RANKED_MODES, type RankedMode } from '../core/ranked'
 import { MODE_NAMES } from '../core/profile'
 import { dayKey, previousDay, weekKey } from '../core/day'
@@ -13,16 +13,18 @@ export default function OnlineBoards() {
   const [tab, setTab] = useState<'day' | 'week'>('day')
   const [mode, setMode] = useState<RankedMode>('grille')
   const [yesterday, setYesterday] = useState(false)
+  const [picked, setScope] = useState<Scope>('all')
+  const scope: Scope = a.token ? picked : 'all'
   const [data, setData] = useState<{ key: string; board?: Board; week?: WeekBoard; error?: string } | null>(null)
   const day = yesterday ? previousDay(dayKey()) : dayKey()
-  const key = tab === 'day' ? `${mode}:${day}:${a.token}` : `week:${a.token}`
+  const key = tab === 'day' ? `${mode}:${day}:${a.token}:${scope}` : `week:${a.token}:${scope}`
 
   useEffect(() => {
     let live = true
-    const req = tab === 'day' ? api.board(mode, day, a.token).then((board) => ({ key, board })) : api.week(weekKey(), a.token).then((week) => ({ key, week }))
+    const req = tab === 'day' ? api.board(mode, day, a.token, scope).then((board) => ({ key, board })) : api.week(weekKey(), a.token, scope).then((week) => ({ key, week }))
     req.catch((e: Error) => ({ key, error: e.message })).then((r) => live && setData(r))
     return () => { live = false }
-  }, [key, tab, mode, day, a.token])
+  }, [key, tab, mode, day, a.token, scope])
 
   const loading = data?.key !== key
   return (
@@ -35,6 +37,12 @@ export default function OnlineBoards() {
           <button aria-pressed={tab === 'day'} onClick={() => setTab('day')}>Défis du jour</button>
           <button aria-pressed={tab === 'week'} onClick={() => setTab('week')}>Semaine</button>
         </div>
+        {a.token && (
+          <div className="segmented" role="group" aria-label="Joueurs">
+            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>Tous</button>
+            <button aria-pressed={scope === 'friends'} onClick={() => setScope('friends')}>Amis</button>
+          </div>
+        )}
         {tab === 'day' && (
           <>
             <select value={mode} onChange={(e) => setMode(e.target.value as RankedMode)} aria-label="Défi">
@@ -49,14 +57,16 @@ export default function OnlineBoards() {
       </div>
       {loading ? <p className="muted" role="status">Chargement…</p>
         : data?.error ? <p className="error" role="alert">{data.error}</p>
-        : data?.board ? <DayTable b={data.board} />
-        : data?.week ? <WeekTable w={data.week} /> : null}
+        : data?.board ? <DayTable b={data.board} friends={scope === 'friends'} />
+        : data?.week ? <WeekTable w={data.week} friends={scope === 'friends'} /> : null}
     </div>
   )
 }
 
-function DayTable({ b }: { b: Board }) {
-  if (!b.entries.length) return <p className="empty">Personne n’a encore de score vérifié pour ce défi.</p>
+const NO_FRIEND = <p className="empty">Aucun score de tes amis ni de toi pour l’instant. Ajoute des amis depuis la page <a href="#/profil" className="link">Profil</a>.</p>
+
+function DayTable({ b, friends }: { b: Board; friends: boolean }) {
+  if (!b.entries.length) return friends ? NO_FRIEND : <p className="empty">Personne n’a encore de score vérifié pour ce défi.</p>
   return (
     <>
       <p className="muted small">{b.total} joueur{b.total > 1 ? 's' : ''}{b.me ? ` · tu es ${ordinal(b.me.position)}` : ''}</p>
@@ -74,8 +84,8 @@ function DayTable({ b }: { b: Board }) {
   )
 }
 
-function WeekTable({ w }: { w: WeekBoard }) {
-  if (!w.entries.length) return <p className="empty">Pas encore de score cette semaine.</p>
+function WeekTable({ w, friends }: { w: WeekBoard; friends: boolean }) {
+  if (!w.entries.length) return friends ? NO_FRIEND : <p className="empty">Pas encore de score cette semaine.</p>
   return (
     <>
       <p className="muted small">Semaine du {w.week.split('-').reverse().join('/')} · jusqu’à 100 points par défi du jour · {w.total} joueur{w.total > 1 ? 's' : ''}{w.me ? ` · tu es ${ordinal(w.me.position)}` : ''}</p>

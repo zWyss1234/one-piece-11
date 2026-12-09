@@ -34,6 +34,7 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 
 1. ~~Base D1~~ : remplacée par un Durable Object SQLite (migration `v2` dans `server/wrangler.jsonc`), créé par `npx wrangler deploy`.
 2. Déployer le relais **avant** le site à chaque changement de l'API : `cd server && npx wrangler deploy`.
+5. Jeton administrateur des signalements (gratuit) : `cd server && npx wrangler secret put ADMIN_TOKEN` (au moins 32 caractères, ex. `openssl rand -hex 32`). En local : `server/.dev.vars` (`ADMIN_TOKEN=…`, jamais committé).
 3. ~~Déployer le Worker : `npx wrangler deploy`.~~ Relais sécurisé déployé le 8 décembre 2026 (sans D1 pour l'instant).
 4. ~~Mettre en ligne le site : fusionner `refonte` dans `main`.~~ Fait le 8 décembre 2026.
 
@@ -111,9 +112,9 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 
 | Tâche | État | Notes |
 |---|---|---|
-| Matchmaking public, salons publics | ⬜ 🔒 | |
-| Amis, demandes, invitations | ⬜ 🔒 | |
-| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | 🟡 | défis du jour par mode (aujourd'hui, hier) et semaine, scores vérifiés par le serveur ✅ ; amis, mois, saisons, Elo ⬜ |
+| Matchmaking public, salons publics | 🟡 | partie rapide (adversaire au hasard, sans chat) ✅ ; salons publics ⬜ |
+| Amis, demandes, invitations | 🟡 | amis par pseudo avec acceptation ✅ ; invitation directe à une partie ⬜ |
+| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | 🟡 | défis du jour par mode (aujourd'hui, hier) et semaine, scores vérifiés par le serveur ✅ ; amis ✅ ; mois, saisons, Elo ⬜ |
 | Historique des confrontations | ✅ | bilan par ami (pseudo) et contre l'ordinateur par niveau, sur l'appareil |
 | Mode classé arbitré par le serveur | ⬜ 🔒 | |
 

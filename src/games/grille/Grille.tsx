@@ -13,6 +13,8 @@ import { navigate } from '../../app/router'
 import Photo from '../../components/Photo'
 import CharacterPicker from '../../components/CharacterPicker'
 import Solutions from '../../components/Solutions'
+import ReportButton from '../../components/ReportButton'
+import GrilleRarity from './GrilleRarity'
 
 const STORAGE_PREFIX = 'op11-grille-'
 
@@ -174,9 +176,15 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
 
       <div className="turn" aria-live="polite">
         {last && lastChar ? (
+          <>
           <p className={`last ${last.ok ? 'ok' : 'wrong'}`}>
             {last.ok ? `✓ ${lastChar.name}` : `✗ ${lastChar.name} ne remplit pas les deux critères.`}
           </p>
+          {!last.ok && (
+            <ReportButton key={`${last.cell}:${last.characterId}:${state.wrong.length}`} mode="grille" character={last.characterId}
+              criteria={[state.rows[Math.floor(last.cell / 3)], state.cols[last.cell % 3]]} day={state.daily ?? state.archive ?? null} />
+          )}
+          </>
         ) : (
           <p className="last muted">Seules les mauvaises réponses coûtent un essai.</p>
         )}
@@ -251,6 +259,7 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
       </div>
 
       {over && state.daily && <p className="muted center">Nouvelle grille du jour demain. Envoie ton résultat à ton ami pour comparer !</p>}
+      {over && (state.daily || state.archive) && <GrilleRarity state={state} />}
       {over && <Solutions rows={state.rows} cols={state.cols} filled={state.cells.map((c) => c !== null)} />}
       {over && (state.daily || state.archive) && <Archive current={state.daily ?? state.archive!} />}
     </section>

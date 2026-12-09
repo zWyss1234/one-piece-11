@@ -26,6 +26,8 @@ export interface Verified {
   rank: number
   /** Points pour le classement de la semaine, de 0 à 100 par défi. */
   points: number
+  /** Grille : personnage de chaque case à la fin (null : case vide), pour les statistiques de rareté. */
+  cells?: (string | null)[]
 }
 
 const MAX_MOVES = 80
@@ -49,7 +51,7 @@ export function verifyDaily(mode: RankedMode, day: string, moves: unknown): Veri
       }
       if (!grilleOver(s)) return null
       const n = grilleScore(s)
-      return { score: n, rank: n * 100 + s.guessesLeft, points: pct(n, 9) }
+      return { score: n, rank: n * 100 + s.guessesLeft, points: pct(n, 9), cells: [...s.cells] }
     }
     case 'devine': {
       const guesses = strings(moves, SOLO_GUESSES)
