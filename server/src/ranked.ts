@@ -13,10 +13,10 @@ import { newBucket, take, type Bucket, MAX_MESSAGE } from './validate'
 import { sha256 } from './auth'
 import { parseAction } from '../../src/net/validate'
 import { TURN_SECONDS, type Seat } from '../../src/games/morpion/engine'
-import { applyDuo, newDuo, roundOf, type DuoState } from '../../src/games/duo'
+import { applyDuo, newDuo, publicDuo, roundOf, type DuoState } from '../../src/games/duo'
 
-/** Jeux classés. Devine n'y est pas : le personnage mystère serait visible dans les données envoyées. */
-export const RANKED_GAMES = ['morpion', 'bingo'] as const
+/** Jeux classés. Pour Devine, le mystère reste sur le serveur : les joueurs ne reçoivent que les indices (publicDuo). */
+export const RANKED_GAMES = ['morpion', 'bingo', 'devine'] as const
 export type RankedGame = (typeof RANKED_GAMES)[number]
 
 const START_WITHIN = 60_000 // les deux joueurs doivent arriver dans la minute, sinon la partie est annulée
@@ -206,6 +206,8 @@ export class Ranked extends DurableObject<Env> {
     } catch (e) {
       console.error('résultat classé non enregistré', e)
     }
+    // Journal sans pseudo ni clé : seulement le code de partie, le jeu et l'issue.
+    console.log(JSON.stringify({ ranked: meta.code, mode: meta.mode, winner, elo: change ? 'ok' : 'non enregistré' }))
     if (change) for (const s of SEATS) this.live(s).forEach((ws) => ws.send(JSON.stringify({ type: 'game', payload: { kind: 'elo', change: change![s] } })))
     await this.ctx.storage.setAlarm(Date.now() + KEEP_DONE)
   }
@@ -225,7 +227,7 @@ export class Ranked extends DurableObject<Env> {
 
   private sendState(ws: WebSocket, live: Live) {
     const remainingMs = live.deadline === null ? null : Math.max(0, live.deadline - Date.now())
-    ws.send(JSON.stringify({ type: 'game', payload: { kind: 'state', state: live.state, remainingMs } }))
+    ws.send(JSON.stringify({ type: 'game', payload: { kind: 'state', state: live.state && publicDuo(live.state), remainingMs } }))
   }
 
   private async liveState(): Promise<Live> {

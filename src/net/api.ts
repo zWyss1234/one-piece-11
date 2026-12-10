@@ -34,11 +34,13 @@ export interface Board { mode: RankedMode; day: string; total: number; entries: 
 export interface WeekEntry { position: number; name: string; points: number; games: number; me: boolean }
 export interface WeekBoard { week: string; total: number; modes: number; entries: WeekEntry[]; me: { position: number; points: number } | null; label?: string; from?: string; to?: string }
 export type PeriodKind = 'week' | 'month' | 'season'
-export type RankedGame = 'morpion' | 'bingo'
+export type RankedGame = 'morpion' | 'bingo' | 'devine'
 export interface EloEntry { position: number; name: string; rating: number; games: number; wins: number; me: boolean }
 export interface EloBoard { mode: RankedGame; total: number; entries: EloEntry[]; me: { position: number; rating: number; games: number } | null }
 export interface EloStats { mode: RankedGame; rating: number; games: number; wins: number; losses: number; draws: number }
 export type RankedTicket = { code: string; seat: 'X' | 'O'; key: string; opponent: string; rating: number; opponentRating: number }
+/** Place dans le top d'une saison terminée (calculée par le serveur). */
+export interface SeasonBadge { label: string; position: number; points: number }
 export interface Invite { name: string; code: string; at: number }
 export interface Lobby { code: string; name: string; at: number }
 
@@ -55,7 +57,7 @@ export const api = {
   register: (name: string, password: string) => call<Session>('POST', '/register', null, { name, password }),
   login: (name: string, password: string) => call<Session>('POST', '/login', null, { name, password }),
   logout: (token: string) => call<{ ok: true }>('POST', '/logout', token),
-  me: (token: string) => call<{ name: string; created: number }>('GET', '/me', token),
+  me: (token: string) => call<{ name: string; created: number; seasons?: SeasonBadge[] }>('GET', '/me', token),
   deleteAccount: (token: string, password: string) => call<{ ok: true }>('DELETE', '/me', token, { password }),
   getProfile: (token: string) => call<{ profile: unknown; at: number | null }>('GET', '/profile', token),
   putProfile: (token: string, profile: unknown) => call<{ at: number }>('PUT', '/profile', token, { profile }),

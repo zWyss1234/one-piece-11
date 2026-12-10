@@ -273,7 +273,8 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     const me = { stop: false, token }
     rankedSearch.current = me
     setLastRanked(gameMode)
-    for (let i = 0; i < 90 && !me.stop; i++) {
+    // Une demande toutes les 3 s pendant 3 minutes (plusieurs joueurs peuvent partager une adresse : wifi, école).
+    for (let i = 0; i < 60 && !me.stop; i++) {
       try {
         const r = await api.rankedQueue(token, gameMode)
         if (me.stop) return
@@ -291,7 +292,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
         setError((e as Error).message)
         return
       }
-      await new Promise((res) => setTimeout(res, 2000))
+      await new Promise((res) => setTimeout(res, 3000))
     }
     if (me.stop) return
     rankedSearch.current = null

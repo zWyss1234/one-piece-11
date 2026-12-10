@@ -13,6 +13,7 @@ import Multi, { Chat } from './pages/Multi'
 import { InviteBanner } from './components/MultiExtras'
 import { RANKED_LABEL } from './core/ranked'
 import { useAccount } from './app/account'
+import { siteUrl, useCopy } from './app/share'
 
 // Chargés à la demande : on ne télécharge un mode ou une page que quand on l'ouvre.
 const Morpion = lazy(() => import('./games/morpion/Morpion'))
@@ -104,6 +105,7 @@ export default function App() {
           <p className="elo-change" role="status">
             {rk.change === null ? 'Classement Elo en cours de mise à jour…'
               : `Classement Elo : ${rk.rating + rk.change} (${rk.change >= 0 ? '+' : '−'}${Math.abs(rk.change)})`}
+            {rk.change !== null && <ShareElo mode={RANKED_LABEL[rk.mode]} rating={rk.rating + rk.change} change={rk.change} won={mp.mySeats.includes(game.winner as 'X')} />}
           </p>
         )}
         <Suspense fallback={<Loading />}>
@@ -180,6 +182,19 @@ export default function App() {
 }
 
 /** Abandon de la manche, en deux temps pour éviter un appui par erreur. */
+/** Partager le résultat d'une partie classée : seulement des chiffres calculés par le serveur. */
+function ShareElo({ mode, rating, change, won }: { mode: string; rating: number; change: number; won: boolean }) {
+  const [copy, copied] = useCopy()
+  const text = `One Piece 11 · ${mode} classé : ${won ? 'victoire' : change === 0 ? 'match nul' : 'défaite'}, Elo ${rating} (${change >= 0 ? '+' : '−'}${Math.abs(change)})\n${siteUrl()}#/multi`
+  async function share() {
+    if (navigator.share) {
+      try { await navigator.share({ text }); return } catch { /* partage annulé : on copie */ }
+    }
+    await copy(text)
+  }
+  return <button className="small share-elo" onClick={() => void share()}>{copied ? 'Copié !' : 'Partager'}</button>
+}
+
 function ResignButton({ onResign, who }: { onResign: () => void; who: string | null }) {
   const [sure, setSure] = useState(false)
   useEffect(() => {

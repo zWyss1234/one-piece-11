@@ -2,6 +2,9 @@
   "name": "one-piece-11-relais",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
+  // Journaux du Worker (onglet « Logs » du tableau de bord Cloudflare) : inclus dans l'offre gratuite,
+  // gardés quelques jours. Aucune donnée personnelle n'y est écrite (voir console.error dans src/).
+  "observability": { "enabled": true },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },

@@ -106,6 +106,10 @@ cd server && npx wrangler deploy
 
 Arbitrées par le serveur (`server/src/ranked.ts`, un Durable Object par partie, migration `v3`) : le navigateur n'envoie que ses actions. Le résultat met à jour l'Elo dans l'objet des comptes. Rien à configurer en plus : `npx wrangler deploy` crée la nouvelle classe (offre gratuite).
 
+- **Devine le perso** : le serveur garde le personnage mystère ; il envoie aux joueurs l'état « public » (`publicDuo`, mystère vide et indices déjà calculés) jusqu'à la fin de la manche.
+- **Journaux** : `observability` est activé dans `wrangler.jsonc` (onglet Logs du tableau de bord Cloudflare, inclus dans l'offre gratuite). Chaque fin de partie classée écrit une ligne avec le code de partie, le jeu et l'issue, sans pseudo.
+- **Tester à deux comptes** : voir `docs/TEST-CLASSE.md`.
+
 ## Signalements d'erreurs
 
 Les joueurs signalent une réponse refusée à tort. La liste est sur `#/signalements`, avec le jeton administrateur (secret `ADMIN_TOKEN` du relais, créé par `npx wrangler secret put ADMIN_TOKEN` dans `server/`). Pour corriger : `src/data/fixes.ts`, puis `npm run audit` et `npm run check`.

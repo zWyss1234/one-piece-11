@@ -1034,3 +1034,8 @@ button.link { background: none; border: 0; padding: 4px 0; box-shadow: none; cur
 }
 /* Consignes avec du gras dans les quiz : un paragraphe normal (la mise en flex éclatait la phrase en colonnes). */
 .quiz .turn-text { display: block; text-align: center; text-wrap: balance; }
+
+.season-badges { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.season-badges li { padding: 8px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); }
+.season-badges li.podium { border-color: var(--accent); }
+.elo-change .share-elo { margin-left: 10px; }

@@ -330,7 +330,7 @@ function build(c: Candidate): GeneratedCharacter {
     romanizedName: p.get('rname') ? clean(p.get('rname')!).split('\n')[0] : null,
     aliases,
     gender: canonByTitle.get(c.title)?.gender ?? null,
-    age: parseAge(p.get('age')),
+    age: parseAge(p.get('age')) ?? parseAge(p.get('age2')), // age2 : âge au décès
     height: parseHeight(p.get('height')),
     race,
     affiliations: aff.current,

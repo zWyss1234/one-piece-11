@@ -50,6 +50,7 @@ test('ami invité à une partie, puis partie classée avec Elo', async ({ browse
   await expect(a.getByText('Classement Elo : 1016 (+16)')).toBeVisible()
   await expect(b.getByText('Classement Elo : 984 (−16)')).toBeVisible()
   await expect(a.getByRole('button', { name: 'Nouvelle partie classée' })).toBeVisible()
+  await expect(a.locator('.elo-change').getByRole('button', { name: 'Partager' })).toBeVisible()
   await expect(a.getByLabel('Message')).toHaveCount(0)
 
   await a.getByRole('button', { name: 'Quitter' }).click()
@@ -71,4 +72,47 @@ test('salon public : une partie rendue publique se rejoint depuis la liste, sans
   await expect(guest.getByText('Adversaire trouvé', { exact: false })).toBeVisible()
   await expect(host.getByLabel('Message')).toHaveCount(0)
   await expect(guest.getByLabel('Message')).toHaveCount(0)
+})
+
+test('Devine le perso classé : le mystère n’arrive jamais dans le navigateur avant la fin', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const tag = Math.random().toString(36).slice(2, 7)
+  const a = await (await browser.newContext()).newPage()
+  const b = await (await browser.newContext()).newPage()
+  const states: { mysteryId: string; winner: unknown; hidden?: unknown }[] = []
+  for (const p of [a, b]) {
+    p.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => {
+      try {
+        const m = JSON.parse(String(payload))
+        if (m.type === 'game' && m.payload?.kind === 'state' && m.payload.state) states.push(m.payload.state)
+      } catch { /* ping */ }
+    }))
+  }
+  await signUp(a, `Cia ${tag}`)
+  await signUp(b, `Dal ${tag}`)
+  for (const p of [a, b]) {
+    await p.goto('/#/multi')
+    await p.locator('.ranked-game', { hasText: 'Devine le perso' }).getByRole('button', { name: 'Chercher un adversaire' }).click()
+  }
+  await expect(a.locator('.game-sub')).toContainText('Partie classée · Devine le perso', { timeout: 20_000 })
+  // Celui dont c'est le tour propose Luffy : les indices s'affichent, calculés par le serveur.
+  await expect.poll(async () => (await a.getByLabel('Propose un personnage').count()) + (await b.getByLabel('Propose un personnage').count())).toBe(1)
+  const turn = (await a.getByLabel('Propose un personnage').count()) ? a : b
+  await turn.getByLabel('Propose un personnage').fill('Monkey D. Luffy')
+  await turn.getByLabel('Propose un personnage').press('Enter')
+  await expect(turn.locator('.guess-list li')).toHaveCount(1)
+  const over = (await turn.locator('.reveal').count()) > 0
+  if (!over) await expect(turn.locator('.clue').first()).toBeVisible()
+
+  const playing = states.filter((s) => !s.winner)
+  expect(playing.length).toBeGreaterThan(0)
+  expect(playing.every((s) => s.mysteryId === '' && s.hidden)).toBe(true)
+
+  if (!over) {
+    await a.getByRole('button', { name: 'Abandonner' }).click()
+    await a.getByRole('button', { name: 'Confirmer l’abandon' }).click()
+    await expect(b.getByText('Classement Elo : 1016 (+16)')).toBeVisible()
+    // À la fin, le mystère est dévoilé à tous les deux.
+    await expect(a.locator('.reveal')).toBeVisible()
+  }
 })

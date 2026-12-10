@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type Board, type EloBoard, type RankedGame, type Scope, type WeekBoard } from '../net/api'
-import { formatScore, RANKED_LABEL, RANKED_MODES, type RankedMode } from '../core/ranked'
+import { formatScore, RANKED_GAMES_LIST, RANKED_LABEL, RANKED_MODES, type RankedMode } from '../core/ranked'
 import { MODE_NAMES } from '../core/profile'
 import { dayKey, previousDay } from '../core/day'
 import { useAccount } from '../app/account'
@@ -47,7 +47,7 @@ export default function OnlineBoards() {
         </div>
         {tab === 'elo' && (
           <div className="segmented" role="group" aria-label="Jeu classé">
-            {(['morpion', 'bingo'] as RankedGame[]).map((g) => <button key={g} aria-pressed={game === g} onClick={() => setGame(g)}>{RANKED_LABEL[g]}</button>)}
+            {RANKED_GAMES_LIST.map((g) => <button key={g} aria-pressed={game === g} onClick={() => setGame(g)}>{RANKED_LABEL[g]}</button>)}
           </div>
         )}
         {a.token && tab !== 'elo' && (

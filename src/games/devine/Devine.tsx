@@ -7,7 +7,7 @@ import { todayKey } from '../grille/engine'
 import { useCountdown } from '../../components/useCountdown'
 import { GRID_LEVELS, type GridLevel, type Seat } from '../morpion/engine'
 import Photo from '../../components/Photo'
-import { bonusHints, clues, dailyMystery, pickMystery, SOLO_GUESSES, type Clue, type DevineAction, type DevineState } from './engine'
+import { bonusHints, clues, dailyMystery, pickMystery, SOLO_GUESSES, type Bonus, type Clue, type DevineAction, type DevineState } from './engine'
 
 // ─── Pièces communes ──────────────────────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ function ClueChip({ clue }: { clue: Clue }) {
 }
 
 /** Les propositions, de la plus récente à la plus ancienne. */
-function GuessRows({ guesses, mysteryId, tagFor }: { guesses: string[]; mysteryId: string; tagFor?: (i: number) => React.ReactNode }) {
+function GuessRows({ guesses, mysteryId, known, tagFor }: { guesses: string[]; mysteryId: string; known?: Clue[][]; tagFor?: (i: number) => React.ReactNode }) {
   return (
     <ol className="guess-list" reversed>
       {guesses
@@ -93,7 +93,7 @@ function GuessRows({ guesses, mysteryId, tagFor }: { guesses: string[]; mysteryI
                 <span className="guess-name">{c.name}</span>
                 {tagFor?.(i)}
               </div>
-              {found ? <p className="guess-win">Trouvé ! 🎉</p> : <div className="clues">{clues(id, mysteryId).map((k) => <ClueChip key={k.key} clue={k} />)}</div>}
+              {found ? <p className="guess-win">Trouvé ! 🎉</p> : <div className="clues">{(known?.[i] ?? clues(id, mysteryId)).map((k) => <ClueChip key={k.key} clue={k} />)}</div>}
             </li>
           )
         })}
@@ -102,10 +102,10 @@ function GuessRows({ guesses, mysteryId, tagFor }: { guesses: string[]; mysteryI
 }
 
 /** Indices sur le mystère, dévoilés au fil des erreurs. */
-function BonusHints({ mysteryId, misses }: { mysteryId: string; misses: number }) {
+function BonusHints({ mysteryId, misses, known }: { mysteryId: string; misses: number; known?: Bonus[] }) {
   return (
     <ul className="bonus-hints" aria-label="Indices bonus">
-      {bonusHints(mysteryId, misses).map((b) => (
+      {(known ?? bonusHints(mysteryId, misses)).map((b) => (
         <li key={b.label} className={b.value ? 'open' : ''}>
           <span className="label">{b.label}</span>
           <strong>{b.value ?? `après ${b.after} erreurs`}</strong>
@@ -266,7 +266,7 @@ export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQui
   const myTurn = !state.winner && mySeats.includes(state.turn)
   const remaining = useCountdown(deadline)
   const who = (s: Seat) => (local ? state.names[s] : mySeats.includes(s) ? 'Toi' : state.names[s])
-  const mystery = characterById.get(state.mysteryId)!
+  const mystery = characterById.get(state.mysteryId)
   const ids = state.guesses.map((g) => g.id)
 
   let text: string
@@ -298,11 +298,11 @@ export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQui
         </p>
       </div>
 
-      {state.winner && <Reveal mystery={mystery} />}
-      {!state.winner && <BonusHints mysteryId={state.mysteryId} misses={ids.length} />}
+      {state.winner && mystery && <Reveal mystery={mystery} />}
+      {!state.winner && <BonusHints mysteryId={state.mysteryId} misses={ids.length} known={state.hidden?.bonus} />}
       {myTurn && <GuessSearch key={state.turnId} exclude={ids} onPick={(id) => onAction({ kind: 'guess', characterId: id })} />}
       {ids.length > 0 && (
-        <GuessRows guesses={ids} mysteryId={state.mysteryId} tagFor={(i) => <span className={`guess-by seat-${state.guesses[i].by}`}>{state.guesses[i].by === 'X' ? '✕' : '◯'}</span>} />
+        <GuessRows guesses={ids} mysteryId={state.mysteryId} known={state.hidden?.clues} tagFor={(i) => <span className={`guess-by seat-${state.guesses[i].by}`}>{state.guesses[i].by === 'X' ? '✕' : '◯'}</span>} />
       )}
       <Legend />
 

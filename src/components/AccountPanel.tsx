@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { deleteAccount, login, logout, register, resolveConflict, useAccount } from '../app/account'
 import { formatBerry } from '../core/rewards'
 import { toast } from '../app/toast'
+import { api, type SeasonBadge } from '../net/api'
+import { finishedSeasons, ONLINE_SINCE, periodRange, SEASON_BADGE_TOP, dayKey } from '../core/day'
 
 /** Compte en ligne : créer un compte, se connecter, sauvegarde du profil, suppression. */
 export default function AccountPanel() {
@@ -83,6 +85,7 @@ function SignedIn() {
       <p className="muted small" role="status">
         {a.error ? `Sauvegarde en attente : ${a.error}` : a.syncing ? 'Synchronisation…' : a.lastSync ? `Progression sauvegardée en ligne (${new Date(a.lastSync).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}).` : 'Progression sauvegardée en ligne.'}
       </p>
+      {a.token && <SeasonBadges token={a.token} />}
       <div className="row-actions">
         <button onClick={() => void logout()}>Se déconnecter</button>
         {!confirming && <button className="danger" onClick={() => setConfirming(true)}>Supprimer mon compte</button>}
@@ -115,5 +118,35 @@ function ConflictChoice({ bounty, games }: { bounty: number; games: number }) {
         <button onClick={() => void resolveConflict('device')}>Celle de cet appareil</button>
       </div>
     </div>
+  )
+}
+
+/** Badges de fin de saison, calculés par le serveur à partir des scores vérifiés. */
+function SeasonBadges({ token }: { token: string }) {
+  const [badges, setBadges] = useState<SeasonBadge[] | null>(null)
+  useEffect(() => {
+    let live = true
+    api.me(token).then((r) => live && setBadges(r.seasons ?? []), () => live && setBadges(null))
+    return () => { live = false }
+  }, [token])
+  if (badges === null) return null
+  if (badges.length === 0) {
+    const firstEnd = periodRange('season', ONLINE_SINCE).to
+    const pending = finishedSeasons(dayKey()).length === 0
+    return (
+      <p className="muted small">
+        Badges de saison : le top {SEASON_BADGE_TOP} de chaque saison (points des défis du jour) en reçoit un.
+        {pending && ` La première saison se termine le ${new Date(`${firstEnd}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`}
+      </p>
+    )
+  }
+  return (
+    <ul className="season-badges" aria-label="Badges de saison">
+      {badges.map((b) => (
+        <li key={b.label} className={b.position <= 3 ? 'podium' : ''}>
+          <strong>{b.position === 1 ? '🏆' : b.position <= 3 ? '🥇' : '🎖️'} {b.position}{b.position === 1 ? 'er' : 'e'}</strong> · {b.label} · {b.points} points
+        </li>
+      ))}
+    </ul>
   )
 }

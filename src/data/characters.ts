@@ -4,7 +4,7 @@
 // puis ajoute image: 'images/personnages/luffy.webp'. Une URL complète marche aussi.
 
 import images from './images.json'
-import { HINT_FIXES, HINT_FIXES_FROM, NO_FRUIT, TAG_FIXES } from './fixes'
+import { AGE_AT_DEATH, AGE_FIXES_FROM, HINT_FIXES, HINT_FIXES_FROM, NO_FRUIT, TAG_FIXES } from './fixes'
 import generated from './generated/characters.json'
 import type { GameEntry, Hints, Level } from './characterInfo'
 
@@ -462,18 +462,25 @@ export const characters: Character[] = manualCharacters.map((c) => ({ ...c }))
 
 // Corrections vérifiées (src/data/fixes.ts) : indices d'abord, car les critères déduits en dépendent.
 // Les défis du jour déjà publiés gardent les anciens indices (voir hintsOn) : même partie pour tout le monde.
-const hintsBefore = new Map<string, Hints>()
-for (const c of characters) {
-  const fix = HINT_FIXES[c.id]
-  if (fix && c.hints) {
-    hintsBefore.set(c.id, c.hints)
-    c.hints = { ...c.hints, ...fix }
+// Chaque vague de corrections a sa date : on garde les indices d'avant pour les jours antérieurs.
+const fixLayers = [
+  { from: HINT_FIXES_FROM, fixes: HINT_FIXES, before: new Map<string, Hints>() },
+  { from: AGE_FIXES_FROM, fixes: AGE_AT_DEATH, before: new Map<string, Hints>() },
+]
+for (const layer of fixLayers) {
+  for (const c of characters) {
+    const fix = layer.fixes[c.id]
+    if (fix && c.hints) {
+      layer.before.set(c.id, c.hints)
+      c.hints = { ...c.hints, ...fix }
+    }
   }
 }
 
-/** Indices utilisés pour un défi du jour : ceux d'avant les corrections pour les jours déjà publiés. */
+/** Indices utilisés pour un défi du jour : ceux d'avant chaque vague de corrections pour les jours déjà publiés. */
 export function hintsOn(c: Character, day: string | null): Hints | undefined {
-  return day && day < HINT_FIXES_FROM ? (hintsBefore.get(c.id) ?? c.hints) : c.hints
+  if (day) for (const layer of fixLayers) if (day < layer.from && layer.before.has(c.id)) return layer.before.get(c.id)
+  return c.hints
 }
 const noFruit = new Set(NO_FRUIT)
 for (const c of characters) {

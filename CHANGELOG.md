@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 2026-12-10 (suite) — Devine classé, badges de saison, partage, âges au décès
+- **Devine le perso en partie classée** : le serveur garde le personnage mystère ; les navigateurs ne reçoivent que les indices de chaque proposition et les indices bonus, jamais le nom avant la fin. Vérifié par un test de bout en bout qui lit les messages reçus.
+- **Badges de fin de saison** (page Profil, avec un compte) : le top 10 de chaque saison terminée, calculé par le serveur. La première saison se termine le 28 février 2027.
+- **Partager un résultat classé** : bouton « Partager » sous le nouvel Elo.
+- **Âges** : 30 personnages morts avaient un âge inconnu alors que le wiki donne leur âge au décès (Roger 53 ans, Oden 39…). Ajoutés à partir du défi du 11 décembre ; les défis déjà publiés ne changent pas.
+- **Plusieurs joueurs sur le même wifi** : la limite de requêtes par adresse passe de 120 à 240 par minute, et la recherche classée interroge le serveur toutes les 3 s au lieu de 2.
+- **Journaux du serveur** activés (Cloudflare, offre gratuite), sans donnée personnelle.
+
 ## 2026-12-10 — Parties classées, invitations, salons publics, classements du mois et des saisons, finitions
 - **Parties classées** (Multijoueur, avec un compte) : Morpion ou Bingo contre un joueur au hasard. Le serveur fait l'arbitre : il tire la grille ou le paquet, vérifie chaque réponse, tient le chrono (45 s) et décide de l'abandon (quitter, ou rester déconnecté plus d'une minute). Une partie dont l'adversaire n'arrive pas est annulée sans effet. Devine n'est pas proposé en classé : le personnage mystère serait lisible dans les données de la partie.
 - **Elo** : un classement par jeu, départ à 1000, affiché après chaque partie classée et dans Classements → Elo.

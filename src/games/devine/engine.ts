@@ -162,6 +162,8 @@ export interface DevineState {
   score: Record<Seat, number>
   last: { kind: 'pass' | 'timeout'; by: Seat } | null
   gid?: string
+  /** Partie classée : le serveur garde le mystère (mysteryId vide) et envoie les indices déjà calculés. */
+  hidden?: { clues: Clue[][]; bonus: Bonus[] }
 }
 
 export type DevineAction = { kind: 'guess'; characterId: string } | { kind: 'pass' } | { kind: 'timeout'; turnId: number }
@@ -173,6 +175,15 @@ export function newDevine(names: Record<Seat, string>, starter: Seat, level: Gri
 }
 
 export const rematchDevine = (s: DevineState) => newDevine(s.names, other(s.starter), s.level, s.score)
+
+/**
+ * Ce que le serveur envoie aux joueurs d'une partie classée : tant que personne n'a trouvé, le mystère
+ * n'est pas dans les données, seulement les indices de chaque proposition et les indices bonus dévoilés.
+ */
+export function publicDevine(s: DevineState): DevineState {
+  if (s.winner) return s
+  return { ...s, mysteryId: '', hidden: { clues: s.guesses.map((g) => clues(g.id, s.mysteryId)), bonus: bonusHints(s.mysteryId, s.guesses.length) } }
+}
 
 export function applyDevine(s: DevineState, action: DevineAction, by: Seat): DevineState {
   if (s.winner || by !== s.turn) return s

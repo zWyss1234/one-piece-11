@@ -4,7 +4,7 @@ import { useAccount } from '../app/account'
 import { toast } from '../app/toast'
 import type { Multiplayer } from '../app/useMultiplayer'
 import { Section } from './ui'
-import { RANKED_LABEL } from '../core/ranked'
+import { RANKED_GAMES_LIST, RANKED_LABEL } from '../core/ranked'
 
 
 /** Rafraîchit une donnée du serveur à intervalle régulier, seulement quand l'onglet est visible. */
@@ -50,7 +50,7 @@ export function RankedSection({ mp }: { mp: Multiplayer }) {
           <p className="muted">Crée un compte (page <a href="#/profil" className="link">Profil</a>) pour jouer en classé.</p>
         ) : (
           <div className="ranked-games">
-            {(['morpion', 'bingo'] as RankedGame[]).map((g) => {
+            {RANKED_GAMES_LIST.map((g) => {
               const r = ratings?.[g]
               return (
                 <div key={g} className="ranked-game">
@@ -62,7 +62,7 @@ export function RankedSection({ mp }: { mp: Multiplayer }) {
             })}
           </div>
         )}
-        <p className="muted small">Niveau normal, 45 s par tour, une seule manche. Quitter la partie ou rester déconnecté plus d’une minute compte comme un abandon. Devine le perso n’est pas proposé en classé : le personnage mystère serait lisible dans les données de la partie.</p>
+        <p className="muted small">Niveau normal, 45 s par tour, une seule manche. Quitter la partie ou rester déconnecté plus d’une minute compte comme un abandon. En Devine le perso, le serveur garde le personnage mystère : ton navigateur ne reçoit que les indices.</p>
       </div>
     </Section>
   )

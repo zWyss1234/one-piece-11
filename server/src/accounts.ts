@@ -10,7 +10,7 @@ import { verifyDaily } from '../../src/core/verify'
 import { isRankedMode, RANKED_MODES } from '../../src/core/ranked'
 import { characterById } from '../../src/data/characters'
 import { ALL_TAGS } from '../../src/core/criteria'
-import { periodRange, type Period } from '../../src/core/day'
+import { finishedSeasons, periodRange, SEASON_BADGE_TOP, type Period } from '../../src/core/day'
 import type { Env } from './index'
 import { RANKED_GAMES, type RankedGame } from './ranked'
 import { ELO_START, eloChange } from './elo'
@@ -20,7 +20,7 @@ const SESSION_DAYS = 90
 const PROFILE_MAX = 200_000 // octets
 const LOGIN_FAILS = 8 // essais ratés avant blocage du pseudo
 const LOCK_MS = 15 * 60 * 1000
-const IP_LIMIT = 120 // requêtes par minute et par adresse
+const IP_LIMIT = 240 // requêtes par minute et par adresse (plusieurs joueurs peuvent partager une adresse)
 const REGISTER_PER_HOUR = 10
 const TOP = 50
 const REPORTS_PER_HOUR = 30 // signalements par adresse
@@ -35,7 +35,7 @@ const INVITE_TTL = 10 * 60 * 1000 // une invitation à jouer expire au bout de 1
 const INVITES_PER_HOUR = 60
 const LOBBY_TTL = 25_000 // un salon public disparaît sans signe de vie de l'hôte
 const LOBBIES_PER_HOUR = 30
-const RANKED_WAIT_MS = 8_000 // file d'attente classée : il faut redemander toutes les 2 s
+const RANKED_WAIT_MS = 8_000 // file d'attente classée : le navigateur redemande toutes les 3 s
 
 type Json = Record<string, unknown>
 class HttpError extends Error {
@@ -140,7 +140,7 @@ export class Accounts extends DurableObject<Env> {
     }
 
     const user = (await this.user(request, true))!
-    if (m === 'GET' && path === '/me') return json({ name: user.name, created: user.created })
+    if (m === 'GET' && path === '/me') return json({ name: user.name, created: user.created, seasons: this.seasonBadges(user) })
     if (m === 'POST' && path === '/logout') {
       this.sql('DELETE FROM sessions WHERE token_hash = ?', user.tokenHash)
       return json({ ok: true })
@@ -315,6 +315,21 @@ export class Accounts extends DurableObject<Env> {
     if (!kind || !DAY_RE.test(day)) throw new HttpError(400, 'Requête invalide.')
     const r = periodRange(kind, day)
     return this.periodBoard(r.from, r.to, q.get('scope') === 'friends', user, { week: r.from, kind, from: r.from, to: r.to, label: r.label })
+  }
+
+  /** Badges de fin de saison : la place du joueur dans chaque saison terminée, s'il était dans le top. */
+  private seasonBadges(user: User) {
+    const out: { label: string; position: number; points: number }[] = []
+    for (const s of finishedSeasons(dayKey())) {
+      const mine = this.one<{ points: number | null }>('SELECT SUM(points) AS points FROM scores WHERE user_id = ? AND day BETWEEN ? AND ?', user.id, s.from, s.to)
+      if (mine?.points == null) continue
+      const above = this.one<{ n: number }>(
+        `SELECT COUNT(*) AS n FROM (SELECT SUM(points) AS p, MIN(at) AS first FROM scores WHERE day BETWEEN ? AND ? GROUP BY user_id)
+         WHERE p > ? OR (p = ? AND first < (SELECT MIN(at) FROM scores WHERE user_id = ? AND day BETWEEN ? AND ?))`,
+        s.from, s.to, mine.points, mine.points, user.id, s.from, s.to)!.n
+      if (above < SEASON_BADGE_TOP) out.push({ label: s.label, position: above + 1, points: mine.points })
+    }
+    return out
   }
 
   private periodBoard(start: string, end: string, friends: boolean, user: User | null, extra: Json) {

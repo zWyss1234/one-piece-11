@@ -32,6 +32,47 @@ export const HINT_FIXES: Record<string, Partial<Hints>> = {
   'charlotte-praline': { race: 'Triton / sirène' },
 }
 
+/** Premier défi du jour qui utilise les âges au décès ci-dessous (les défis déjà publiés ne changent pas). */
+export const AGE_FIXES_FROM = '2026-12-11'
+
+/**
+ * Âge des personnages morts : le wiki anglais le range dans le champ « age2 » (âge au décès), que la
+ * collecte ne lisait pas. Valeurs relevées le 10 décembre 2026 dans les fiches (Vivre Card, SBS ou chapitre
+ * cités par le wiki). Laissés vides : Joy Boy (« environ 100 »), Momonosuke (8 ans, 28 biologiquement).
+ */
+export const AGE_AT_DEATH: Record<string, Partial<Hints>> = {
+  ashura: { age: 56 },
+  'bell-mere': { age: 30 },
+  'claw-d-clover': { age: 85 },
+  'fisher-tiger': { age: 48 },
+  ginney: { age: 39 },
+  harald: { age: 144 },
+  hiluluk: { age: 68 },
+  kalgara: { age: 39 },
+  kanjuro: { age: 34 },
+  kuina: { age: 11 },
+  monet: { age: 30 },
+  'mont-blanc-noland': { age: 39 },
+  'nico-olvia': { age: 33 },
+  oars: { age: 159 },
+  oden: { age: 39 },
+  orochi: { age: 54 },
+  otohime: { age: 36 },
+  pedro: { age: 32 },
+  roger: { age: 53 },
+  rosinante: { age: 26 },
+  ryuma: { age: 47 },
+  toki: { age: 36 },
+  tom: { age: 67 },
+  ushimaru: { age: 50 },
+  vegapunk: { age: 65 },
+  vergo: { age: 41 },
+  'victoria-cindry': { age: 24 },
+  xebec: { age: 43 },
+  yasuie: { age: 71 },
+  zephyr: { age: 74 },
+}
+
 export const TAG_FIXES: Record<string, { add?: Tag[]; remove?: Tag[] }> = {
   // Épéistes : catégorie « Swordsmen » / « Épéistes » des deux wikis.
   orochi: { add: ['epeiste', 'kaido'] }, // ancien membre de l'équipage aux Cent Bêtes (les deux wikis)

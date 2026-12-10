@@ -67,3 +67,21 @@ export function periodRange(kind: Period, day: string): { from: string; to: stri
   const s = SEASON_NAMES[winter ? 0 : startMonth / 3]
   return { from, to, label: winter ? `Saison hiver ${startYear}-${startYear + 1}` : `Saison ${s} ${startYear}` }
 }
+
+/** Premier jour des classements en ligne (mise en ligne des comptes). */
+export const ONLINE_SINCE = '2026-12-08'
+/** Nombre de places récompensées par un badge à la fin de chaque saison. */
+export const SEASON_BADGE_TOP = 10
+
+/** Les saisons entièrement terminées depuis firstDay, de la plus ancienne à la plus récente. */
+export function finishedSeasons(today: string, firstDay = ONLINE_SINCE): { from: string; to: string; label: string }[] {
+  const out: { from: string; to: string; label: string }[] = []
+  let r = periodRange('season', firstDay)
+  while (r.to < today) {
+    out.push(r)
+    const next = new Date(`${r.to}T12:00:00Z`)
+    next.setUTCDate(next.getUTCDate() + 1)
+    r = periodRange('season', next.toISOString().slice(0, 10))
+  }
+  return out
+}

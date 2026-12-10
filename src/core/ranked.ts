@@ -33,4 +33,5 @@ export function formatScore(mode: RankedMode, score: number): string {
 }
 
 /** Jeux à deux des parties classées (arbitrées par le serveur, avec un Elo chacun). */
-export const RANKED_LABEL: Record<'morpion' | 'bingo', string> = { morpion: 'Morpion', bingo: 'Bingo' }
+export const RANKED_LABEL: Record<'morpion' | 'bingo' | 'devine', string> = { morpion: 'Morpion', bingo: 'Bingo', devine: 'Devine le perso' }
+export const RANKED_GAMES_LIST = ['morpion', 'bingo', 'devine'] as const

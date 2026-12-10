@@ -51,7 +51,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Recherche commune (accents, tirets, fautes de frappe, index) | ✅ | `searchCharacters` dans `src/data/characters.ts` |
 | Tests automatisés (Vitest) | ✅ | `tests/`, `npm test` |
 | Sécurité du relais (origine, débit, validation) | ✅ | `server/src/validate.ts`, `src/net/validate.ts` |
-| Fiabilisation de la base de personnages | 🟡 | tests de cohérence ajoutés ; nouveaux champs (âge, race, famille…) : phase 4 |
+| Fiabilisation de la base de personnages | 🟡 | tests de cohérence ; âge au décès lu sur le wiki (30 personnages de plus) ; 64 âges restent inconnus sur le wiki lui-même |
 | Sauvegarde des données des joueurs | ✅ | export / import du profil (page Profil) |
 
 ## Phase 2 — Refonte visuelle
@@ -114,9 +114,9 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 |---|---|---|
 | Matchmaking public, salons publics | ✅ | partie rapide et salons publics, sans chat avec un inconnu |
 | Amis, demandes, invitations | ✅ | amis par pseudo avec acceptation ; invitation d'un ami à une partie (10 min) |
-| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ✅ | défis du jour, semaine, mois, saison (3 mois), amis, Elo du morpion et du bingo classés |
+| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ✅ | défis du jour, semaine, mois, saison (3 mois), amis, Elo du morpion, du bingo et de Devine classés ; badges de fin de saison (top 10) |
 | Historique des confrontations | ✅ | bilan par ami (pseudo) et contre l'ordinateur par niveau, sur l'appareil |
-| Mode classé arbitré par le serveur | ✅ | Durable Object `Ranked` : grille, réponses, chrono et abandon décidés par le serveur ; Devine exclu (mystère visible dans les données) |
+| Mode classé arbitré par le serveur | ✅ | Durable Object `Ranked` : grille, réponses, chrono et abandon décidés par le serveur ; Devine : le mystère reste sur le serveur, les joueurs ne reçoivent que les indices |
 
 ## Phase 7 — Finalisation
 
