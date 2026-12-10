@@ -89,7 +89,7 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Tâche | État | Notes |
 |---|---|---|
 | Grille : thématiques, historique, chrono facultatif, partage sans spoiler | ✅ | 4 thèmes, grilles des 14 jours précédents, chrono et meilleur temps |
-| Grille : score de rareté (statistiques réelles par case) | ⬜ 🔒 | nécessite l'API ; afficher « pas encore de données » sinon |
+| Grille : score de rareté (statistiques réelles par case) | ✅ | à partir des scores vérifiés ; « pas encore de données » sans joueur ; en ligne le 9 décembre 2026 |
 | Morpion : IA (3 niveaux) | ✅ | `src/games/morpion/ai.ts` ; ne connaît que les persos de son niveau |
 | Morpion : mode conquête (vol de case, nombre de vols limité) | ✅ | 2 prises par joueur, case prise verrouillée ; en ligne, même écran et contre l'ordinateur |
 | Morpion : abandon, reconnexion, indicateur de connexion adverse | ✅ | pour les 4 jeux à deux ; clé secrète par joueur sur le relais, reprise après rechargement, chrono en pause |
