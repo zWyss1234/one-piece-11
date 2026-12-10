@@ -84,7 +84,7 @@ export default function Silhouette({ daily, level, onQuit, onRandom }: { daily: 
             const pts = roundPoints(state, i)
             return (
               <li key={id} className={pts ? 'ok' : 'wrong'}>
-                <strong>{characterById.get(id)?.name}</strong> : {pts ? `trouvé en ${TRIES - pts + 1} essai${TRIES - pts > 0 ? 's' : ''} (${pts} pt${pts > 1 ? 's' : ''})` : 'pas trouvé'}
+                <span className="recap-mark" aria-label={pts ? 'Trouvé' : 'Pas trouvé'}>{pts ? '✓' : '✗'}</span> <strong>{characterById.get(id)?.name}</strong> : {pts ? `trouvé en ${TRIES - pts + 1} essai${TRIES - pts > 0 ? 's' : ''} (${pts} pt${pts > 1 ? 's' : ''})` : 'pas trouvé'}
               </li>
             )
           })}

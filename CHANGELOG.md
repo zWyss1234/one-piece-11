@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-10 — Parties classées, invitations, salons publics, classements du mois et des saisons, finitions
+- **Parties classées** (Multijoueur, avec un compte) : Morpion ou Bingo contre un joueur au hasard. Le serveur fait l'arbitre : il tire la grille ou le paquet, vérifie chaque réponse, tient le chrono (45 s) et décide de l'abandon (quitter, ou rester déconnecté plus d'une minute). Une partie dont l'adversaire n'arrive pas est annulée sans effet. Devine n'est pas proposé en classé : le personnage mystère serait lisible dans les données de la partie.
+- **Elo** : un classement par jeu, départ à 1000, affiché après chaque partie classée et dans Classements → Elo.
+- **Inviter un ami** : en créant une partie, la liste de tes amis s'affiche ; l'invitation apparaît en haut de leur page pendant 10 minutes.
+- **Salons publics** : l'hôte peut afficher sa partie dans la liste publique ; n'importe qui la rejoint d'un appui, sans chat.
+- **Classements du mois et des saisons** (saisons de 3 mois : hiver = décembre à février…), aussi entre amis.
+- **Finitions** : signes ✓ / ✗ / ≈ en plus des couleurs (Devine, Plus ou moins, Draft, Qui se cache ?), animations de bonne et mauvaise réponse dans les quiz et récapitulatif qui arrive ligne par ligne (adoucies si « réduire les animations » est activé), consignes de Chronologie et Draft qui ne s'éclatent plus en colonnes sur mobile, onglets des classements qui passent à la ligne.
+- **Guide de contribution** : `CONTRIBUTING.md`.
+
 ## 2026-12-09 — Signalements, rareté de la grille, amis, partie rapide
 - **Signaler une erreur** : sous une réponse refusée (Grille, Morpion, Bingo, Survie), un lien permet de dire « ce personnage remplit pourtant ce critère », avec une précision facultative. Anonyme. Les signalements identiques sont regroupés et comptés. Liste privée : `#/signalements`, protégée par le jeton `ADMIN_TOKEN` (secret Cloudflare, jamais dans le site).
 - **Outil d'audit** : `npm run audit` refait la comparaison avec les wikis anglais et français et écrit `reports/audit-wikis.md` ; il échoue si les deux wikis contredisent le jeu.

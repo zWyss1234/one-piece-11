@@ -13,6 +13,7 @@ import { ALL_TAGS } from '../../src/core/criteria'
 import { periodRange, type Period } from '../../src/core/day'
 import type { Env } from './index'
 import { RANKED_GAMES, type RankedGame } from './ranked'
+import { ELO_START, eloChange } from './elo'
 import { addDays, cleanName, DAY_RE, hashPassword, mondayOf, nameKey, newToken, passwordOk, randomHex, sameHex, sha256, TOKEN_RE } from './auth'
 
 const SESSION_DAYS = 90
@@ -35,8 +36,6 @@ const INVITES_PER_HOUR = 60
 const LOBBY_TTL = 25_000 // un salon public disparaît sans signe de vie de l'hôte
 const LOBBIES_PER_HOUR = 30
 const RANKED_WAIT_MS = 8_000 // file d'attente classée : il faut redemander toutes les 2 s
-const ELO_START = 1000
-const ELO_K = 32
 
 type Json = Record<string, unknown>
 class HttpError extends Error {
@@ -481,8 +480,7 @@ export class Accounts extends DurableObject<Env> {
     const rx = this.rating(g.x, g.mode)
     const ro = this.rating(g.o, g.mode)
     const sx = winner === 'X' ? 1 : winner === 'draw' ? 0.5 : 0
-    const ex = 1 / (1 + 10 ** ((ro - rx) / 400))
-    const dx = Math.round(ELO_K * (sx - ex))
+    const dx = eloChange(rx, ro, sx)
     const save = (id: number, r: number, d: number, s: number) => this.sql(
       `INSERT INTO elo (user_id, mode, rating, games, wins, losses, draws) VALUES (?, ?, ?, 1, ?, ?, ?)
        ON CONFLICT(user_id, mode) DO UPDATE SET rating = ?, games = games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?`,

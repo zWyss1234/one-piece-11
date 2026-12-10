@@ -8,10 +8,20 @@ const ok = (i: number) => characters.filter((c) => c.tags.includes(grid.rows[Mat
 // Nom sans ambiguïté dans la recherche (« King » trouverait aussi d'autres personnages).
 const unique = (id: string) => { const n = characterById.get(id)!.name; return characters.filter((c) => c.name.includes(n)).length === 1 }
 const wrong = characters.find((c) => c.hints && c.image && unique(c.id) && !ok(0).includes(c.id))!
-const used = new Set<string>()
-const answers = Array.from({ length: 9 }, (_, i) => {
-  const id = ok(i).find((x) => !used.has(x) && characterById.get(x)!.image && unique(x))!
-  used.add(id)
-  return characterById.get(id)!.name
-})
+// Une réponse différente par case (recherche avec retour en arrière), noms sans ambiguïté d'abord.
+const score = (id: string) => (unique(id) ? 0 : 1) + (characterById.get(id)!.image ? 0 : 1)
+const options = Array.from({ length: 9 }, (_, i) => [...ok(i)].sort((a, b) => score(a) - score(b)))
+const pick: string[] = []
+function fill(i: number): boolean {
+  if (i === 9) return true
+  for (const id of options[i]) {
+    if (pick.includes(id)) continue
+    pick.push(id)
+    if (fill(i + 1)) return true
+    pick.pop()
+  }
+  return false
+}
+if (!fill(0)) throw new Error('Grille du jour sans solution complète')
+const answers = pick.map((id) => characterById.get(id)!.name)
 console.log(JSON.stringify({ wrong: wrong.name, answers }))

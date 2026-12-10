@@ -10,7 +10,7 @@ Légende : ✅ fait et testé · 🟡 en partie · ⬜ à faire · 🔒 attend u
 - **Où on en est** : voir la colonne d'état ci-dessous et `CHANGELOG.md`.
 - **Vérifier que tout marche** : `npm run check` (types, lint, tests), `npm run e2e` (parcours de bout en bout, relais local lancé tout seul), puis `npm run build`.
 - **Tester en local** : `npm run dev` (site, port 5173) et `cd server && npx wrangler dev --port 8787` (relais).
-- **Prochaine étape** : la première ligne ⬜ de la phase en cours.
+- **Prochaine étape** : la première ligne ⬜ de la phase en cours. Au 10 décembre 2026, il ne reste que l'anti-spoiler par épisode d'anime (pas de donnée fiable).
 - **État au 8 décembre 2026** : phases 1 à 3 faites ; phase 4 : IA et conquête du morpion, Bingo 4×4 / 5×5, anti-spoiler ; phase 5 : tous les modes ; phase 7 : découpage, appli, partage. En ligne depuis le 8 décembre 2026, relais sécurisé compris (déployé le même jour).
 - **Mise à jour du 8 décembre 2026 (soir, en ligne le même jour, relais puis site ; parcours de bout en bout vérifiés sur le site en ligne)** : 1v1 (abandon, reconnexion, adversaire déconnecté), confrontations, Devine (race, âge, statut, indices bonus), Grille (thèmes, chrono, grilles précédentes), Bingo (thèmes, chrono, prime par ligne), Plus ou moins (âge), défis de la semaine et missions, accessibilité, tests de bout en bout, Lighthouse.
 - **Suite possible, sans compte en ligne** : guide de contribution, épisodes d'anime pour l'anti-spoiler (pas de donnée fiable). La version anglaise est abandonnée (décision du 8 décembre 2026).
@@ -64,9 +64,9 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | Navigation (barre du bas sur mobile) | ✅ | routeur par hash, `src/app/Shell.tsx` |
 | Paramètres : animations, sons, thème | ✅ | sons synthétisés, coupés par défaut |
 | Notifications discrètes (toasts) | ✅ | |
-| Animations réussite / échec / victoire | 🟡 | existent en partie |
-| Accessibilité : jamais la couleur seule | 🟡 | nouvelles pages : texte + couleur ; écrans de jeu à revoir |
-| Refonte des écrans de jeu existants | 🟡 | intégrés au nouveau cadre ; habillage à affiner |
+| Animations réussite / échec / victoire | ✅ | cases, cartes de quiz, récapitulatifs, fin de partie ; versions adoucies avec « réduire les animations » |
+| Accessibilité : jamais la couleur seule | ✅ | ✓ / ✗ / ≈ en plus de la couleur partout (Devine, Plus ou moins, Draft, Qui se cache ?, récapitulatifs) |
+| Refonte des écrans de jeu existants | ✅ | tous dans le nouveau cadre ; consignes de Chronologie et Draft réparées sur mobile |
 
 ## Phase 3 — Progression
 
@@ -112,11 +112,11 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 
 | Tâche | État | Notes |
 |---|---|---|
-| Matchmaking public, salons publics | 🟡 | partie rapide (adversaire au hasard, sans chat) ✅ ; salons publics ⬜ |
-| Amis, demandes, invitations | 🟡 | amis par pseudo avec acceptation ✅ ; invitation directe à une partie ⬜ |
-| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | 🟡 | défis du jour par mode (aujourd'hui, hier) et semaine, scores vérifiés par le serveur ✅ ; amis ✅ ; mois, saisons, Elo ⬜ |
+| Matchmaking public, salons publics | ✅ | partie rapide et salons publics, sans chat avec un inconnu |
+| Amis, demandes, invitations | ✅ | amis par pseudo avec acceptation ; invitation d'un ami à une partie (10 min) |
+| Classements (mondial, amis, hebdo, mensuel, saisons, Elo par mode) | ✅ | défis du jour, semaine, mois, saison (3 mois), amis, Elo du morpion et du bingo classés |
 | Historique des confrontations | ✅ | bilan par ami (pseudo) et contre l'ordinateur par niveau, sur l'appareil |
-| Mode classé arbitré par le serveur | ⬜ 🔒 | |
+| Mode classé arbitré par le serveur | ✅ | Durable Object `Ranked` : grille, réponses, chrono et abandon décidés par le serveur ; Devine exclu (mystère visible dans les données) |
 
 ## Phase 7 — Finalisation
 
@@ -128,4 +128,4 @@ Ces étapes demandent ton accord : elles créent une ressource sur ton compte Cl
 | SEO : Open Graph, Twitter Cards, sitemap, robots.txt | ✅ | |
 | Tests end-to-end | ✅ | `npm run e2e` (Playwright, Chrome installé) : 5 parcours, dont une partie en ligne avec rechargements |
 | Mesures Lighthouse avant / après | ✅ | build local, mobile simulé : performance 95, accessibilité 96 → 100, bonnes pratiques 100, SEO 100 (FCP 2,0 s, LCP 2,6 s, TBT 0 ms, CLS 0) |
-| Documentation | 🟡 | README, CHANGELOG, AUDIT, ROADMAP à jour ; guide de contribution ⬜ |
+| Documentation | ✅ | README, CHANGELOG, AUDIT, ROADMAP, CONTRIBUTING |

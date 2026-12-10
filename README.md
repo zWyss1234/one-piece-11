@@ -102,6 +102,10 @@ En local seulement : ouvre `http://localhost:5173/?data=worst` (pseudos très lo
 cd server && npx wrangler deploy
 ```
 
+## Parties classées
+
+Arbitrées par le serveur (`server/src/ranked.ts`, un Durable Object par partie, migration `v3`) : le navigateur n'envoie que ses actions. Le résultat met à jour l'Elo dans l'objet des comptes. Rien à configurer en plus : `npx wrangler deploy` crée la nouvelle classe (offre gratuite).
+
 ## Signalements d'erreurs
 
 Les joueurs signalent une réponse refusée à tort. La liste est sur `#/signalements`, avec le jeton administrateur (secret `ADMIN_TOKEN` du relais, créé par `npx wrangler secret put ADMIN_TOKEN` dans `server/`). Pour corriger : `src/data/fixes.ts`, puis `npm run audit` et `npm run check`.

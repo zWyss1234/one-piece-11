@@ -29,6 +29,8 @@ function Card({ c, value, hidden, reveal }: { c: Character; value: string; hidde
       <Photo character={c} className="hol-photo" />
       <p className="hol-name">{c.name}</p>
       <p className="hol-value" aria-live="polite">{hidden ? '?' : value}</p>
+      {/* Pas seulement la couleur du cadre : un signe lisible aussi. */}
+      {reveal && <span className={`hol-verdict hol-verdict-${reveal}`}>{reveal === 'ok' ? '✓ Bonne réponse' : '✗ Raté'}</span>}
     </div>
   )
 }

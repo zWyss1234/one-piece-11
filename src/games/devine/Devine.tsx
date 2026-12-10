@@ -59,13 +59,15 @@ function GuessSearch({ exclude, onPick }: { exclude: string[]; onPick: (id: stri
 }
 
 const VERDICT_TEXT = { ok: 'identique', near: 'proche', no: 'différent', unknown: 'inconnu' } as const
+/** Signe visible en plus de la couleur (lisible aussi sans distinguer les couleurs). */
+const VERDICT_MARK = { ok: '✓', near: '≈', no: '✗', unknown: '?' } as const
 
 function ClueChip({ clue }: { clue: Clue }) {
   const arrow = clue.arrow === 'up' ? '↑' : clue.arrow === 'down' ? '↓' : ''
   const arrowText = clue.arrow === 'up' ? ', le mystère est au-dessus' : clue.arrow === 'down' ? ', le mystère est en dessous' : ''
   return (
     <div className={`clue clue-${clue.verdict}`} aria-label={`${clue.label} : ${clue.value}, ${VERDICT_TEXT[clue.verdict]}${arrowText}`}>
-      <span className="clue-label">{clue.label}</span>
+      <span className="clue-label"><span className="clue-mark" aria-hidden="true">{VERDICT_MARK[clue.verdict]}</span> {clue.label}</span>
       <span className="clue-value">
         {clue.value}
         {arrow && <span className="clue-arrow" aria-hidden="true"> {arrow}</span>}
@@ -128,8 +130,8 @@ function Reveal({ mystery }: { mystery: Character }) {
 function Legend() {
   return (
     <p className="legend muted">
-      <span className="dot clue-ok" /> identique <span className="dot clue-near" /> proche <span className="dot clue-no" /> différent{' '}
-      <span className="dot clue-unknown" /> inconnu · ↑↓ : le mystère est au-dessus / en dessous
+      <span className="dot clue-ok" /> ✓ identique <span className="dot clue-near" /> ≈ proche <span className="dot clue-no" /> ✗ différent{' '}
+      <span className="dot clue-unknown" /> ? inconnu · ↑↓ : le mystère est au-dessus / en dessous
     </p>
   )
 }

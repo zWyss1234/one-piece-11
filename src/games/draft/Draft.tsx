@@ -87,6 +87,7 @@ export default function Draft({ daily, level, onQuit, onRandom }: { daily: boole
             const best = bestOf(round, state.daily)
             return (
               <li key={i} className={mine === best ? 'ok' : 'wrong'}>
+                <span className="recap-mark" aria-label={mine === best ? 'Meilleur choix' : 'Pas le meilleur choix'}>{mine === best ? '✓' : '✗'}</span>{' '}
                 {round.map((id) => (
                   <span key={id} className={`draft-recap ${id === mine ? 'mine' : ''}`}>
                     {characterById.get(id)?.name} <span className="muted">{formatBerry(bountyOf(id, state.daily)!)}</span>{id === best ? ' 👑' : ''}
