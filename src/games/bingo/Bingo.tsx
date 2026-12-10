@@ -271,12 +271,14 @@ export function BingoSolo({ daily, level, onQuit, onRandom }: { daily: boolean; 
 
 // ─── À deux ───────────────────────────────────────────────────────────────────────────────
 
-export function BingoDuo({ state, mySeats, deadline, onAction, onRematch, onQuit }: {
+export function BingoDuo({ state, mySeats, deadline, onAction, onRematch, onQuit, rematchLabel }: {
   state: BingoState
   mySeats: Seat[]
   deadline: number | null
   onAction: (a: BingoAction) => void
   onRematch: () => void
+  /** Texte du bouton de revanche (partie classée : nouvelle recherche). */
+  rematchLabel?: string
   onQuit: () => void
 }) {
   const local = mySeats.length === 2
@@ -332,7 +334,7 @@ export function BingoDuo({ state, mySeats, deadline, onAction, onRematch, onQuit
 
       <div className="game-actions">
         {myTurn && <button onClick={() => onAction({ kind: 'pass' })}>Passer cette carte</button>}
-        {state.winner && <button className="primary" onClick={onRematch}>Nouveau bingo</button>}
+        {state.winner && <button className="primary" onClick={onRematch}>{rematchLabel ?? 'Nouveau bingo'}</button>}
         <button className="ghost" onClick={onQuit}>Quitter</button>
       </div>
     </section>

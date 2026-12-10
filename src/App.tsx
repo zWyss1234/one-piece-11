@@ -10,6 +10,9 @@ import { Icon } from './components/icons'
 import Home from './pages/Home'
 import Modes from './pages/Modes'
 import Multi, { Chat } from './pages/Multi'
+import { InviteBanner } from './components/MultiExtras'
+import { RANKED_LABEL } from './core/ranked'
+import { useAccount } from './app/account'
 
 // Chargés à la demande : on ne télécharge un mode ou une page que quand on l'ouvre.
 const Morpion = lazy(() => import('./games/morpion/Morpion'))
@@ -65,6 +68,7 @@ export default function App() {
   const setName = (n: string) => updateProfile((p) => ({ ...p, name: n.slice(0, 20) }))
   const myName = name.trim() || 'Pirate'
   const mp = useMultiplayer(myName, level)
+  const account = useAccount()
   const [joinCode] = useState(readJoinCode)
 
   // Lien d'invitation (?join=CODE) : on ouvre directement la page multijoueur.
@@ -75,21 +79,33 @@ export default function App() {
   // Une partie à deux en cours prend tout l'écran.
   const game = mp.game
   if (game && (mp.mode === 'local' || mp.mode === 'ai' || mp.status === 'connected' || mp.status === 'reconnecting')) {
-    const props = { mySeats: mp.mySeats, deadline: mp.deadline, onAction: mp.act, onRematch: mp.rematch, onQuit: mp.quitGame }
+    const rk = mp.isRanked ? mp.ranked : null
+    // Partie classée : pas de revanche, une nouvelle recherche d'adversaire (même jeu).
+    const again = rk && account.token ? () => { const m = rk.mode, t = account.token!; mp.leave(); mp.rankedStart(m, t) } : mp.rematch
+    const props = { mySeats: mp.mySeats, deadline: mp.deadline, onAction: mp.act, onRematch: again, onQuit: mp.quitGame, rematchLabel: rk ? 'Nouvelle partie classée' : undefined }
     const opp = game.names[mp.mySeats[0] === 'X' ? 'O' : 'X']
     const rival = mp.mode === 'online' ? profile.rivals?.[rivalKey('online', opp)] : null
     const loser = game.resigned ? (mp.mode !== 'local' && mp.mySeats.includes(game.resigned) ? 'Tu as' : `${game.names[game.resigned]} a`) : ''
     return (
       <Shell game>
         <div className="duo-bar">
-          {mp.mode === 'online' && mp.room && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || (mp.publicMatch ? 'ton adversaire' : 'ton ami')}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
+          {mp.isRanked && <p className="game-sub">Partie classée{rk ? ` · ${RANKED_LABEL[rk.mode]} · Elo ${rk.rating} contre ${rk.opponentRating}` : ''}</p>}
+          {mp.mode === 'online' && mp.room && !mp.isRanked && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || (mp.publicMatch ? 'ton adversaire' : 'ton ami')}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
           {!game.winner && <ResignButton onResign={mp.resign} who={mp.mode === 'local' ? game.names[game.turn] : null} />}
         </div>
         {mp.status === 'reconnecting' && <p className="duo-alert" role="status">Connexion perdue, reconnexion en cours… La partie reprendra où elle en était.</p>}
         {mp.status === 'connected' && mp.peer === 'away' && (
-          <p className="duo-alert" role="status">{mp.friend || 'Ton ami'} s’est déconnecté. Le chrono est en pause en attendant son retour.</p>
+          <p className="duo-alert" role="status">{mp.isRanked
+            ? `${mp.friend || 'Ton adversaire'} s’est déconnecté. Le chrono continue ; sans retour d’ici une minute, il perd la partie.`
+            : `${mp.friend || 'Ton ami'} s’est déconnecté. Le chrono est en pause en attendant son retour.`}</p>
         )}
         {loser && <p className="duo-alert resigned" role="status">{loser} abandonné la manche.</p>}
+        {rk && game.winner && (
+          <p className="elo-change" role="status">
+            {rk.change === null ? 'Classement Elo en cours de mise à jour…'
+              : `Classement Elo : ${rk.rating + rk.change} (${rk.change >= 0 ? '+' : '−'}${Math.abs(rk.change)})`}
+          </p>
+        )}
         <Suspense fallback={<Loading />}>
           {isBingo(game) ? <BingoDuo state={game} {...props} /> : isDevine(game) ? <DevineDuo state={game} {...props} /> : <Morpion state={game} {...props} />}
         </Suspense>
@@ -154,6 +170,7 @@ export default function App() {
   }
   return (
     <Shell>
+      <InviteBanner mp={mp} onJoin={() => navigate('/multi')} />
       <div className="page-enter" key={route}>
         <Suspense fallback={<Loading />}>{page}</Suspense>
       </div>

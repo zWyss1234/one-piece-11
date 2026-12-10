@@ -16,10 +16,12 @@ interface Props {
   deadline: number | null
   onAction: (action: Action) => void
   onRematch: () => void
+  /** Texte du bouton de revanche (partie classée : nouvelle recherche). */
+  rematchLabel?: string
   onQuit: () => void
 }
 
-export default function Morpion({ state, mySeats, deadline, onAction, onRematch, onQuit }: Props) {
+export default function Morpion({ state, mySeats, deadline, onAction, onRematch, onQuit, rematchLabel }: Props) {
   // La case choisie et la recherche valent pour un tour : elles disparaissent dès que le tour change.
   const [pickState, setPickState] = useState<{ turnId: number; cell: number; query: string } | null>(null)
   const current = pickState && pickState.turnId === state.turnId && !state.winner ? pickState : null
@@ -116,7 +118,7 @@ export default function Morpion({ state, mySeats, deadline, onAction, onRematch,
 
       <div className="game-actions">
         {myTurn && <button onClick={() => onAction({ kind: 'pass' })}>Passer mon tour</button>}
-        {state.winner && <button className="primary" onClick={onRematch}>Nouvelle grille</button>}
+        {state.winner && <button className="primary" onClick={onRematch}>{rematchLabel ?? 'Nouvelle grille'}</button>}
         <button className="ghost" onClick={onQuit}>Quitter</button>
       </div>
 

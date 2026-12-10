@@ -37,6 +37,8 @@ export interface SavedRoom {
   role: Role
   key: string
   at: number
+  /** Partie classée (arbitrée par le serveur) : la place du joueur. */
+  seat?: 'X' | 'O'
 }
 
 function randomKey(): string {
@@ -98,19 +100,29 @@ export class Room {
   private retry = 0
   readonly role: Role
   readonly key: string
+  /** Partie classée : le serveur fait foi, le joueur a cette place. */
+  readonly seat: 'X' | 'O' | null = null
   code: string
   private events: RoomEvents
 
-  private constructor(role: Role, code: string, events: RoomEvents, key = randomKey()) {
+  private constructor(role: Role, code: string, events: RoomEvents, key = randomKey(), seat: 'X' | 'O' | null = null) {
     this.role = role
     this.code = code
     this.events = events
     this.key = key
+    this.seat = seat
+  }
+
+  /** Partie classée : on rejoint l'arbitre du serveur avec la clé reçue de la file d'attente. */
+  static ranked(code: string, seat: 'X' | 'O', key: string, events: RoomEvents): Room {
+    const room = new Room('guest', code, events, key, seat)
+    room.connect()
+    return room
   }
 
   /** Reprend la partie de l'onglet après un rechargement de la page. */
   static resume(saved: SavedRoom, events: RoomEvents): Room {
-    const room = new Room(saved.role, saved.code, events, saved.key)
+    const room = new Room(saved.role, saved.code, events, saved.key, saved.seat ?? null)
     room.joined = true
     room.lostAt = Date.now()
     room.connect()
@@ -142,7 +154,9 @@ export class Room {
   private connect(retries = 3) {
     this.clearTimers()
     this.events.onStatus(this.joined ? 'reconnecting' : 'connecting')
-    const ws = new WebSocket(`${RELAY_URL}/room/${this.code}?role=${this.role}&key=${this.key}`)
+    const ws = new WebSocket(this.seat
+      ? `${RELAY_URL}/ranked/${this.code}?seat=${this.seat}&key=${this.key}`
+      : `${RELAY_URL}/room/${this.code}?role=${this.role}&key=${this.key}`)
     this.ws = ws
     let settled = false
 
@@ -172,7 +186,7 @@ export class Room {
           this.joined = true
           this.retry = 0
           this.lostAt = 0
-          saveRoom({ code: this.code, role: this.role, key: this.key, at: Date.now() })
+          saveRoom({ code: this.code, role: this.role, key: this.key, at: Date.now(), ...(this.seat ? { seat: this.seat } : {}) })
           this.timers.push(window.setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), PING_EVERY))
           // Sans l'autre joueur pour l'instant ; « peer-joined » suit tout de suite s'il est là.
           if (this.role === 'host' && !this.peerHere) this.events.onStatus('waiting')
@@ -203,7 +217,7 @@ export class Room {
             this.connect(retries - 1)
           } else {
             if (this.joined) saveRoom(null, `${this.role}:${this.code}`) // la place n'existe plus (partie oubliée par le serveur)
-            this.fail(this.joined ? 'La partie n’existe plus sur le serveur.' : describeError(data.reason))
+            this.fail(this.joined && data.reason !== 'no-opponent' ? 'La partie n’existe plus sur le serveur.' : describeError(data.reason))
           }
           break
       }
@@ -279,6 +293,10 @@ function describeError(reason: string): string {
       return 'Cette partie est déjà complète (2 joueurs).'
     case 'taken':
       return 'Impossible de créer la partie, réessaie.'
+    case 'denied':
+      return 'Cette partie classée ne t’est pas destinée.'
+    case 'no-opponent':
+      return 'Ton adversaire n’est pas arrivé : la partie classée est annulée, ton classement ne change pas.'
     default:
       return `Erreur de connexion (${reason}).`
   }

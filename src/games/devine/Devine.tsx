@@ -250,12 +250,14 @@ export function DevineSolo({ daily, level, onQuit, onRandom }: { daily: boolean;
 
 // ─── À deux ───────────────────────────────────────────────────────────────────────────────
 
-export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQuit }: {
+export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQuit, rematchLabel }: {
   state: DevineState
   mySeats: Seat[]
   deadline: number | null
   onAction: (a: DevineAction) => void
   onRematch: () => void
+  /** Texte du bouton de revanche (partie classée : nouvelle recherche). */
+  rematchLabel?: string
   onQuit: () => void
 }) {
   const local = mySeats.length === 2
@@ -304,7 +306,7 @@ export function DevineDuo({ state, mySeats, deadline, onAction, onRematch, onQui
 
       <div className="game-actions">
         {myTurn && <button onClick={() => onAction({ kind: 'pass' })}>Passer mon tour</button>}
-        {state.winner && <button className="primary" onClick={onRematch}>Nouveau perso</button>}
+        {state.winner && <button className="primary" onClick={onRematch}>{rematchLabel ?? 'Nouveau perso'}</button>}
         <button className="ghost" onClick={onQuit}>Quitter</button>
       </div>
     </section>

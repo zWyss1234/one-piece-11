@@ -31,3 +31,6 @@ export function formatScore(mode: RankedMode, score: number): string {
     case 'draft': return `${score} %`
   }
 }
+
+/** Jeux à deux des parties classées (arbitrées par le serveur, avec un Elo chacun). */
+export const RANKED_LABEL: Record<'morpion' | 'bingo', string> = { morpion: 'Morpion', bingo: 'Bingo' }

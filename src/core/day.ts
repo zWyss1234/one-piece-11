@@ -41,3 +41,29 @@ export function formatCountdown(ms: number): string {
   const sec = s % 60
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
 }
+
+export type Period = 'week' | 'month' | 'season'
+const SEASON_NAMES = ['hiver', 'printemps', 'été', 'automne'] as const
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+const utc = (y: number, m: number, d: number) => dayKey(Date.UTC(y, m, d))
+
+/**
+ * Période de classement contenant ce jour (UTC) : semaine (lundi → dimanche), mois, ou saison de
+ * 3 mois (hiver = décembre à février, printemps = mars à mai, été = juin à août, automne = septembre à novembre).
+ */
+export function periodRange(kind: Period, day: string): { from: string; to: string; label: string } {
+  const [y, m] = day.split('-').map(Number)
+  if (kind === 'week') {
+    const from = weekKey(Date.parse(`${day}T00:00:00Z`))
+    const to = dayKey(Date.parse(`${from}T00:00:00Z`) + 6 * 86_400_000)
+    return { from, to, label: `Semaine du ${from.split('-').reverse().join('/')}` }
+  }
+  if (kind === 'month') return { from: utc(y, m - 1, 1), to: utc(y, m, 0), label: `${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1)} ${y}` }
+  const winter = m === 12 || m <= 2
+  const startMonth = winter ? 12 : m - (m % 3) // mois (1-12) où commence la saison
+  const startYear = m <= 2 ? y - 1 : y
+  const from = utc(startYear, startMonth - 1, 1)
+  const to = utc(startYear, startMonth + 2, 0)
+  const s = SEASON_NAMES[winter ? 0 : startMonth / 3]
+  return { from, to, label: winter ? `Saison hiver ${startYear}-${startYear + 1}` : `Saison ${s} ${startYear}` }
+}

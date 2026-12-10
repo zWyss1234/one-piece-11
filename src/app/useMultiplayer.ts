@@ -3,42 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Room, normalizeCode, savedRoom, type Message, type Peer, type Status } from '../net/room'
 import { cleanText, parseAction } from '../net/validate'
-import { TURN_SECONDS } from '../games/morpion/engine'
-import { apply, newGame, rematch, type Action, type GridLevel, type MorpionState, type Seat } from '../games/morpion/engine'
-import { applyDevine, newDevine, rematchDevine, type DevineAction, type DevineState } from '../games/devine/engine'
-import { applyBingo, newBingo, rematchBingo, type BingoAction, type BingoState } from '../games/bingo/engine'
+import { TURN_SECONDS, newGame, type GridLevel, type Seat } from '../games/morpion/engine'
+import { applyDuo, isBingo, isDevine, newDuo, rematchDuo, roundOf, type DuoAction, type DuoGame, type DuoState } from '../games/duo'
 import { recordDuo } from './record'
-import { api } from '../net/api'
+import { api, type RankedGame } from '../net/api'
 import { aiAction } from '../games/morpion/ai'
 
-/** resigned : le joueur qui a abandonné la manche. */
-export type DuoState = (MorpionState | DevineState | BingoState) & { resigned?: Seat }
-export type DuoAction = Action | DevineAction | BingoAction | { kind: 'resign' }
-export type DuoGame = 'morpion' | 'conquete' | 'devine' | 'bingo'
-export const isDevine = (s: DuoState): s is DevineState => 'game' in s && s.game === 'devine'
-export const isBingo = (s: DuoState): s is BingoState => 'game' in s && s.game === 'bingo'
-/** Change à chaque nouvelle manche (nouvelle grille, nouveau mystère ou nouveau paquet). */
-export const roundOf = (s: DuoState) => (isDevine(s) ? s.mysteryId : isBingo(s) ? s.deck.join() : s.rows.join())
-
-/** Abandon : l'autre joueur gagne la manche. */
-export function resign(s: DuoState, by: Seat): DuoState {
-  if (s.winner) return s
-  const w: Seat = by === 'X' ? 'O' : 'X'
-  return { ...s, winner: w, score: { ...s.score, [w]: s.score[w] + 1 }, resigned: by } as DuoState
-}
-
-function applyDuo(s: DuoState, a: DuoAction, by: Seat): DuoState {
-  if (a.kind === 'resign') return resign(s, by)
-  if (isDevine(s)) return a.kind === 'play' || a.kind === 'place' ? s : applyDevine(s, a, by)
-  if (isBingo(s)) return a.kind === 'play' || a.kind === 'guess' ? s : applyBingo(s, a, by)
-  return a.kind === 'guess' || a.kind === 'place' ? s : apply(s, a, by)
-}
-const rematchDuo = (s: DuoState): DuoState => (isDevine(s) ? rematchDevine(s) : isBingo(s) ? rematchBingo(s) : rematch(s))
-function newDuo(kind: DuoGame, names: Record<Seat, string>, starter: Seat, level: GridLevel): DuoState {
-  if (kind === 'devine') return newDevine(names, starter, level)
-  if (kind === 'bingo') return newBingo(names, starter, level)
-  return newGame(names, starter, undefined, level, kind === 'conquete')
-}
+export { isBingo, isDevine, resign, roundOf, type DuoAction, type DuoGame, type DuoState } from '../games/duo'
 
 /** Ce que les deux navigateurs s'échangent pendant une partie. L'hôte fait foi. */
 type GamePayload =
@@ -46,6 +17,7 @@ type GamePayload =
   | { kind: 'action'; action: DuoAction }
   | { kind: 'rematch' }
   | { kind: 'end' }
+  | { kind: 'elo'; change: number } // partie classée : variation de l'Elo annoncée par le serveur
 
 export type ChatLine = { name: string; text: string }
 
@@ -87,6 +59,11 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   const peerRef = useRef<Peer>('none')
   const publicRef = useRef(false)
   const setPublic = (v: boolean) => { publicRef.current = v; setPublicMatch(v) }
+  /** Partie classée (arbitrée par le serveur) : jeu, adversaire, Elo avant la partie et variation. */
+  const [ranked, setRanked] = useState<{ mode: RankedGame; opponent: string; rating: number; opponentRating: number; change: number | null } | null>(null)
+  const rankedSearch = useRef<{ stop: boolean; token: string } | null>(null)
+  /** Jeu de la dernière recherche classée (pour « Réessayer » et « Nouvelle partie classée »). */
+  const [lastRanked, setLastRanked] = useState<RankedGame | null>(null)
   // Page rechargée en pleine partie : on reprend la place (et, pour l'hôte, la partie).
   const [resume] = useState(() => {
     const saved = savedRoom()
@@ -111,7 +88,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   }, [])
 
   const isHost = mode === 'local' || mode === 'ai' || room?.role === 'host'
-  const mySeats: Seat[] = mode === 'local' ? ['X', 'O'] : mode === 'ai' ? ['X'] : isHost ? ['X'] : ['O']
+  const mySeats: Seat[] = mode === 'local' ? ['X', 'O'] : mode === 'ai' ? ['X'] : room?.seat ? [room.seat] : isHost ? ['X'] : ['O']
 
   /** L'hôte remplace l'état, relance le chrono si le tour a changé, et l'envoie à son ami. */
   const commit = useCallback((next: DuoState | null, restartClock = false) => {
@@ -178,6 +155,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
         gameRef.current = null
         setGame(null)
       }
+      if (p.kind === 'elo' && typeof p.change === 'number') setRanked((r) => (r ? { ...r, change: p.change } : r))
       return
     }
     // Hôte : l'ami joue toujours les ◯, et ses actions sont vérifiées avant d'être appliquées.
@@ -228,6 +206,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   useEffect(() => {
     // Ouvre la connexion au relais (système externe) ; ses réglages d'état initial sont voulus.
     // eslint-disable-next-line react/set-state-in-effect
+    if (resume?.saved.seat) setPublic(true) // partie classée reprise : pas de chat
     if (resume) connect((ev) => Room.resume(resume.saved, ev))
     // une seule fois, au chargement
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -281,12 +260,64 @@ export function useMultiplayer(myName: string, level: GridLevel) {
     }
   }
 
+  /** Partie classée : le serveur réunit deux comptes qui cherchent le même jeu, puis arbitre la partie. */
+  async function rankedStart(gameMode: RankedGame, token: string) {
+    endSearch()
+    stopRanked()
+    setPublic(true)
+    setSearching(true)
+    setRanked(null)
+    setMode('online')
+    setStatus('connecting')
+    setError('')
+    const me = { stop: false, token }
+    rankedSearch.current = me
+    setLastRanked(gameMode)
+    for (let i = 0; i < 90 && !me.stop; i++) {
+      try {
+        const r = await api.rankedQueue(token, gameMode)
+        if (me.stop) return
+        if ('code' in r) {
+          rankedSearch.current = null
+          setSearching(false)
+          setRanked({ mode: gameMode, opponent: r.opponent, rating: r.rating, opponentRating: r.opponentRating, change: null })
+          connect((ev) => Room.ranked(r.code, r.seat, r.key, ev))
+          return
+        }
+      } catch (e) {
+        rankedSearch.current = null
+        setSearching(false)
+        setStatus('error')
+        setError((e as Error).message)
+        return
+      }
+      await new Promise((res) => setTimeout(res, 2000))
+    }
+    if (me.stop) return
+    rankedSearch.current = null
+    void api.rankedLeave(token).catch(() => {})
+    setSearching(false)
+    setStatus('error')
+    setError('Aucun adversaire classé trouvé pour l’instant. Réessaie plus tard, ou invite un ami à jouer en classé en même temps que toi.')
+  }
+
+  function stopRanked() {
+    const r = rankedSearch.current
+    if (!r) return
+    r.stop = true
+    rankedSearch.current = null
+    void api.rankedLeave(r.token).catch(() => {})
+  }
+
   function leave() {
     endSearch()
+    stopRanked()
+    setRanked(null)
     setPublic(false)
     const r = roomRef.current
     if (r?.role === 'host') saveDuo(r.code, null)
     r?.leave()
+    setLastRanked(null)
     roomRef.current = null
     gameRef.current = null
     setRoom(null)
@@ -300,10 +331,15 @@ export function useMultiplayer(myName: string, level: GridLevel) {
   }
 
   return {
-    mode, room, status, error, friend, peer, chat, game, deadline, isHost, mySeats, publicMatch, searching,
-    host: () => { setPublic(false); connect((ev) => Room.host(ev)) },
-    join: (code: string) => { setPublic(false); connect((ev) => Room.join(code, ev)) },
-    quick: () => void quick(),
+    mode, room, status, error, friend, peer, chat, game, deadline, isHost, mySeats, publicMatch, searching, ranked,
+    isRanked: !!room?.seat, lastRanked,
+    host: () => { setPublic(false); setLastRanked(null); connect((ev) => Room.host(ev)) },
+    /** stranger : salon public (joueur inconnu), sans chat. */
+    join: (code: string, stranger = false) => { setPublic(stranger); connect((ev) => Room.join(code, ev)) },
+    /** L'hôte affiche sa partie dans les salons publics : le chat est alors coupé. */
+    goPublic: () => setPublic(true),
+    rankedStart: (gameMode: RankedGame, token: string) => void rankedStart(gameMode, token),
+    quick: () => { setLastRanked(null); void quick() },
     startOnline(kind: DuoGame) {
       const starter = Math.random() < 0.5 ? 'X' : 'O'
       commit(newDuo(kind, { X: myName, O: friend || 'Ton ami' }, starter, level))
@@ -331,6 +367,7 @@ export function useMultiplayer(myName: string, level: GridLevel) {
       else room?.send({ type: 'game', payload: { kind: 'action', action: { kind: 'resign' } } satisfies GamePayload })
     },
     rematch() {
+      if (room?.seat) return // pas de revanche en classé : une nouvelle recherche
       if (isHost) {
         if (gameRef.current) commit(rematchDuo(gameRef.current))
       } else room?.send({ type: 'game', payload: { kind: 'rematch' } satisfies GamePayload })

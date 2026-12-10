@@ -9,6 +9,9 @@ import { useProfile } from '../app/useProfile'
 import type { Rival } from '../core/profile'
 import PageHero from '../components/PageHero'
 import QrCode from '../components/QrCode'
+import { HostTools, PublicLobbies, RankedSection } from '../components/MultiExtras'
+import { RANKED_LABEL } from '../core/ranked'
+import { useAccount } from '../app/account'
 
 const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`
 /** « 3 victoires · 1 défaite · 1 nul » */
@@ -77,6 +80,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
   const [name2, setName2] = useState(() => localStorage.getItem('op11-name2') ?? '')
   const [conquest, setConquest] = useState(false)
   const [copied, setCopied] = useState(false)
+  const account = useAccount()
   const room = mp.room
   const inviteLink = room ? `${location.origin}${location.pathname}?join=${room.code}` : ''
 
@@ -100,16 +104,34 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
   }
 
   if (mp.mode === 'online' && mp.publicMatch && !room) {
+    const rankedMode = mp.lastRanked
     return (
       <>
-        <h1 className="page-title">Partie rapide</h1>
+        <h1 className="page-title">{rankedMode ? `Partie classée · ${RANKED_LABEL[rankedMode]}` : 'Partie rapide'}</h1>
         <section className="card">
-          <p className="status" role="status">{mp.error ? '' : 'Recherche d’un adversaire…'}</p>
+          <p className="status" role="status">{mp.error ? '' : rankedMode ? 'Recherche d’un adversaire classé… Garde cette page ouverte.' : 'Recherche d’un adversaire…'}</p>
           {mp.error && <p className="error" role="alert">{mp.error}</p>}
           <div className="row-actions">
-            {mp.error && <button className="primary" onClick={mp.quick}>Réessayer</button>}
+            {mp.error && <button className="primary" onClick={() => (rankedMode && account.token ? mp.rankedStart(rankedMode, account.token) : mp.quick())}>Réessayer</button>}
             <button className="ghost" onClick={mp.leave}>Annuler</button>
           </div>
+        </section>
+      </>
+    )
+  }
+
+  if (mp.mode === 'online' && room && mp.isRanked) {
+    const r = mp.ranked
+    return (
+      <>
+        <h1 className="page-title">Partie classée{r ? ` · ${RANKED_LABEL[r.mode]}` : ''}</h1>
+        <section className="card">
+          {r && <p>Contre <strong>{r.opponent}</strong> (Elo {r.opponentRating}) · toi : {r.rating}</p>}
+          <p className={`status status-${mp.status}`} role="status">
+            {mp.status === 'error' ? '' : mp.status === 'connected' ? 'Adversaire connecté, la partie commence…' : 'En attente de ton adversaire… La partie est annulée s’il n’arrive pas dans la minute.'}
+          </p>
+          {mp.error && <p className="error" role="alert">{mp.error}</p>}
+          <div className="row-actions"><button className="ghost" onClick={mp.leave}>{mp.status === 'error' ? 'Retour' : 'Quitter'}</button></div>
         </section>
       </>
     )
@@ -119,7 +141,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
     const waitingText = mp.publicMatch ? 'Recherche d’un adversaire… Garde cette page ouverte.' : STATUS_TEXT[mp.status]
     return (
       <>
-        <h1 className="page-title">{mp.publicMatch ? 'Partie rapide' : 'Partie en ligne'}</h1>
+        <h1 className="page-title">{mp.publicMatch ? 'Partie publique' : 'Partie en ligne'}</h1>
         <section className="card">
           <div className="lobby-head">
             <div>
@@ -141,6 +163,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
               </div>
             </div>
           )}
+          {room.role === 'host' && mp.status === 'waiting' && <HostTools mp={mp} name={name.trim() || 'Pirate'} />}
           <p className={`status status-${mp.status}`} role="status">
             {mp.status === 'connected' && mp.peer === 'away' ? `${mp.friend || 'Ton ami'} s’est déconnecté. Il peut revenir avec le même lien.`
               : mp.status === 'connected' && mp.friend ? mp.publicMatch ? `Adversaire trouvé : ${mp.friend} !` : `Connecté avec ${mp.friend} !`
@@ -166,7 +189,7 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
             </div>
           )}
           {mp.status === 'connected' && !mp.publicMatch && <Chat chat={mp.chat} onSend={mp.sendChat} />}
-          {mp.status === 'connected' && mp.publicMatch && <p className="muted small">Partie rapide contre un joueur inconnu : pas de chat, seul ton pseudo de jeu est visible.</p>}
+          {mp.status === 'connected' && mp.publicMatch && <p className="muted small">Partie contre un joueur inconnu : pas de chat, seul ton pseudo de jeu est visible.</p>}
         </section>
       </>
     )
@@ -203,6 +226,9 @@ export default function Multi({ mp, name, setName, level, setLevel, initialCode 
           </div>
         </div>
       </section>
+
+      <RankedSection mp={mp} />
+      <PublicLobbies mp={mp} />
 
       <Section title="Contre l’ordinateur">
         <div className="card">

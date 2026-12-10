@@ -10,6 +10,9 @@ import { verifyDaily } from '../../src/core/verify'
 import { isRankedMode, RANKED_MODES } from '../../src/core/ranked'
 import { characterById } from '../../src/data/characters'
 import { ALL_TAGS } from '../../src/core/criteria'
+import { periodRange, type Period } from '../../src/core/day'
+import type { Env } from './index'
+import { RANKED_GAMES, type RankedGame } from './ranked'
 import { addDays, cleanName, DAY_RE, hashPassword, mondayOf, nameKey, newToken, passwordOk, randomHex, sameHex, sha256, TOKEN_RE } from './auth'
 
 const SESSION_DAYS = 90
@@ -26,6 +29,14 @@ const FRIEND_REQUESTS_PER_HOUR = 30
 const MATCH_WAIT_MS = 15_000 // une demande de partie rapide expire sans signe de vie de l'hôte
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const TICKET_RE = /^[a-f0-9]{32}$/
+const ROOM_CODE_RE = /^[A-Z0-9]{4,8}$/
+const INVITE_TTL = 10 * 60 * 1000 // une invitation à jouer expire au bout de 10 min
+const INVITES_PER_HOUR = 60
+const LOBBY_TTL = 25_000 // un salon public disparaît sans signe de vie de l'hôte
+const LOBBIES_PER_HOUR = 30
+const RANKED_WAIT_MS = 8_000 // file d'attente classée : il faut redemander toutes les 2 s
+const ELO_START = 1000
+const ELO_K = 32
 
 type Json = Record<string, unknown>
 class HttpError extends Error {
@@ -34,11 +45,11 @@ class HttpError extends Error {
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
 
-export class Accounts extends DurableObject {
+export class Accounts extends DurableObject<Env> {
   private hits = new Map<string, { n: number; reset: number }>()
 
-  constructor(ctx: DurableObjectState, env: unknown) {
-    super(ctx, env as never)
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
     ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,6 +78,20 @@ export class Accounts extends DurableObject {
       CREATE TABLE IF NOT EXISTS friends (a INTEGER NOT NULL, b INTEGER NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE INDEX IF NOT EXISTS friends_b ON friends(b);
       CREATE TABLE IF NOT EXISTS match_wait (ticket TEXT PRIMARY KEY, code TEXT NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS invites (a INTEGER NOT NULL, b INTEGER NOT NULL, code TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (a, b));
+      CREATE INDEX IF NOT EXISTS invites_b ON invites(b);
+      CREATE TABLE IF NOT EXISTS lobbies (code TEXT PRIMARY KEY, name TEXT NOT NULL, ip TEXT NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS ranked_wait (user_id INTEGER PRIMARY KEY, mode TEXT NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS ranked_games (
+        code TEXT PRIMARY KEY, mode TEXT NOT NULL, x INTEGER NOT NULL, o INTEGER NOT NULL, kx TEXT, x_got INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL, winner TEXT, at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS ranked_games_x ON ranked_games(x, status);
+      CREATE TABLE IF NOT EXISTS elo (
+        user_id INTEGER NOT NULL, mode TEXT NOT NULL, rating INTEGER NOT NULL, games INTEGER NOT NULL,
+        wins INTEGER NOT NULL, losses INTEGER NOT NULL, draws INTEGER NOT NULL, PRIMARY KEY (user_id, mode)
+      );
+      CREATE INDEX IF NOT EXISTS elo_board ON elo(mode, rating DESC);
     `)
   }
 
@@ -90,6 +115,17 @@ export class Accounts extends DurableObject {
     if (m === 'POST' && path === '/login') return this.login(await body(request))
     if (m === 'GET' && path === '/leaderboard') return this.board(url.searchParams, await this.user(request, false))
     if (m === 'GET' && path === '/leaderboard/week') return this.week(url.searchParams, await this.user(request, false))
+    if (m === 'GET' && path === '/leaderboard/period') return this.period(url.searchParams, await this.user(request, false))
+    if (m === 'GET' && path === '/elo') return this.eloBoard(url.searchParams, await this.user(request, false))
+    if (m === 'GET' && path === '/lobbies') return this.lobbies()
+    if (m === 'POST' && path === '/lobbies') return this.lobbyOpen(await body(request), ip)
+    if (m === 'DELETE' && path === '/lobbies') return this.lobbyClose(await body(request), ip)
+    // Appels internes (objet des parties classées) : le Worker retire cet en-tête des requêtes venues de l'extérieur.
+    if (path.startsWith('/internal/')) {
+      if (request.headers.get('X-Op11-Internal') !== 'ok') throw new HttpError(404, 'Introuvable.')
+      if (m === 'POST' && path === '/internal/ranked/result') return this.rankedResult(await body(request))
+      throw new HttpError(404, 'Introuvable.')
+    }
     if (m === 'POST' && path === '/reports') return this.report(await body(request), ip)
     if (m === 'GET' && path === '/grille/stats') return this.grilleStats(url.searchParams, await this.user(request, false))
     if (m === 'POST' && path === '/match') return this.match(await body(request))
@@ -120,6 +156,12 @@ export class Accounts extends DurableObject {
     if (m === 'GET' && path === '/friends') return this.friendsList(user)
     if (m === 'POST' && path === '/friends') return this.friendAdd(user, await body(request))
     if (m === 'DELETE' && path === '/friends') return this.friendRemove(user, await body(request))
+    if (m === 'GET' && path === '/invites') return this.invitesList(user)
+    if (m === 'POST' && path === '/invites') return this.inviteSend(user, await body(request))
+    if (m === 'DELETE' && path === '/invites') return this.inviteDrop(user, await body(request))
+    if (m === 'POST' && path === '/ranked/queue') return this.rankedQueue(user, await body(request))
+    if (m === 'DELETE' && path === '/ranked/queue') return this.rankedLeave(user)
+    if (m === 'GET' && path === '/ranked/me') return this.rankedMe(user)
     throw new HttpError(404, 'Introuvable.')
   }
 
@@ -163,6 +205,10 @@ export class Accounts extends DurableObject {
     }
     this.sql('DELETE FROM scores WHERE user_id = ?', user.id)
     this.sql('DELETE FROM friends WHERE a = ? OR b = ?', user.id, user.id)
+    this.sql('DELETE FROM invites WHERE a = ? OR b = ?', user.id, user.id)
+    this.sql('DELETE FROM elo WHERE user_id = ?', user.id)
+    this.sql('DELETE FROM ranked_wait WHERE user_id = ?', user.id)
+    this.sql('DELETE FROM ranked_games WHERE x = ? OR o = ?', user.id, user.id)
     this.sql('DELETE FROM sessions WHERE user_id = ?', user.id)
     this.sql('DELETE FROM users WHERE id = ?', user.id)
     return json({ ok: true })
@@ -260,8 +306,20 @@ export class Accounts extends DurableObject {
 
   private week(q: URLSearchParams, user: User | null) {
     const start = mondayOf(q.get('week') && DAY_RE.test(q.get('week')!) ? q.get('week')! : dayKey())
-    const end = addDays(start, 6)
-    if (q.get('scope') === 'friends') {
+    return this.periodBoard(start, addDays(start, 6), q.get('scope') === 'friends', user, { week: start })
+  }
+
+  /** Classement du mois ou de la saison (3 mois) : somme des points des défis du jour. */
+  private period(q: URLSearchParams, user: User | null) {
+    const kind = (['week', 'month', 'season'] as const).find((k) => k === q.get('kind')) as Period | undefined
+    const day = q.get('day') ?? dayKey()
+    if (!kind || !DAY_RE.test(day)) throw new HttpError(400, 'Requête invalide.')
+    const r = periodRange(kind, day)
+    return this.periodBoard(r.from, r.to, q.get('scope') === 'friends', user, { week: r.from, kind, from: r.from, to: r.to, label: r.label })
+  }
+
+  private periodBoard(start: string, end: string, friends: boolean, user: User | null, extra: Json) {
+    if (friends) {
       if (!user) throw new HttpError(401, 'Connecte-toi pour voir le classement de tes amis.')
       const ids = [user.id, ...this.friendIds(user.id)]
       const rows = this.all<{ name: string; points: number; games: number; user_id: number }>(
@@ -269,7 +327,7 @@ export class Accounts extends DurableObject {
          WHERE s.day BETWEEN ? AND ? AND s.user_id IN (${ids.map(() => '?').join(',')}) GROUP BY s.user_id ORDER BY points DESC, MIN(s.at) ASC`, start, end, ...ids)
       const at = rows.findIndex((r) => r.user_id === user.id)
       return json({
-        week: start, total: rows.length, modes: RANKED_MODES.length, scope: 'friends',
+        ...extra, total: rows.length, modes: RANKED_MODES.length, scope: 'friends',
         entries: rows.map((r, i) => ({ position: i + 1, name: r.name, points: r.points, games: r.games, me: r.user_id === user.id })),
         me: at >= 0 ? { position: at + 1, points: rows[at].points } : null,
       })
@@ -288,9 +346,164 @@ export class Accounts extends DurableObject {
       }
     }
     return json({
-      week: start, total, modes: RANKED_MODES.length,
+      ...extra, total, modes: RANKED_MODES.length,
       entries: rows.map((r, i) => ({ position: i + 1, name: r.name, points: r.points, games: r.games, me: r.user_id === user?.id })),
       me,
+    })
+  }
+
+  // ─── Invitations à jouer (entre amis) ────────────────────────────────────────────────────
+
+  /** L'hôte d'une partie invite un ami : celui-ci voit l'invitation et rejoint la partie par son code. */
+  private inviteSend(user: User, b: Json) {
+    const name = cleanName(b.name)
+    const code = typeof b.code === 'string' ? b.code.toUpperCase() : ''
+    if (!name || !ROOM_CODE_RE.test(code)) throw new HttpError(400, 'Invitation invalide.')
+    const other = this.one<{ id: number; name: string }>('SELECT id, name FROM users WHERE name_key = ?', nameKey(name))
+    if (!other || !this.friendIds(user.id).includes(other.id)) throw new HttpError(403, 'Tu ne peux inviter que tes amis.')
+    this.throttle(`invite:${user.id}`, INVITES_PER_HOUR, 60 * 60 * 1000, 'Trop d’invitations envoyées, réessaie plus tard.')
+    this.count(`invite:${user.id}`, 60 * 60 * 1000)
+    this.sql('INSERT OR REPLACE INTO invites (a, b, code, at) VALUES (?, ?, ?, ?)', user.id, other.id, code, Date.now())
+    return json({ ok: true, name: other.name }, 201)
+  }
+
+  private invitesList(user: User) {
+    const now = Date.now()
+    this.sql('DELETE FROM invites WHERE at < ?', now - INVITE_TTL)
+    const rows = this.all<{ name: string; code: string; at: number }>(
+      `SELECT u.name, i.code, i.at FROM invites i JOIN users u ON u.id = i.a WHERE i.b = ? ORDER BY i.at DESC`, user.id)
+    // Seulement les amis actuels (une amitié retirée annule l'invitation).
+    const friends = new Set(this.friendIds(user.id))
+    const ids = this.all<{ a: number; code: string }>('SELECT a, code FROM invites WHERE b = ?', user.id)
+    const ok = new Set(ids.filter((r) => friends.has(r.a)).map((r) => r.code))
+    return json({ invites: rows.filter((r) => ok.has(r.code)) })
+  }
+
+  /** Invitation refusée (ou rejointe) : elle disparaît. */
+  private inviteDrop(user: User, b: Json) {
+    const name = cleanName(b.name)
+    const other = name ? this.one<{ id: number }>('SELECT id FROM users WHERE name_key = ?', nameKey(name)) : null
+    if (other) this.sql('DELETE FROM invites WHERE a = ? AND b = ?', other.id, user.id)
+    return json({ ok: true })
+  }
+
+  // ─── Salons publics ──────────────────────────────────────────────────────────────────────
+  // L'hôte d'une partie en attente peut l'afficher dans la liste publique. Seuls le code et le
+  // pseudo de jeu choisi sur la page sont visibles ; le salon disparaît dès que l'hôte ne confirme plus.
+
+  private lobbies() {
+    this.sql('DELETE FROM lobbies WHERE at < ?', Date.now() - LOBBY_TTL)
+    return json({ lobbies: this.all<{ code: string; name: string; at: number }>('SELECT code, name, at FROM lobbies ORDER BY at DESC LIMIT 30') })
+  }
+
+  private lobbyOpen(b: Json, ip: string) {
+    const code = typeof b.code === 'string' ? b.code.toUpperCase() : ''
+    const name = cleanName(b.name) ?? 'Pirate'
+    if (!ROOM_CODE_RE.test(code)) throw new HttpError(400, 'Code invalide.')
+    const known = this.one<{ ip: string }>('SELECT ip FROM lobbies WHERE code = ?', code)
+    if (known && known.ip !== ip) throw new HttpError(409, 'Ce salon appartient à un autre joueur.')
+    if (!known) {
+      this.throttle(`lobby:${ip}`, LOBBIES_PER_HOUR, 60 * 60 * 1000, 'Trop de salons ouverts, réessaie plus tard.')
+      this.count(`lobby:${ip}`, 60 * 60 * 1000)
+    }
+    this.sql('INSERT OR REPLACE INTO lobbies (code, name, ip, at) VALUES (?, ?, ?, ?)', code, name, ip, Date.now())
+    return json({ ok: true })
+  }
+
+  private lobbyClose(b: Json, ip: string) {
+    const code = typeof b.code === 'string' ? b.code.toUpperCase() : ''
+    this.sql('DELETE FROM lobbies WHERE code = ? AND ip = ?', code, ip)
+    return json({ ok: true })
+  }
+
+  // ─── Parties classées (arbitrées par le serveur) et Elo ──────────────────────────────────
+  // Deux comptes qui cherchent le même jeu sont réunis. La partie se joue dans l'objet « Ranked »,
+  // qui applique lui-même les règles ; il annonce le résultat ici, et l'Elo des deux joueurs change.
+
+  private rating(userId: number, mode: string): number {
+    return this.one<{ rating: number }>('SELECT rating FROM elo WHERE user_id = ? AND mode = ?', userId, mode)?.rating ?? ELO_START
+  }
+
+  private async rankedQueue(user: User, b: Json) {
+    const mode = RANKED_GAMES.find((g) => g === b.mode) as RankedGame | undefined
+    if (!mode) throw new HttpError(400, 'Jeu classé inconnu.')
+    const now = Date.now()
+    // Un adversaire nous a déjà trouvé pendant qu'on attendait.
+    const found = this.one<{ code: string; kx: string; o: number }>(
+      "SELECT code, kx, o FROM ranked_games WHERE x = ? AND mode = ? AND status = 'live' AND x_got = 0 AND at > ?", user.id, mode, now - 60_000)
+    if (found) {
+      this.sql('UPDATE ranked_games SET x_got = 1, kx = NULL WHERE code = ?', found.code)
+      this.sql('DELETE FROM ranked_wait WHERE user_id = ?', user.id)
+      const opp = this.one<{ name: string }>('SELECT name FROM users WHERE id = ?', found.o)
+      return json({ code: found.code, seat: 'X', key: found.kx, opponent: opp?.name ?? '?', rating: this.rating(user.id, mode), opponentRating: this.rating(found.o, mode) })
+    }
+    this.sql('DELETE FROM ranked_wait WHERE at < ?', now - RANKED_WAIT_MS)
+    const other = this.one<{ user_id: number; name: string }>(
+      'SELECT w.user_id, u.name FROM ranked_wait w JOIN users u ON u.id = w.user_id WHERE w.mode = ? AND w.user_id != ? ORDER BY w.at ASC LIMIT 1', mode, user.id)
+    if (!other) {
+      this.sql('INSERT OR REPLACE INTO ranked_wait (user_id, mode, at) VALUES (?, ?, ?)', user.id, mode, now)
+      return json({ waiting: true, rating: this.rating(user.id, mode) })
+    }
+    this.sql('DELETE FROM ranked_wait WHERE user_id IN (?, ?)', other.user_id, user.id)
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => CODE_CHARS[x % CODE_CHARS.length]).join('')
+    const kx = randomHex(16)
+    const ko = randomHex(16)
+    // L'objet de la partie garde les empreintes des clés : seul chaque joueur connaît la sienne.
+    const init = await this.env.RANKED.get(this.env.RANKED.idFromName(code)).fetch('https://ranked/init', {
+      method: 'POST',
+      headers: { 'X-Op11-Internal': 'ok', 'content-type': 'application/json' },
+      body: JSON.stringify({ code, mode, names: { X: other.name, O: user.name }, keys: { X: await sha256(kx), O: await sha256(ko) } }),
+    })
+    if (!init.ok) throw new HttpError(500, 'Impossible de créer la partie classée.')
+    this.sql("INSERT INTO ranked_games (code, mode, x, o, kx, status, at) VALUES (?, ?, ?, ?, ?, 'live', ?)", code, mode, other.user_id, user.id, kx, now)
+    return json({ code, seat: 'O', key: ko, opponent: other.name, rating: this.rating(user.id, mode), opponentRating: this.rating(other.user_id, mode) })
+  }
+
+  private rankedLeave(user: User) {
+    this.sql('DELETE FROM ranked_wait WHERE user_id = ?', user.id)
+    return json({ ok: true })
+  }
+
+  private rankedMe(user: User) {
+    const rows = this.all<{ mode: string; rating: number; games: number; wins: number; losses: number; draws: number }>(
+      'SELECT mode, rating, games, wins, losses, draws FROM elo WHERE user_id = ?', user.id)
+    return json({ ratings: Object.fromEntries(RANKED_GAMES.map((g) => [g, rows.find((r) => r.mode === g) ?? { mode: g, rating: ELO_START, games: 0, wins: 0, losses: 0, draws: 0 }])) })
+  }
+
+  /** Résultat annoncé par l'objet de la partie (jamais par un joueur). void : partie jamais commencée. */
+  private rankedResult(b: Json) {
+    const code = typeof b.code === 'string' ? b.code : ''
+    const winner = b.winner === 'X' || b.winner === 'O' || b.winner === 'draw' || b.winner === 'void' ? b.winner : null
+    const g = this.one<{ mode: string; x: number; o: number; status: string }>('SELECT mode, x, o, status FROM ranked_games WHERE code = ?', code)
+    if (!g || !winner || g.status !== 'live') return json({ ok: false })
+    this.sql("UPDATE ranked_games SET status = 'done', winner = ?, kx = NULL WHERE code = ?", winner, code)
+    if (winner === 'void') return json({ ok: true })
+    const rx = this.rating(g.x, g.mode)
+    const ro = this.rating(g.o, g.mode)
+    const sx = winner === 'X' ? 1 : winner === 'draw' ? 0.5 : 0
+    const ex = 1 / (1 + 10 ** ((ro - rx) / 400))
+    const dx = Math.round(ELO_K * (sx - ex))
+    const save = (id: number, r: number, d: number, s: number) => this.sql(
+      `INSERT INTO elo (user_id, mode, rating, games, wins, losses, draws) VALUES (?, ?, ?, 1, ?, ?, ?)
+       ON CONFLICT(user_id, mode) DO UPDATE SET rating = ?, games = games + 1, wins = wins + ?, losses = losses + ?, draws = draws + ?`,
+      id, g.mode, r + d, +(s === 1), +(s === 0), +(s === 0.5), r + d, +(s === 1), +(s === 0), +(s === 0.5))
+    save(g.x, rx, dx, sx)
+    save(g.o, ro, -dx, 1 - sx)
+    return json({ ok: true, change: { X: dx, O: -dx } })
+  }
+
+  private eloBoard(q: URLSearchParams, user: User | null) {
+    const mode = RANKED_GAMES.find((g) => g === q.get('mode'))
+    if (!mode) throw new HttpError(400, 'Requête invalide.')
+    const rows = this.all<{ name: string; rating: number; games: number; wins: number; user_id: number }>(
+      'SELECT u.name, e.rating, e.games, e.wins, e.user_id FROM elo e JOIN users u ON u.id = e.user_id WHERE e.mode = ? ORDER BY e.rating DESC, e.games DESC LIMIT ?', mode, TOP)
+    const total = this.one<{ n: number }>('SELECT COUNT(*) AS n FROM elo WHERE mode = ?', mode)!.n
+    const mine = user ? this.one<{ rating: number; games: number }>('SELECT rating, games FROM elo WHERE user_id = ? AND mode = ?', user.id, mode) : null
+    const position = mine ? this.one<{ n: number }>('SELECT COUNT(*) AS n FROM elo WHERE mode = ? AND rating > ?', mode, mine.rating)!.n + 1 : null
+    return json({
+      mode, total,
+      entries: rows.map((r, i) => ({ position: i + 1, name: r.name, rating: r.rating, games: r.games, wins: r.wins, me: r.user_id === user?.id })),
+      me: mine ? { position, rating: mine.rating, games: mine.games } : null,
     })
   }
 

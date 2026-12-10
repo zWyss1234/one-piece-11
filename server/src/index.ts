@@ -12,12 +12,14 @@
 import { DurableObject } from 'cloudflare:workers'
 import { admit, KEY_RE, MAX_MESSAGE, newBucket, originAllowed, sanitize, take, type Bucket } from './validate'
 import { Accounts } from './accounts'
+import { Ranked } from './ranked'
 
-export { Accounts }
+export { Accounts, Ranked }
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>
   ACCOUNTS: DurableObjectNamespace<Accounts>
+  RANKED: DurableObjectNamespace<Ranked>
   /** Sites autorisés en plus du site GitHub Pages, séparés par des virgules (ex. futur nom de domaine). */
   ALLOWED_ORIGINS?: string
   /** Jeton de l'administrateur (secret Cloudflare, jamais dans le site) : liste des signalements. */
@@ -34,6 +36,13 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/api/')) return api(request, env)
+    // Partie classée : arbitrée par le serveur (server/src/ranked.ts).
+    const ranked = url.pathname.match(/^\/ranked\/([A-Z0-9]{8})$/)
+    if (ranked) {
+      if (!originAllowed(request.headers.get('Origin'), env.ALLOWED_ORIGINS)) return new Response('Origine refusée', { status: 403 })
+      if (request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket attendu', { status: 426 })
+      return env.RANKED.get(env.RANKED.idFromName(ranked[1])).fetch(request)
+    }
     const match = url.pathname.match(/^\/room\/([^/]+)$/)
     if (!match) return new Response('One Piece 11 – relais', { status: 200 })
 
@@ -59,6 +68,8 @@ async function api(request: Request, env: Env): Promise<Response> {
   // En-tête interne : jamais accepté tel quel depuis l'extérieur.
   const forward = new Request(request)
   forward.headers.delete('X-Op11-Admin')
+  forward.headers.delete('X-Op11-Internal')
+  if (path.startsWith('/api/internal/')) return new Response('Introuvable', { status: 404 })
   if (path.startsWith('/api/admin/')) {
     const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1] ?? ''
     if (request.method === 'OPTIONS') return adminCors(request, env, new Response(null, { status: 204 }))

@@ -1,30 +1,35 @@
 import { useEffect, useState } from 'react'
-import { api, type Board, type Scope, type WeekBoard } from '../net/api'
-import { formatScore, RANKED_MODES, type RankedMode } from '../core/ranked'
+import { api, type Board, type EloBoard, type RankedGame, type Scope, type WeekBoard } from '../net/api'
+import { formatScore, RANKED_LABEL, RANKED_MODES, type RankedMode } from '../core/ranked'
 import { MODE_NAMES } from '../core/profile'
-import { dayKey, previousDay, weekKey } from '../core/day'
+import { dayKey, previousDay } from '../core/day'
 import { useAccount } from '../app/account'
 
 const ordinal = (n: number) => (n === 1 ? '1er' : `${n}e`)
 
-/** Classements en ligne : défis du jour (par mode) et semaine. Seuls des scores vérifiés par le serveur. */
+type Tab = 'day' | 'week' | 'month' | 'season' | 'elo'
+
+/** Classements en ligne : défis du jour (par mode), semaine, mois, saison, et Elo des parties classées. Seuls des résultats vérifiés par le serveur. */
 export default function OnlineBoards() {
   const a = useAccount()
-  const [tab, setTab] = useState<'day' | 'week'>('day')
+  const [tab, setTab] = useState<Tab>('day')
+  const [game, setGame] = useState<RankedGame>('morpion')
   const [mode, setMode] = useState<RankedMode>('grille')
   const [yesterday, setYesterday] = useState(false)
   const [picked, setScope] = useState<Scope>('all')
   const scope: Scope = a.token ? picked : 'all'
-  const [data, setData] = useState<{ key: string; board?: Board; week?: WeekBoard; error?: string } | null>(null)
+  const [data, setData] = useState<{ key: string; board?: Board; week?: WeekBoard; elo?: EloBoard; error?: string } | null>(null)
   const day = yesterday ? previousDay(dayKey()) : dayKey()
-  const key = tab === 'day' ? `${mode}:${day}:${a.token}:${scope}` : `week:${a.token}:${scope}`
+  const key = tab === 'day' ? `${mode}:${day}:${a.token}:${scope}` : tab === 'elo' ? `elo:${game}:${a.token}` : `${tab}:${a.token}:${scope}`
 
   useEffect(() => {
     let live = true
-    const req = tab === 'day' ? api.board(mode, day, a.token, scope).then((board) => ({ key, board })) : api.week(weekKey(), a.token, scope).then((week) => ({ key, week }))
+    const req = tab === 'day' ? api.board(mode, day, a.token, scope).then((board) => ({ key, board }))
+      : tab === 'elo' ? api.elo(game, a.token).then((elo) => ({ key, elo }))
+      : api.period(tab, dayKey(), a.token, scope).then((week) => ({ key, week }))
     req.catch((e: Error) => ({ key, error: e.message })).then((r) => live && setData(r))
     return () => { live = false }
-  }, [key, tab, mode, day, a.token, scope])
+  }, [key, tab, mode, day, game, a.token, scope])
 
   const loading = data?.key !== key
   return (
@@ -36,8 +41,16 @@ export default function OnlineBoards() {
         <div className="segmented" role="group" aria-label="Classement">
           <button aria-pressed={tab === 'day'} onClick={() => setTab('day')}>Défis du jour</button>
           <button aria-pressed={tab === 'week'} onClick={() => setTab('week')}>Semaine</button>
+          <button aria-pressed={tab === 'month'} onClick={() => setTab('month')}>Mois</button>
+          <button aria-pressed={tab === 'season'} onClick={() => setTab('season')}>Saison</button>
+          <button aria-pressed={tab === 'elo'} onClick={() => setTab('elo')}>Elo</button>
         </div>
-        {a.token && (
+        {tab === 'elo' && (
+          <div className="segmented" role="group" aria-label="Jeu classé">
+            {(['morpion', 'bingo'] as RankedGame[]).map((g) => <button key={g} aria-pressed={game === g} onClick={() => setGame(g)}>{RANKED_LABEL[g]}</button>)}
+          </div>
+        )}
+        {a.token && tab !== 'elo' && (
           <div className="segmented" role="group" aria-label="Joueurs">
             <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>Tous</button>
             <button aria-pressed={scope === 'friends'} onClick={() => setScope('friends')}>Amis</button>
@@ -58,7 +71,8 @@ export default function OnlineBoards() {
       {loading ? <p className="muted" role="status">Chargement…</p>
         : data?.error ? <p className="error" role="alert">{data.error}</p>
         : data?.board ? <DayTable b={data.board} friends={scope === 'friends'} />
-        : data?.week ? <WeekTable w={data.week} friends={scope === 'friends'} /> : null}
+        : data?.week ? <WeekTable w={data.week} friends={scope === 'friends'} />
+        : data?.elo ? <EloTable b={data.elo} /> : null}
     </div>
   )
 }
@@ -85,10 +99,11 @@ function DayTable({ b, friends }: { b: Board; friends: boolean }) {
 }
 
 function WeekTable({ w, friends }: { w: WeekBoard; friends: boolean }) {
-  if (!w.entries.length) return friends ? NO_FRIEND : <p className="empty">Pas encore de score cette semaine.</p>
+  const label = w.label ?? `Semaine du ${w.week.split('-').reverse().join('/')}`
+  if (!w.entries.length) return friends ? NO_FRIEND : <p className="empty">Pas encore de score pour cette période ({label}).</p>
   return (
     <>
-      <p className="muted small">Semaine du {w.week.split('-').reverse().join('/')} · jusqu’à 100 points par défi du jour · {w.total} joueur{w.total > 1 ? 's' : ''}{w.me ? ` · tu es ${ordinal(w.me.position)}` : ''}</p>
+      <p className="muted small">{label} · jusqu’à 100 points par défi du jour · {w.total} joueur{w.total > 1 ? 's' : ''}{w.me ? ` · tu es ${ordinal(w.me.position)}` : ''}</p>
       <ol className="board-list">
         {w.entries.map((e) => (
           <li key={e.position} className={e.me ? 'me' : ''}>
@@ -99,6 +114,25 @@ function WeekTable({ w, friends }: { w: WeekBoard; friends: boolean }) {
         ))}
       </ol>
       {w.me && w.me.position > w.entries.length && <p className="muted small">Toi : {ordinal(w.me.position)}, {w.me.points} pts</p>}
+    </>
+  )
+}
+
+function EloTable({ b }: { b: EloBoard }) {
+  if (!b.entries.length) return <p className="empty">Personne n’a encore joué de partie classée à ce jeu. Lance-toi depuis la page <a href="#/multi" className="link">Multijoueur</a>.</p>
+  return (
+    <>
+      <p className="muted small">Parties classées arbitrées par le serveur · départ à 1000 · {b.total} joueur{b.total > 1 ? 's' : ''}{b.me ? ` · tu es ${ordinal(b.me.position)}` : ''}</p>
+      <ol className="board-list">
+        {b.entries.map((e) => (
+          <li key={e.position} className={e.me ? 'me' : ''}>
+            <span className="board-pos">{e.position}</span>
+            <span className="board-name">{e.name}</span>
+            <span className="board-score">{e.rating} <span className="muted small">· {e.wins}/{e.games} victoire{e.wins > 1 ? 's' : ''}</span></span>
+          </li>
+        ))}
+      </ol>
+      {b.me && b.me.position > b.entries.length && <p className="muted small">Toi : {ordinal(b.me.position)}, {b.me.rating}</p>}
     </>
   )
 }
