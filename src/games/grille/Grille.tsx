@@ -251,12 +251,13 @@ export default function Grille({ daily, archive, weekly, level = 'normal', onQui
         />
       )}
 
-      <div className="game-actions">
-        {over && <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>}
-        {over && !state.daily && !state.archive && !state.weekly && <button onClick={() => restart()}>Nouvelle grille</button>}
-        {over && state.daily && <button onClick={onRandom}>Grille au hasard</button>}
+      {/* Pendant la partie, le « Retour » du haut suffit ; à la fin, on en remet un sous les résultats. */}
+      {over && <div className="game-actions">
+        <button className="primary" onClick={share}>{copied ? 'Copié !' : 'Copier mon résultat'}</button>
+        {!state.daily && !state.archive && !state.weekly && <button onClick={() => restart()}>Nouvelle grille</button>}
+        {state.daily && <button onClick={onRandom}>Grille au hasard</button>}
         <button className="ghost" onClick={onQuit}>Retour</button>
-      </div>
+      </div>}
 
       {over && state.daily && <p className="muted center">Nouvelle grille du jour demain. Envoie ton résultat à ton ami pour comparer !</p>}
       {over && (state.daily || state.archive) && <GrilleRarity state={state} />}

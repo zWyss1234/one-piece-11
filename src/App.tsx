@@ -171,7 +171,8 @@ export default function App() {
     case '/profil': page = <Profile />; break
     case '/reglages': page = <Settings />; break
     case '/signalements': page = <Reports />; break
-    default: page = <Home onOnline={() => { navigate('/multi'); mp.host() }} />
+    case '/': page = <Home onOnline={() => { navigate('/multi'); mp.host() }} />; break
+    default: page = <NotFound />
   }
   return (
     <Shell>
@@ -209,5 +210,19 @@ function ResignButton({ onResign, who }: { onResign: () => void; who: string | n
     <button className={`ghost small resign ${sure ? 'sure' : ''}`} onClick={() => (sure ? onResign() : setSure(true))}>
       {sure ? 'Confirmer l’abandon' : who ? `${who} abandonne` : 'Abandonner'}
     </button>
+  )
+}
+
+/** Adresse inconnue (lien ancien ou mal copié) : on le dit, au lieu d'afficher l'accueil sans prévenir. */
+function NotFound() {
+  return (
+    <section className="not-found">
+      <h1 className="page-title">Page introuvable</h1>
+      <p className="muted">Ce lien ne mène à aucune page du jeu. Il est peut-être ancien ou mal copié.</p>
+      <div className="row-actions">
+        <button className="primary" onClick={() => navigate('/modes')}>Voir les modes de jeu</button>
+        <button onClick={() => navigate('/')}>Accueil</button>
+      </div>
+    </section>
   )
 }
