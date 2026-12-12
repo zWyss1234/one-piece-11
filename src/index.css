@@ -80,9 +80,13 @@ body {
   background-size: 14px 14px;
 }
 
-/* Animations coupées : réglage du joueur ou préférence de l'appareil. */
+/* Animations coupées : réglage du joueur ou préférence de l'appareil. Plus aucun mouvement,
+   mais chaque animation devient un fondu court, une seule fois : on voit encore ce qui arrive,
+   ce qui est juste et ce qui est faux. Les transitions ne gardent que les couleurs. */
 [data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after {
-  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+  animation-name: fade-in !important; animation-duration: 160ms !important; animation-timing-function: ease-out !important;
+  animation-iteration-count: 1 !important;
+  transition-property: opacity, color, background-color, border-color !important;
 }
 
 .page {
@@ -106,6 +110,17 @@ input {
   font-size: 16px; /* en dessous, iOS zoome sur le champ et ne dézoome plus */
 }
 input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Focus au clavier : même anneau doré partout, foncé sur les surfaces claires ou colorées. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home-hero :focus-visible, .page-hero :focus-visible, .parchment :focus-visible, .fruit-card :focus-visible,
+[data-theme='light'] :focus-visible { outline-color: var(--ink); }
+main:focus { outline: none; }
+.skip-link {
+  position: fixed; z-index: 100; left: 12px; top: calc(8px + env(safe-area-inset-top, 0px));
+  padding: 10px 14px; border-radius: 6px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; text-decoration: none; border: 2px solid var(--ink); transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
 
 button {
   font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px; padding: 10px 16px;
@@ -863,8 +878,16 @@ button.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 5
   background: rgba(255, 250, 235, .6) !important; border: 1px solid #cdb582 !important; color: var(--paper-ink) !important;
 }
 .daily-tile .mode-glyph { grid-row: span 2; }
-.daily-name { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.daily-name { font-weight: 700; line-height: 1.2; overflow-wrap: break-word; hyphens: manual; }
 @media (max-width: 400px) { .daily-tile { gap: 2px 8px; padding: 9px 10px; } .daily-tile .daily-name { font-size: 15px; } }
+/* Petits écrans : icône plus petite pour que « Chronologie » tienne sans césure. */
+@media (max-width: 420px) {
+  .hero-daily { padding: 16px 14px; }
+  .daily-tile .mode-glyph { width: 28px; height: 28px; border-radius: 6px; }
+  .daily-tile .mode-glyph svg { width: 16px; height: 16px; }
+  .streak { min-width: 64px; padding: 6px 8px; }
+  .streak strong { font-size: 22px; }
+}
 .daily-go { font-size: 13px; font-weight: 700; color: #9a2f1f; }
 .daily-state { font-size: 13px; }
 .daily-list li.done .daily-tile { opacity: .7; }
@@ -1025,8 +1048,14 @@ button.link { background: none; border: 0; padding: 4px 0; box-shadow: none; cur
 .elo-change { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; margin: 8px 0; }
 /* Classements : 5 onglets, ils passent à la ligne sur petit écran au lieu de déborder. */
 .boards { min-width: 0; }
-.boards-controls .segmented { flex-wrap: wrap; max-width: 100%; border-radius: 12px; }
-.boards-controls .segmented button { border-radius: 9px; white-space: nowrap; }
+/* Classements : les 5 onglets restent sur une ligne ; s'ils débordent, la ligne défile. */
+.boards-controls .segmented { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.boards-controls .segmented::-webkit-scrollbar { display: none; }
+.boards-controls .segmented button { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 480px) {
+  .boards-controls .segmented button { padding: 6px 10px; font-size: 13px; }
+  .boards-controls select { flex: 1 1 100%; }
+}
 
 /* Juste / faux : toujours un signe en plus de la couleur. */
 .clue-mark { font-weight: 800; }
@@ -1057,3 +1086,39 @@ button.link { background: none; border: 0; padding: 4px 0; box-shadow: none; cur
 .season-badges li { padding: 8px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); }
 .season-badges li.podium { border-color: var(--accent); }
 .elo-change .share-elo { margin-left: 10px; }
+
+/* Profil : raccourcis vers les pages absentes de la barre du bas. */
+.quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.quick-links a {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2);
+  color: var(--text); font-weight: 600; font-size: 14px; text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) { .quick-links a:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); } }
+
+/* Accueil sur téléphone : bandeau plus court pour voir les défis du jour plus tôt,
+   modes en deux colonnes compactes au lieu de dix grandes cartes à la suite. */
+@media (max-width: 560px) {
+  .home-hero { padding-bottom: 44px; }
+  .home-hero-posters { height: 140px; }
+  .hero-poster { width: 76px; padding: 5px 5px 3px; }
+  .hero-poster-2 { width: 88px; }
+  .hero-poster-wanted { font-size: 11px; }
+  .hero-poster figcaption { font-size: 9px; }
+  .hero-poster-0 { --x: -96px; --y: 12px; } .hero-poster-1 { --x: -50px; } .hero-poster-3 { --x: 50px; } .hero-poster-4 { --x: 96px; --y: 12px; }
+  .home-hero h1 { margin: 6px 0 8px; }
+  .home-hero-sub { margin-bottom: 14px; }
+  .home-hero .row-actions button.big { padding: 11px 14px; }
+
+  .mode-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mode-cards .mode-card { padding: 8px 8px 10px; gap: 4px; }
+  .mode-cards .mode-cover { height: 72px; }
+  .mode-cards .mode-cover-glyph { width: 28px; height: 28px; left: 6px; top: 6px; }
+  .mode-cards .mode-cover-glyph svg { width: 16px; height: 16px; }
+  .mode-cards .mode-cover-face { width: 40px; height: 56px; margin-left: -12px; }
+  .mode-cards .mode-cover-face:nth-child(2) { height: 62px; }
+  .mode-cards .mode-cover-face:nth-child(3) { display: none; }
+  .mode-cards .mode-card h3 { font-size: 15px; margin: 6px 2px 0; }
+  .mode-cards .mode-card p { font-size: 13px; margin: 0 2px; line-height: 1.35; }
+  .mode-cards .mode-card-actions { margin: 6px 2px 0; flex-wrap: wrap; gap: 6px; }
+  .mode-cards .mode-card-actions button { padding: 8px 10px; font-size: 14px; }
+}

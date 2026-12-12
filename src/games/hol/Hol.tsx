@@ -62,7 +62,7 @@ export default function Hol({ daily, level, onQuit, onRandom }: { daily: boolean
   if (!state) {
     return (
       <section className="hol">
-        <h1 className="page-title">Plus ou moins</h1>
+        <h2 className="page-title">Plus ou moins</h2>
         <p className="muted">Choisis ce qu’on compare. Seules les valeurs connues sont utilisées, et deux personnages à égalité ne sont jamais opposés.</p>
         <div className="hol-cats">
           {CATEGORIES.map((c) => (

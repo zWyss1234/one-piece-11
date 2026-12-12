@@ -11,6 +11,7 @@ import { toast } from '../app/toast'
 import { useProfile } from '../app/useProfile'
 import AccountPanel from '../components/AccountPanel'
 import FriendsPanel from '../components/FriendsPanel'
+import PageHero from '../components/PageHero'
 import { useAccount } from '../app/account'
 
 const CREWS: Tag[] = ['chapeau', 'roger', 'barbe-blanche', 'big-mom', 'kaido', 'barbe-noire', 'roux', 'heart', 'kid', 'donquixote', 'baroque', 'cp9', 'marine', 'revo', 'cross-guild', 'rocks', 'soleil']
@@ -94,15 +95,13 @@ export default function Profile() {
 
   return (
     <>
-      <h1 className="page-title">Profil</h1>
-      <Section title="Compte en ligne">
-        <AccountPanel />
-      </Section>
-      {account.name && (
-        <Section title="Amis">
-          <div className="card"><FriendsPanel /></div>
-        </Section>
-      )}
+      <PageHero title="Profil" text="Ton avis de recherche, ta prime, tes succès et ton compte." faces={['luffy', 'zoro', 'nami']} tone="gold" />
+      {/* Sur téléphone, ces pages ne sont pas dans la barre du bas : on y accède d'ici. */}
+      <nav className="quick-links" aria-label="Mes pages">
+        <a href="#/collection">Collection</a>
+        <a href="#/stats">Statistiques</a>
+        <a href="#/classements">Classements</a>
+      </nav>
       <div className="profile-top">
         <div className="poster-col">
           <WantedPoster name={p.name} bounty={p.bounty} title={p.title} avatar={avatar} />
@@ -133,6 +132,15 @@ export default function Profile() {
           </label>
         </div>
       </div>
+
+      <Section title="Compte en ligne">
+        <AccountPanel />
+      </Section>
+      {account.name && (
+        <Section title="Amis">
+          <div className="card"><FriendsPanel /></div>
+        </Section>
+      )}
 
       <Section title={`Succès · ${got}/${ACHIEVEMENTS.length}`}>
         <ul className="achievements">

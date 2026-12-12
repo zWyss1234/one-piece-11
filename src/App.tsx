@@ -4,7 +4,7 @@ import Toasts from './app/Toasts'
 import { navigate, useRoute } from './app/router'
 import { useProfile } from './app/useProfile'
 import { isBingo, isDevine, readJoinCode, useMultiplayer } from './app/useMultiplayer'
-import { rivalKey, updateProfile } from './core/profile'
+import { MODE_NAMES, rivalKey, updateProfile, type ModeId } from './core/profile'
 import type { GridLevel } from './games/morpion/engine'
 import { Icon } from './components/icons'
 import Home from './pages/Home'
@@ -89,6 +89,7 @@ export default function App() {
     const loser = game.resigned ? (mp.mode !== 'local' && mp.mySeats.includes(game.resigned) ? 'Tu as' : `${game.names[game.resigned]} a`) : ''
     return (
       <Shell game>
+        <h1 className="sr-only">Partie à deux</h1>
         <div className="duo-bar">
           {mp.isRanked && <p className="game-sub">Partie classée{rk ? ` · ${RANKED_LABEL[rk.mode]} · Elo ${rk.rating} contre ${rk.opponentRating}` : ''}</p>}
           {mp.mode === 'online' && mp.room && !mp.isRanked && <p className="game-sub">Partie {mp.room.code} · avec {mp.friend || (mp.publicMatch ? 'ton adversaire' : 'ton ami')}{rival ? ` · bilan : ${rival.win}–${rival.loss}` : ''}</p>}
@@ -124,6 +125,7 @@ export default function App() {
     return (
       <Shell game>
         <button className="ghost back" onClick={onQuit}><Icon.back /> Retour</button>
+        <h1 className="sr-only">{past[2] ? 'Grille de la semaine' : 'Grille d’un jour passé'}</h1>
         <Suspense fallback={<Loading />}>
           <Grille key={route} daily={false} archive={past[1]} weekly={!!past[2]} level="normal" onQuit={onQuit} onRandom={() => navigate('/jouer/grille/hasard')} />
         </Suspense>
@@ -141,6 +143,7 @@ export default function App() {
     return (
       <Shell game>
         <button className="ghost back" onClick={props.onQuit}><Icon.back /> Retour</button>
+        <h1 className="sr-only">{MODE_NAMES[m as ModeId]}{daily ? ' · défi du jour' : ''}</h1>
         <Suspense fallback={<Loading />}>
           {m === 'grille' && <Grille key={route} {...props} />}
           {m === 'devine' && <DevineSolo key={route} {...props} />}

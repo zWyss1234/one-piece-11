@@ -33,6 +33,7 @@ export default function Shell({ children, game = false }: { children: ReactNode;
   const rank = rankOf(p.bounty)
   return (
     <div className={`shell ${game ? 'shell-game' : ''}`}>
+      <a href="#contenu" className="skip-link" onClick={(e) => { e.preventDefault(); const m = document.getElementById('contenu'); m?.focus(); m?.scrollIntoView() }}>Aller au contenu</a>
       <header className="topbar">
         <a href="#/" className="logo" aria-label="One Piece 11, accueil">
           <img src="./icon.svg" alt="" width="32" height="32" />
@@ -52,7 +53,7 @@ export default function Shell({ children, game = false }: { children: ReactNode;
         </div>
       </header>
       <UpdateBanner />
-      <main className="page" id="contenu">{children}</main>
+      <main className="page" id="contenu" tabIndex={-1}>{children}</main>
       <footer className="footer">
         One Piece 11 · jeu de fans non officiel et sans but commercial. One Piece appartient à Eiichirō Oda, Shūeisha et Toei Animation. Photos affichées depuis le One Piece Wiki.
       </footer>
