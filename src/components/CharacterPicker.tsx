@@ -17,12 +17,24 @@ export default function CharacterPicker({ row, col, title, query, onQuery, used,
   onClose: () => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  useEffect(() => inputRef.current?.focus(), [row, col])
+  const boxRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true })
+    // Sur téléphone, la recherche s'ouvre sous la grille, souvent hors de l'écran :
+    // on la remonte pour voir le champ et les premiers résultats.
+    const box = boxRef.current
+    if (!box) return
+    const r = box.getBoundingClientRect()
+    if (r.top < 0 || r.top + 160 > window.innerHeight) {
+      const still = document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches
+      box.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+    }
+  }, [row, col])
   const usedSet = useMemo(() => new Set(used), [used])
   const results = useMemo(() => searchCharacters(query, usedSet), [query, usedSet])
 
   return (
-    <div className="picker">
+    <div className="picker" ref={boxRef}>
       <p className="picker-title">
         {title ?? (row && col ? <><strong>{CRITERIA[row]}</strong> et <strong>{CRITERIA[col]}</strong></> : null)}
       </p>

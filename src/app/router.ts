@@ -14,6 +14,10 @@ export function useRoute(): string {
   )
 }
 
+// Chaque changement de page repart du haut, y compris par les liens des barres de navigation
+// (ils changent l'adresse sans passer par navigate()).
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => window.scrollTo({ top: 0 }))
+
 export function navigate(path: string) {
   if (read() === path) return
   location.hash = path
