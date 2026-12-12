@@ -21,7 +21,7 @@ self.addEventListener('install', (e) => {
     (async () => {
       const m = await manifest()
       const cache = await caches.open(PREFIX + m.version)
-      await cache.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon.svg', ...m.files.map((f) => './' + f)])
+      await cache.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon.svg', './fonts/roboto-slab-latin.woff2', './fonts/roboto-slab-latin-ext.woff2', ...m.files.map((f) => './' + f)])
       // Première installation : rien à remplacer, on s'active tout de suite.
       if (!self.registration.active) self.skipWaiting()
     })(),

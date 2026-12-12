@@ -43,6 +43,10 @@ Jeu de quiz de fans sur l'univers de One Piece, seul ou à deux en ligne. Non of
 - **Personnages** : `src/data/characters.ts` (fiches et critères).
 - **Photos** : affichées depuis le wiki One Piece (onepiece.fandom.com), rien n'est copié dans le dépôt. Les adresses sont dans `src/data/images.json`, générées par `npx tsx scripts/fetch-images.ts` pour les personnages saisis à la main (à relancer après avoir ajouté des personnages). Une image locale dans `public/images/personnages/` peut remplacer une photo via le champ `image` d'une fiche.
 
+## Polices
+
+Les titres utilisent Roboto Slab (licence Apache 2.0), hébergée avec le site dans `public/fonts/` (voir `public/fonts/LICENSE.txt`) : mêmes titres sur tous les appareils, et mise en cache pour le mode hors ligne (`public/sw.js`).
+
 ## Lancer en local
 
 ```bash
