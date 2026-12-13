@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## 2026-12-13 — Test de bout en bout d'une partie classée jouée jusqu'au bout
+- Le test des parties classées enchaîne maintenant, avec les deux mêmes comptes, un abandon puis une vraie partie de morpion jouée jusqu'à une ligne gagnante : le serveur arbitre, l'Elo des deux joueurs bouge d'autant (somme nulle) et le classement Elo garde les nouveaux scores. Aucun changement du site ni du serveur.
+
 ## 2026-12-10 (suite) — Devine classé, badges de saison, partage, âges au décès
 - **Devine le perso en partie classée** : le serveur garde le personnage mystère ; les navigateurs ne reçoivent que les indices de chaque proposition et les indices bonus, jamais le nom avant la fin. Vérifié par un test de bout en bout qui lit les messages reçus.
 - **Badges de fin de saison** (page Profil, avec un compte) : le top 10 de chaque saison terminée, calculé par le serveur. La première saison se termine le 28 février 2027.
