@@ -1,3 +1,5 @@
+import profiles from './data/personnages.json' with { type: 'json' }
+import { portrait } from './src/core/portrait.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -22,6 +24,10 @@ function assetManifest(): Plugin {
 // base './' : chemins relatifs, pour que le site marche sous zwyss1234.github.io/one-piece-11/
 export default defineConfig({
   base: './',
+  // Seule la ligne traduite part dans le jeu, sans embarquer les fiches détaillées.
+  define: {
+    __PORTRAITS__: JSON.stringify(Object.fromEntries(profiles.map(p => [p.id, portrait(p)]))),
+  },
   plugins: [react(), assetManifest()],
   build: {
     rolldownOptions: {

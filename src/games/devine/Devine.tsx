@@ -76,6 +76,8 @@ function ClueChip({ clue }: { clue: Clue }) {
   )
 }
 
+declare const __PORTRAITS__: Record<string, string>
+
 /** Les propositions, de la plus récente à la plus ancienne. */
 function GuessRows({ guesses, mysteryId, known, tagFor }: { guesses: string[]; mysteryId: string; known?: Clue[][]; tagFor?: (i: number) => React.ReactNode }) {
   return (
@@ -86,11 +88,15 @@ function GuessRows({ guesses, mysteryId, known, tagFor }: { guesses: string[]; m
         .map(({ id, i }) => {
           const c = characterById.get(id)!
           const found = id === mysteryId
+          const detail = __PORTRAITS__[id]
           return (
             <li key={id} className={`guess ${found ? 'guess-found' : ''}`}>
               <div className="guess-who">
                 <Photo character={c} className="guess-photo" />
-                <span className="guess-name">{c.name}</span>
+                <span className="guess-name">
+                  {c.name}
+                  {detail && <small className="guess-detail">{detail}</small>}
+                </span>
                 {tagFor?.(i)}
               </div>
               {found ? <p className="guess-win">Trouvé ! 🎉</p> : <div className="clues">{(known?.[i] ?? clues(id, mysteryId)).map((k) => <ClueChip key={k.key} clue={k} />)}</div>}

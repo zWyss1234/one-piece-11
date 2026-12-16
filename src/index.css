@@ -360,6 +360,7 @@ button.big { font-size: 18px; padding: 14px 22px; width: 100%; }
 .guess-who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0; }
 .guess-photo { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; font-size: 13px; }
 .guess-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; flex: 1; }
+.guess-detail { display: block; font-weight: 400; }
 .guess-by { font-weight: 800; flex-shrink: 0; }
 .guess-by.seat-X { color: var(--red); }
 .guess-by.seat-O { color: var(--blue); }
