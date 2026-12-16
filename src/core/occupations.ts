@@ -1,5 +1,7 @@
 // Libellés de la première mention actuelle des fiches du wiki.
 export const occupations = {
+  "Emperor": "Empereur",
+  "Warlord of the Sea": "Grand Corsaire",
   "10th Division Commander": "Commandant de la 10ᵉ division",
   "12th Division Commander": "Commandant de la 12ᵉ division",
   "12th Leader of the Happo Navy (retired)": "12ᵉ chef de la flotte Happo (retraité)",

@@ -10,8 +10,13 @@ interface Profile {
 // Une seule mention par rubrique pour la ligne sous le nom dans Devine.
 // Si le wiki introduit une valeur inconnue, ne pas afficher le texte anglais.
 export function portrait(profile: Profile): string {
-  const group = profile.affiliations[0] as keyof typeof affiliations
-  const job = profile.occupations.find(value => !value.endsWith(' (ancien)')) as keyof typeof occupations
-  const role = profile.gender === 'femme' ? feminine[job] ?? occupations[job] : occupations[job]
-  return [affiliations[group], role].filter(Boolean).join(' · ')
+  const group = profile.affiliations[0]
+  const job = profile.occupations.find(value => !value.endsWith(' (ancien)'))
+  const affiliation = Object.hasOwn(affiliations, group) ? affiliations[group as keyof typeof affiliations] : null
+  let role: string | null = null
+  if (job && Object.hasOwn(occupations, job)) {
+    const key = job as keyof typeof occupations
+    role = (profile.gender === 'femme' && feminine[key]) || occupations[key]
+  }
+  return [affiliation, role].filter(Boolean).join(' · ')
 }

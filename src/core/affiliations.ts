@@ -1,5 +1,8 @@
 // Libellés de la première mention actuelle des fiches du wiki.
 export const affiliations = {
+  "Straw Hat Grand Fleet": "Grande flotte du Chapeau de paille",
+  "Baroque Works": "Baroque Works",
+  "CP9": "CP9",
   "Arabasta Kingdom": "Royaume d’Alabasta",
   "Arabasta Kingdom (Nefertari Family)": "Royaume d’Alabasta (famille Nefertari)",
   "Arabasta Kingdom Guard Squad (Super Spot-Billed Duck Troops)": "Garde royale d’Alabasta (escadron des super canards)",
